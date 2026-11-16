@@ -168,6 +168,12 @@ ctxray emulates the local build of Cursor CLI 2026.11. The editor reads the same
 
 `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, and `alwaysApply` rules load from the root to the start folder as `always`. Deeper down, the same files load as `path` in each folder between the start folder and a file the agent read.
 
+Three things work differently from the other harnesses, and ctxray follows them:
+
+- **A glob without a slash matches from the rule's folder.** `globs: docker-compose*.yml` in the root's `.cursor/rules` takes `docker-compose.yml` but not `sub/docker-compose.dev.yml`. Write `**/docker-compose*.yml` for any depth. Claude Code matches the same pattern at any depth.
+- **Described rules come from the whole workspace.** A rule with only a `description` is offered to the model at the start wherever it lives, `sub/deep/.cursor/rules/` included.
+- **A linked `CLAUDE.md` loads once.** When `CLAUDE.md` and `AGENTS.md` in one folder are the same file through a symlink, Cursor loads it once, as `AGENTS.md`. Two separate files with the same text both load.
+
 **Skills.** `SKILL.md` under `.cursor/skills/`, `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, or `.grok/skills/`. The name is the frontmatter `name` or the folder. `paths` and `disable-model-invocation: true` work as in Claude Code. At launch the start folder's skills are listed, and a deeper folder's skills join once the agent reads a file there.
 
 **Commands.** `.cursor/commands/**/*.md`. They belong to the editor, so nothing reaches the model in a headless run.
