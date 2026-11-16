@@ -67,7 +67,7 @@ ctxray emulates Claude Code 2.1. Claude Code Desktop reads the same project file
 - A rule with `paths:` in its frontmatter loads as `path`, reason `glob:<glob>`, when a working file matches. The globs are relative to the rule's folder.
 - Claude Code reads only `paths` in a rule's frontmatter. Any other field, such as Cursor's `globs`, gets the warning `lint.ruleField`.
 
-**Skills.** `.claude/skills/<folder>/SKILL.md`, in any folder the agent can reach. The skill's name is its **folder**: a different `name` in the frontmatter gets a warning. The description is `description` (or the first line of the body) plus `when_to_use`, cut at 1536 characters. `disable-model-invocation: true` keeps the skill out of the listing. `paths:` lists it only when a working file matches.
+**Skills.** `.claude/skills/<folder>/SKILL.md`, in any folder the agent can reach. The skill's name is its **folder**: a different `name` in the frontmatter gets a warning. The description is `description` (or the first line of the body) plus `when_to_use`, cut at 1536 characters. `disable-model-invocation: true` keeps the skill out of the listing. `paths:` lists it only when a working file matches. Claude Code looks exactly one folder down: `.claude/skills/payments/refunds/SKILL.md` never loads. A tab in the frontmatter makes it skip the skill.
 
 **Commands.** `.claude/commands/**/<name>.md`. A skill with the same name wins over the command.
 
@@ -93,7 +93,7 @@ ctxray emulates Codex 0.169.
 
 **The 32 KiB budget.** Codex stops at `project_doc_max_bytes`, 32 KiB (32768 bytes) by default. The file that crosses the limit is cut, and the files after it are dropped. ctxray warns about both, so you see which instructions never reach the model.
 
-**Skills.** `.agents/skills/<folder>/SKILL.md` in the chain, from the start folder up to the root, plus `.codex/skills/<folder>/SKILL.md` at the root. Both `name` and `description` are required, and a skill without them is an error. A `[[skills.config]]` entry with `enabled = false` turns a skill off, matched by `name` or by absolute `path`. The last match wins.
+**Skills.** `.agents/skills/<folder>/SKILL.md` in the chain, from the start folder up to the root, plus `.codex/skills/<folder>/SKILL.md` at the root, in subfolders too, like `.agents/skills/payments/refunds/SKILL.md`. Both `name` and `description` are required, and a skill without them is an error. Codex also skips a SKILL.md that starts with a byte order mark or has a tab in its frontmatter. A `[[skills.config]]` entry with `enabled = false` turns a skill off, matched by `name` or by absolute `path`. The last match wins.
 
 **Commands.** Codex has no project commands.
 
@@ -119,7 +119,7 @@ ctxray emulates Gemini CLI 0.68.
 
 **Settings only from the start folder.** Gemini CLI reads `.gemini/settings.json` only in the folder it starts in. The same goes for skills and commands: only the start folder's own `.gemini/` and `.agents/` count. A `.gemini/settings.json` in a parent or child folder matters only for a session that starts there, so test each start folder you use with `--cwd`.
 
-**Skills.** `.gemini/skills/<folder>/SKILL.md` and `.agents/skills/<folder>/SKILL.md`. `name` and `description` are required: Gemini CLI silently drops a skill without them, and ctxray warns. In `name`, the characters `: \ / < > * ? " |` become `-`.
+**Skills.** `.gemini/skills/<folder>/SKILL.md` and `.agents/skills/<folder>/SKILL.md`. Gemini CLI looks exactly one folder down. `name` and the `description` key are required: Gemini CLI silently drops a skill without them, and ctxray warns. An empty `description:` still lists the skill, with nothing to pick it by. In `name`, the characters `: \ / < > * ? " |` become `-`.
 
 **Commands.** `.gemini/commands/**/*.toml`, with `prompt` and `description`. `git/commit.toml` becomes `/git:commit`. Gemini CLI expands commands itself and never lists them to the model.
 
@@ -145,7 +145,7 @@ ctxray emulates OpenCode 1.19.
 
 **Below the start folder.** Each folder between the start folder and a touched file adds its first context file, as `path`.
 
-**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, from the start folder up to the root. A deeper skill hides a skill of the same name above it. `name` is required, and a skill without a description gets a warning.
+**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, in subfolders too, from the start folder up to the root. A deeper skill hides a skill of the same name above it. `name` and a `description` string are required: `description: ""` passes, a bare `description:` doesn't.
 
 **Commands.** `.opencode/command/` or `.opencode/commands/` (`**/*.md`), plus `command` entries in the config (`template`, `description`). OpenCode expands them itself and never lists them.
 
@@ -159,7 +159,7 @@ ctxray emulates OpenCode 1.19.
 
 ctxray emulates the local build of Cursor CLI 2026.11. The editor reads the same files, so both share one reader.
 
-**Files.** `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in any folder, rules in `.cursor/rules/**/*.mdc`, and the legacy `.cursorrules` at the root, which always applies.
+**Files.** `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in any folder, rules in `.cursor/rules/**/*.mdc` (`.MDC` too, never `.md`), and the legacy `.cursorrules` at the root, which always applies.
 
 **`.mdc` frontmatter, line by line.** Cursor doesn't parse a rule's frontmatter as YAML. It reads it line by line, so `globs: *.ts` works in Cursor although YAML rejects it, and ctxray reads it the same way. `true` and `false` become booleans, quotes come off, and a key with nothing after it collects the `- item` lines below it.
 
@@ -180,7 +180,7 @@ Three things work differently from the other harnesses, and ctxray follows them:
 - **Described rules come from the whole workspace.** A rule with only a `description` is offered to the model at the start wherever it lives, `sub/deep/.cursor/rules/` included.
 - **A linked `CLAUDE.md` loads once.** When `CLAUDE.md` and `AGENTS.md` in one folder are the same file through a symlink, Cursor loads it once, as `AGENTS.md`. Two separate files with the same text both load.
 
-**Skills.** `SKILL.md` under `.cursor/skills/`, `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, or `.grok/skills/`. The name is the frontmatter `name` or the folder. `paths` and `disable-model-invocation: true` work as in Claude Code. At launch the start folder's skills are listed, and a deeper folder's skills join once the agent reads a file there.
+**Skills.** `SKILL.md` under `.cursor/skills/`, `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, or `.grok/skills/`. Subfolders count. The name is the frontmatter `name` or the folder, and a skill without a `description` is skipped. `paths` and `disable-model-invocation: true` work as in Claude Code. At launch the start folder's skills are listed, and a deeper folder's skills join once the agent reads a file there.
 
 **Commands.** `.cursor/commands/**/*.md`. They belong to the editor, so nothing reaches the model in a headless run.
 

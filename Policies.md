@@ -96,9 +96,9 @@ The last word of a finding is its id. The config and the suppression comments na
 
 | Id | Default | Finds |
 |---|---|---|
-| `frontmatter` | error in a skill, warning in a Claude Code rule | Frontmatter that isn't valid YAML, so the harness ignores it |
+| `frontmatter` | error in a skill, warning in a Claude Code rule | Frontmatter that isn't valid YAML, so the harness ignores it, or one indented with tabs, which Claude Code and Codex refuse in a skill |
 | `loose-frontmatter` | warning | Frontmatter that isn't valid YAML, which Claude Code and Codex still read line by line and stricter tools don't |
-| `rule-field` | warning | A Claude Code rule field other than `paths`, which does nothing |
+| `rule-field` | warning | A Claude Code rule field other than `paths`, or a Cursor `alwaysApply` that's a string like `"true"`: both do nothing |
 | `too-large` | error | A file over 4 MiB, which Claude Code skips entirely |
 | `import-missing` | warning | An `@import` of a file that doesn't exist |
 | `import-depth` | warning | An `@import` nested too deep to ever load |
@@ -123,6 +123,14 @@ The last word of a finding is its id. The config and the suppression comments na
 | `unread` | error | An agent file no harness reads and no read file links to, so it reaches no model |
 | `other-harness` | warning | A file only a harness outside the run reads |
 | `harness-differences` | warning | A file some harnesses of the run read and others don't, with nothing they read saying the same |
+| `misnamed-file` | error | A file named or placed almost right, which the harness never reads: `AGENT.md`, `.cursorrule`, `.claude/rule/`, `.agent/skills/`, `mcp.json` in the root, a skill as a lone `.md` file, a `.md` rule in `.cursor/rules`. The finding names the file the harness looks for |
+| `letter-case` | error | A name that differs only in letter case, like `claude.md`, `.Claude/`, or `skill.md`: macOS and Windows may open it under the right name, Linux and CI don't |
+| `absolute-path` | warning | A path into a home folder or onto a Windows drive, like `/Users/…`, `/home/…`, `~/…`, or `C:\…`, in an `@import`, a link, `paths` or `globs`, or an MCP config: the team and CI don't have it |
+| `byte-order-mark` | error | A SKILL.md that starts with a byte order mark, which Codex skips |
+| `not-shared` | warning | A file a harness reads on your machine that the team and CI never get: hidden by `.gitignore`, not committed yet, or behind a symlink that leaves the repository. `CLAUDE.local.md` stays out |
+| `broken-symlink` | error | An agent file or harness folder whose symlink points nowhere |
+| `secret` | error | A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value |
+| `personal-data` | warning | An email, a phone number, or a card number in a file the model reads |
 
 ### Change a level
 
