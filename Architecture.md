@@ -17,12 +17,7 @@ The root holds `scripts/` (build, release, and maintenance scripts), `packaging/
 
 The code in `packages/ctxray/src` follows [Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture) (FAA) strictly. FAA has four layers, and each one imports only from the layers below it:
 
-```text
-app/       → the CLI entry, the command list, the DI container
-features/  → one user-facing use case per command
-entities/  → domain logic two or more features reuse
-shared/    → code with no ctxray domain in it
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/architecture-dark.svg"><img alt="Four layers, top to bottom: app, features, entities, shared. Each imports only from the layers below it. A feature never imports another feature, and an entity never imports another entity." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/architecture-light.svg"></picture>
 
 ### `app/`
 
@@ -156,6 +151,8 @@ A test that `requires` a capability the profile lacks is skipped as unsupported 
 ## The capture pipeline
 
 From L4 up, a test launches the harness and reads what it sent. The pipeline lives in `entities/harness/capture` and `features/test-run/lib/capture.ts`:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-dark.svg"><img alt="ctxray copies the project, marks each file with a canary, and gives each session its own folder. The harness runs in a sandbox: its model requests go to ctxray’s proxy, MCP servers sit behind ctxray’s shim, and every other connection hits the egress guard. The redacted trace is cut into segments, which become the Loadout your test checks." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-light.svg"></picture>
 
 1. **Copy.** `createCopy` makes one committed copy of the project for the run: a shared `git clone` plus your uncommitted changes, or a file-by-file copy outside git. It appends a canary `⟦ctx:<path>⟧` to each file a harness could load, so a captured request shows which file reached the model.
 2. **Isolate.** `isolate` clones the copy for each session, copy-on-write where the file system allows, and gives the session its own `home`, `tmp`, `bin`, and `logs`. `startSession` sets `HOME`, `TMPDIR`, and the `XDG_*` folders, points the proxy variables at the egress guard, and on macOS wraps the command in `sandbox-exec`.

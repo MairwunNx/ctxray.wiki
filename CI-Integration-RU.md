@@ -2,6 +2,8 @@
 
 Место ctxray — в CI: тогда каждый merge request показывает, грузят ли ИИ-харнессы нужные правила, не вырос ли контекст и не нарушена ли политика. Здесь описаны GitHub Actions, GitLab CI и любой другой CI, который умеет запускать контейнер или shell-скрипт.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-dark.svg"><img alt="Каждый push запускает ctxray test, слои L1–L5 на mock-модели. Pull request проигрывает записанные ответы для L6 и L7 и сравнивает контекст с базовой веткой. Ответы записываются один раз на настоящей модели и коммитятся. Еженедельная задача гоняет L6 на настоящей модели с бюджетом. Каждая задача пишет отчёты и сводку." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-light.svg"></picture>
+
 Перед началом закоммитьте два файла: конфиг и `ctxray.lock`. Lock-файл закрепляет сборки харнессов, которые запускает CI, и без него в CI падает каждый тест начиная с L4 (почему — на странице [Harnesses](Harnesses-RU#ctxraylock)).
 
 ## GitHub Actions

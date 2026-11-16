@@ -244,6 +244,8 @@ L6 нужна модель. С бэкендом `mock`, который стои�
 
 Десять прогонов из десяти ещё не доказывают долю 90 %. ctxray строит вокруг доли 95-процентный интервал Уилсона и судит по интервалу, а не по голой доле:
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-ru-dark.svg"><img alt="Четыре результата на шкале от 0 до 1. 16 из 16 проходит min 0,8: нижняя граница интервала 0,81. 14 из 16 не определён: доля 0,88 выше 0,8, но нижняя граница 0,64. 9 из 16 падает: доля 0,56 ниже 0,8. 0 из 16 проходит max 0,2: верхняя граница 0,19. Безупречному результату нужно 4 прогона для 0,5, 16 для 0,8, 35 для 0,9 и 73 для 0,95." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-ru-light.svg"></picture>
+
 - `toActivate({ min })` проходит, когда нижняя граница интервала достигает `min`.
 - `.not.toActivate({ max })` проходит, когда верхняя граница не выше `max`.
 - Тест падает, когда сама доля по неверную сторону порога.

@@ -17,12 +17,7 @@ ctxray — одно рабочее пространство Bun с двумя п
 
 Код в `packages/ctxray/src` строго следует [Feature-Action Architecture](https://github.com/MairwunNx/Feature-Action-Architecture) (FAA). В FAA четыре слоя, и каждый импортирует только из слоёв ниже себя:
 
-```text
-app/       → точка входа CLI, список команд, DI-контейнер
-features/  → один пользовательский сценарий на команду
-entities/  → доменная логика, которую используют две фичи и больше
-shared/    → код без предметной области ctxray
-```
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/architecture-ru-dark.svg"><img alt="Четыре слоя сверху вниз: app, features, entities, shared. Каждый импортирует только из слоёв ниже. Фича никогда не импортирует другую фичу, сущность — другую сущность." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/architecture-ru-light.svg"></picture>
 
 ### `app/`
 
@@ -156,6 +151,8 @@ createDiffCommand.inject = ["diffAction", "t", "renderer"] as const;
 ## Конвейер захвата
 
 Начиная с L4, тест запускает харнесс и читает, что тот отправил. Конвейер живёт в `entities/harness/capture` и `features/test-run/lib/capture.ts`:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-dark.svg"><img alt="ctxray копирует проект, ставит в каждый файл метку и даёт каждой сессии свою папку. Харнесс работает в песочнице: запросы к модели идут в прокси ctxray, MCP-серверы стоят за прослойкой ctxray, а любое другое соединение упирается в сторожа. Трейс без секретов режется на сегменты, из которых получается Loadout для вашего теста." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-light.svg"></picture>
 
 1. **Копия.** `createCopy` делает на прогон одну закоммиченную копию проекта: `git clone` с общими объектами плюс ваши незакоммиченные изменения или копирование файл за файлом вне git. Она дописывает канарейку `⟦ctx:<path>⟧` в каждый файл, который может загрузить харнесс, так что по захваченному запросу видно, какой файл дошёл до модели.
 2. **Изоляция.** `isolate` клонирует копию для каждой сессии — copy-on-write, где файловая система это умеет — и даёт сессии свои `home`, `tmp`, `bin` и `logs`. `startSession` задаёт `HOME`, `TMPDIR` и папки `XDG_*`, направляет переменные прокси на сторожа исходящих соединений, а на macOS оборачивает команду в `sandbox-exec`.

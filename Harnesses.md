@@ -44,6 +44,12 @@ All harnesses share a few rules, so the sections below don't repeat them.
 - **Activation.** Every rule says why it loaded: `always` (in every session of its folder), `path` (when the agent works with a matching file), `intent` (the model picks it by description), or `manual` (only when you name it). The reason next to it is one of `cwd`, `always`, `nested:<file>`, `glob:<glob>`, `import:<path>`, `description`, `config`.
 - **What static mode can't know.** The system prompt, built-in tools, and MCP tool schemas live inside the harness. `ctxray inspect` lists MCP servers by name and shows “after a run” for the rest. A capture fills them in.
 
+### Which files each harness reads
+
+Every harness reads its own list of files. The sections below give the order and the details.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-dark.svg"><img alt="A table of instruction, rule, skill, and MCP files, and which of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor reads each." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-light.svg"></picture>
+
 ## Claude Code and Claude Code Desktop
 
 ctxray emulates Claude Code 2.1. Claude Code Desktop reads the same project files, so everything here applies to both.
@@ -201,6 +207,8 @@ Cursor CLI speaks Chat Completions, which has no token count endpoint, so its nu
 ## How a capture runs
 
 L4 and up launch the harness (see [The Loadout Stack](The-Loadout-Stack)). ctxray never runs it in your working tree or with your home:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-dark.svg"><img alt="ctxray copies the project, marks each file with a canary, and gives each session its own folder. The harness runs in a sandbox: its model requests go to ctxray’s proxy, MCP servers sit behind ctxray’s shim, and every other connection hits the egress guard. The redacted trace is cut into segments, which become the Loadout your test checks." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-light.svg"></picture>
 
 1. ctxray copies the project into a temporary folder, with your uncommitted changes and with ignored instruction files such as `CLAUDE.local.md`. It appends a canary `⟦ctx:<path>⟧` to each instruction, skill, and command file in the copy, so it can tell which file reached the model.
 2. Each session gets its own folder with `work`, `home`, `tmp`, `bin`, and `logs`. The harness sees `HOME`, `TMPDIR`, and the `XDG_*` folders there, `TERM=dumb`, `LANG=en_US.UTF-8`, and `TZ=UTC`. A `security` shim in `bin` keeps it away from the macOS keychain.

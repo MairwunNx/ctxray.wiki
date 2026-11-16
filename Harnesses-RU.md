@@ -44,6 +44,12 @@ Claude Code Desktop и редактор Cursor — близнецы: они чи
 - **Активация.** Каждое правило объясняет, почему загрузилось: `always` (в каждой сессии своей папки), `path` (когда агент работает с подходящим файлом), `intent` (модель выбирает его по описанию) или `manual` (только если вы его назвали). Причина рядом — одна из `cwd`, `always`, `nested:<file>`, `glob:<glob>`, `import:<path>`, `description`, `config`.
 - **Чего не знает static.** Системный промпт, встроенные инструменты и схемы инструментов MCP живут внутри харнесса. `ctxray inspect` показывает MCP-серверы по имени, а для остального пишет «после запуска». Их заполняет capture.
 
+### Какие файлы читает каждый харнесс
+
+У каждого харнесса свой список файлов. Порядок и подробности — в разделах ниже.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-dark.svg"><img alt="Таблица файлов инструкций, правил, скиллов и MCP и того, кто из Claude Code, Codex, Gemini CLI, OpenCode и Cursor читает каждый." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-light.svg"></picture>
+
 ## Claude Code и Claude Code Desktop
 
 ctxray повторяет поведение Claude Code 2.1. Claude Code Desktop читает те же файлы проекта, так что всё сказанное относится к обоим.
@@ -201,6 +207,8 @@ Cursor CLI говорит на Chat Completions, где нет эндпоинт�
 ## Как проходит capture
 
 L4 и выше запускают харнесс (см. [The Loadout Stack](The-Loadout-Stack-RU)). ctxray никогда не запускает его в вашем рабочем дереве или с вашим home:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-dark.svg"><img alt="ctxray копирует проект, ставит в каждый файл метку и даёт каждой сессии свою папку. Харнесс работает в песочнице: запросы к модели идут в прокси ctxray, MCP-серверы стоят за прослойкой ctxray, а любое другое соединение упирается в сторожа. Трейс без секретов режется на сегменты, из которых получается Loadout для вашего теста." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-light.svg"></picture>
 
 1. ctxray копирует проект во временную папку, вместе с незакоммиченными изменениями и игнорируемыми файлами инструкций вроде `CLAUDE.local.md`. В конец каждого файла инструкций, скилла и команды в копии он дописывает канарейку `⟦ctx:<path>⟧`, чтобы понять, какой файл дошёл до модели.
 2. Каждая сессия получает свою папку с `work`, `home`, `tmp`, `bin` и `logs`. Харнесс видит там `HOME`, `TMPDIR` и папки `XDG_*`, а также `TERM=dumb`, `LANG=en_US.UTF-8` и `TZ=UTC`. Заглушка `security` в `bin` не пускает его к связке ключей macOS.

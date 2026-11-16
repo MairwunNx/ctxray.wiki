@@ -135,6 +135,8 @@ ctxray touches the registry only when a pinned harness is missing from the cache
 
 `offline: true` in the config, or `CTXRAY_OFFLINE=1`, keeps everything on the machine. ctxray installs no harness from the network and explains how to get them in another way. Token counts stay local estimates. `ctxray test --backend real`, `ctxray gen-prompts`, and `ctxray calibrate` stop before they start, with exit code 4.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-dark.svg"><img alt="Harness builds cross the air gap as an archive from ctxray harness pack, or inside a runner image built from harnesses.Dockerfile. ctxray itself comes from your mirror. Models are reached through your own gateway. With offline: true, L1 to L5 run, L6 and L7 run on replay or mock, and commands that need the network stop with exit code 4." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-light.svg"></picture>
+
 L1–L5 need no network at all, so they run offline as they do online. L6 and L7 still run with `--backend replay` on recorded answers, or with `mock`. A corporate gateway inside your closed network needs no `offline`: point `upstream` at it, as [LLM gateways and keys](#llm-gateways-and-keys) shows.
 
 Three ways bring the harnesses into a closed network:

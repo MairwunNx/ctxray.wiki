@@ -4,6 +4,8 @@ A handful of ideas run through every command and test. Learn them once and the r
 
 ## The Loadout
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-dark.svg"><img alt="Your project’s files go through the harness, which adds its own system prompt and tools, and the result is the model’s context: system prompt, built-in tools, rules, skills, MCP servers and tools, commands." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-light.svg"></picture>
+
 The Loadout is everything the agent went into a turn with: what the harness put into the model's context, piece by piece. `ctxray inspect` prints one, your tests check one, and `ctxray diff` compares two. Every Loadout holds:
 
 | Part | What it is |
@@ -27,12 +29,7 @@ A Loadout depends on where the agent starts and which files it works with. That'
 
 Every rule and skill has one of four activation kinds. The same vocabulary covers every harness: Cursor's `alwaysApply`, `globs`, and `description`, Claude Code's `paths`, nested `CLAUDE.md` files, and the rest all map onto it.
 
-| Kind | When it loads |
-|---|---|
-| `always` | In every session of its zone, like a `CLAUDE.md` in the folder the agent starts in |
-| `path` | When the agent works with matching files: a nested instruction file, or a rule with a glob |
-| `intent` | When the model picks it by its description |
-| `manual` | Only when you name it, like a Cursor rule with no `alwaysApply`, `globs`, or `description` |
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-dark.svg"><img alt="always loads in every session of its zone, path when the agent works with matching files, intent when the model picks it by description, manual only when you name it. The harness decides always and path, the model decides intent, and you decide manual." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-light.svg"></picture>
 
 Next to the kind, each rule carries the reason it loaded this time:
 

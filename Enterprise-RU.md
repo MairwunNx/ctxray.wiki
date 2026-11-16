@@ -135,6 +135,8 @@ ctxray обращается к реестру, только когда закр�
 
 `offline: true` в конфиге или `CTXRAY_OFFLINE=1` оставляют всё на машине. ctxray не ставит харнессы из сети и подсказывает, как занести их иначе. Токены считаются только локально, с оценкой. `ctxray test --backend real`, `ctxray gen-prompts` и `ctxray calibrate` останавливаются, не начав, с кодом выхода 4.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-ru-dark.svg"><img alt="Сборки харнессов переходят воздушный зазор архивом из ctxray harness pack или внутри образа раннера из harnesses.Dockerfile. Сам ctxray приходит из вашего зеркала. Модели доступны через ваш шлюз. С offline: true работают L1–L5, L6 и L7 идут на replay или mock, а команды, которым нужна сеть, останавливаются с кодом 4." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-ru-light.svg"></picture>
+
 Слоям L1–L5 сеть не нужна вовсе, поэтому офлайн они работают так же, как онлайн. L6 и L7 по-прежнему работают с `--backend replay` на записанных ответах или с `mock`. Корпоративному шлюзу внутри закрытой сети `offline` не нужен: укажите его в `upstream`, как показано в разделе [LLM-шлюзы и ключи](#llm-шлюзы-и-ключи).
 
 Занести харнессы в закрытую сеть можно тремя способами.

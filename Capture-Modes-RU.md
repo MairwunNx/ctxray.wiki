@@ -2,11 +2,7 @@
 
 ctxray узнаёт, что загружает харнесс, одним из трёх способов. Он читает файлы, запускает харнесс и записывает его запросы или записывает сессию, которую ведёте вы сами. Каждый способ видит свою часть [Loadout](Concepts-RU#loadout) и стоит по-разному.
 
-| Режим | Как ctxray узнаёт Loadout | Где вы с ним встретитесь |
-|---|---|---|
-| `static` | Читает файлы и предсказывает, что загрузит харнесс | `ctxray inspect`, `ctxray diff`, слои L1–L3 |
-| `capture` | Запускает харнесс за своим прокси и записывает каждый запрос к модели | слои L4–L7, `ctxray harness upgrade` |
-| `observe` | Записывает ваши собственные сессии через хуки харнесса | `ctxray spectate` |
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-dark.svg"><img alt="static читает файлы и предсказывает Loadout. capture запускает харнесс и записывает его запросы. observe записывает ваши собственные сессии через хуки харнесса." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-light.svg"></picture>
 
 ## Какой харнесс какой режим поддерживает
 
@@ -50,6 +46,8 @@ ctxray повторяет, как каждый харнесс находит с�
 ## capture: запуск харнесса
 
 Начиная с L4 ctxray запускает настоящий харнесс и записывает, что тот отправляет. В вашей рабочей копии и с вашей настоящей домашней папкой он этого не делает никогда:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-dark.svg"><img alt="ctxray копирует проект, ставит в каждый файл метку и даёт каждой сессии свою папку. Харнесс работает в песочнице: запросы к модели идут в прокси ctxray, MCP-серверы стоят за прослойкой ctxray, а любое другое соединение упирается в сторожа. Трейс без секретов режется на сегменты, из которых получается Loadout для вашего теста." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-ru-light.svg"></picture>
 
 - **Копия проекта.** ctxray копирует репозиторий во временную папку через `git clone --shared` и накладывает сверху ваши незакоммиченные изменения, включая игнорируемые файлы инструкций вроде `CLAUDE.local.md`. Каждая сессия потом получает свой copy-on-write клон этой копии.
 - **Метки.** В копии ctxray дописывает в каждый файл инструкций, скилла и команды метку вида `⟦ctx:CLAUDE.md⟧`. Если метка вернулась в запросе, ctxray знает, что файл дошёл до модели, и в его происхождении стоит `canary`. Ваши собственные файлы меток не получают.

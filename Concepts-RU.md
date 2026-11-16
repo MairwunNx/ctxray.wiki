@@ -4,6 +4,8 @@
 
 ## Loadout
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-ru-dark.svg"><img alt="Файлы проекта проходят через харнесс, он добавляет свой системный промпт и инструменты, и получается контекст модели: системный промпт, встроенные инструменты, правила, скиллы, MCP-серверы и инструменты, команды." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-ru-light.svg"></picture>
+
 Loadout — всё, с чем агент вошёл в ход: то, что харнесс положил в контекст модели, кусок за куском. `ctxray inspect` его показывает, ваши тесты его проверяют, а `ctxray diff` сравнивает два. В каждом Loadout есть:
 
 | Часть | Что это |
@@ -27,12 +29,7 @@ Loadout зависит от того, где агент стартует и с �
 
 У каждого правила и скилла один из четырёх видов активации. Этот словарь общий для всех харнессов: на него ложатся `alwaysApply`, `globs` и `description` из Cursor, `paths` из Claude Code, вложенные `CLAUDE.md` и всё остальное.
 
-| Вид | Когда загружается |
-|---|---|
-| `always` | В каждой сессии своей зоны, как `CLAUDE.md` в папке, где стартует агент |
-| `path` | Когда агент работает с подходящими файлами: вложенный файл инструкций или правило с glob |
-| `intent` | Когда модель выбирает его по описанию |
-| `manual` | Только когда вы назвали его сами, как правило Cursor без `alwaysApply`, `globs` и `description` |
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-ru-dark.svg"><img alt="always загружается в каждой сессии своей зоны, path — когда агент работает с подходящими файлами, intent — когда модель выбирает по описанию, manual — только когда вы его назовёте. always и path решает харнесс, intent — модель, manual — вы." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-ru-light.svg"></picture>
 
 Рядом с видом у каждого правила указана причина, по которой оно загрузилось в этот раз:
 

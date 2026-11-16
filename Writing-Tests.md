@@ -244,6 +244,8 @@ L6 needs a model. With the default `mock` backend, the test shows “needs --bac
 
 Ten runs out of ten don't prove a 90% rate. ctxray puts a 95% Wilson interval around the rate and judges the interval, not the bare rate:
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-dark.svg"><img alt="Four results on a scale from 0 to 1. 16 of 16 passes min 0.8, because the interval’s lower bound is 0.81. 14 of 16 is inconclusive: the rate 0.88 is above 0.8, but the lower bound is 0.64. 9 of 16 fails, because the rate 0.56 is below 0.8. 0 of 16 passes max 0.2, because the upper bound is 0.19. A perfect run needs 4 runs for 0.5, 16 for 0.8, 35 for 0.9, and 73 for 0.95." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-light.svg"></picture>
+
 - `toActivate({ min })` passes when the interval's lower bound reaches `min`.
 - `.not.toActivate({ max })` passes when its upper bound stays at or under `max`.
 - The test fails when the rate itself is on the wrong side of the threshold.
