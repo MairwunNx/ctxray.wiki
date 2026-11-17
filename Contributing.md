@@ -110,7 +110,7 @@ The script launches each harness on the capture fixture against the mock model, 
 | `ci.yml` | On every push and pull request: Biome, the type check, the file size limit, the tests, the build, smoke tests of the executable, the config, the test runner, and capture with every pinned harness, and validation of the Claude Code plugin |
 | `autopilot-biome.yml` | Called by CI when Biome fails: Claude fixes what Biome reports and commits to the same branch, once |
 | `autopilot.yml` | Every Monday: Claude runs the `update-deps` skill, updates every dependency, and starts CI on the result |
-| `release.yml` | Run by hand: releases the version in `packages/ctxray/package.json` |
+| `release.yml` | Run by hand: releases the version typed into it, with its notes from `CHANGELOG.md` |
 | `release-build.yml` | Called by Release and Next: builds every platform and installs each build the way a user would |
 | `release-packages.yml` | Called by Release and Next: publishes to npm and ghcr.io |
 | `next.yml` | Every push to `master`: ships to the `next` channel, once the repository variable `NEXT_CHANNEL` is `"true"` |
@@ -119,11 +119,11 @@ The `update-deps` skill in `.claude/skills/update-deps/SKILL.md` describes what 
 
 ## Releases
 
-Only the owner releases. The version in `packages/ctxray/package.json` and in the plugin's `plugin.json` goes up together (a test checks they match), and `CHANGELOG.md` gets its section. Then the owner starts **Actions → Release → Run workflow**. It runs as a dry run by default: it builds and checks everything and publishes nothing.
+Only the owner releases, or an agent the owner asks. `CHANGELOG.md` gets a section for the new version, like `## 0.1.1`. Then the owner starts **Actions → Release → Run workflow** and types the version into its field, or runs `gh workflow run release.yml -f version=0.1.1 -f dry-run=false`. The workflow writes the version into `package.json` and `plugin.json` of its build and takes the notes from that section, unless its `changelog` field holds others. It runs as a dry run by default: it builds and checks everything and publishes nothing.
 
 A real release creates the GitHub release with signed checksums and build attestations, publishes the npm packages and the images, and updates the Homebrew tap, the Scoop bucket, and the action's repository with its tags `v<version>` and `v0`.
 
-Between releases, once the `NEXT_CHANNEL` variable is on, every push to `master` ships to the `next` channel: npm's `next` dist-tag and the images `:edge` and `:edge-runtime`. The version is the next patch with the run number, like `0.1.1-next.42`, so it sorts above the release it follows:
+Between releases, once the `NEXT_CHANNEL` variable is on, every push to `master` ships to the `next` channel: npm's `next` dist-tag and the images `:edge` and `:edge-runtime`. The version is the patch after the newest release tag with the run number, like `0.1.1-next.42`, so it sorts above the release it follows:
 
 ```sh
 npm install -g @mairwunnx/ctxray@next
