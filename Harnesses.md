@@ -6,6 +6,8 @@ A harness is the program that wraps a model into an agent: Claude Code, Codex, G
 
 ctxray knows seven harness ids. There are no others: an unknown id fails with “Unknown harness”, and you can't register your own.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment. The editors read the same files as their CLIs. spectate watches your own sessions in Claude Code and Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
+
 | id | Title | Modes | Capabilities | Default model | Token counter |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k scaled by measured Claude factors: `local:o200k_base+calibrated:claude-sonnet-5-5` |

@@ -6,6 +6,8 @@
 
 ctxray знает семь id харнессов, других нет. Неизвестный id падает с ошибкой «Неизвестный ИИ-харнесс», а своего добавить нельзя.
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально. Редакторы читают те же файлы, что их CLI. spectate следит за вашими сессиями в Claude Code и Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
+
 | id | Название | Режимы | Возможности | Модель по умолчанию | Подсчёт токенов |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k с измеренными коэффициентами Claude: `local:o200k_base+calibrated:claude-sonnet-5-5` |
