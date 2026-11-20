@@ -54,9 +54,13 @@ Claude Code counts every number here itself, the same way `/context` does, so th
 
 `/ctxray` runs `ctxray spectate --session <this session> --plugin-root <the plugin's folder>`. ctxray rebuilds the latest request of the session from Claude Code's transcript and prints it: the system prompt, the built-in tools, the rules and why each loaded, the skills, and the MCP servers, each with its tokens. Claude shows that report as printed and adds at most two sentences: what takes the most room, and one concrete way to shrink it.
 
+<img alt="/ctxray in Claude Code: about 34k tokens in the context, 27k of them built-in tools, CLAUDE.md with two imports under 400, 13 built-in skills folded into one line." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray.png">
+
 The plugin's own skills and MCP server are listed apart and left out of the totals, so ctxray doesn't count itself in what it measures. Local counts carry ≈, as everywhere in ctxray.
 
-`/ctxray` reads the requests Claude Code writes into the session's transcript. ctxray checks this on Claude Code 2.1.311 and 2.1.325. An older version may not write them, and `/ctxray` then says so.
+`/ctxray` reads the requests Claude Code writes into the session's transcript. ctxray checks this on Claude Code 2.1.311 and 2.1.325. An older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
+
+The skills that ship with Claude Code share one line: you can't change them, only their total matters.
 
 ### `/ctxray-test`
 
@@ -69,11 +73,15 @@ The plugin's own skills and MCP server are listed apart and left out of the tota
 
 When everything passes, Claude says so in one line. Otherwise it names each failed test with its layer and harness, what it expected and what it got, and the smallest change to your rules, skills, or test that would fix it. It changes no file unless you ask.
 
+<img alt="/ctxray-test: four checks pass, one fails because the rule's paths miss src/checkout, and Claude suggests adding src/checkout/**/*.ts." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-test.png">
+
 Both commands run only when you type them: Claude never picks them on its own.
 
 ### The `write-tests` skill
 
 When you ask Claude to test your `CLAUDE.md`, rules, skills, or MCP setup, the `write-tests` skill loads. It teaches Claude the test API from L3 to L7, the matchers, snapshots, `discover`, and `corpus`, and to prefer the lowest layer that proves the point. [Writing Tests](Writing-Tests) is the same material for people.
+
+<img alt="Asked for a test, Claude loads the write-tests skill, writes tests/checkout.ctxray.ts, runs it, and explains the gap the failing test found." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-write-tests.png">
 
 ## The MCP server
 
