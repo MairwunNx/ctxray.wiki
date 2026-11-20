@@ -14,7 +14,7 @@ ctxray <команда> [подкоманда] [параметры]
 | [`diff`](#diff) | Показать, как loadout изменился относительно другой ревизии, по умолчанию `origin/master` |
 | [`show-report`](#show-report) | Открыть последний отчёт в браузере, с обновлением во время прогона |
 | [`harness`](#harness) | Поставить харнессы из `ctxray.lock` или закрепить новые |
-| [`spectate`](#spectate) | Наблюдать за вашими сессиями Claude Code и Cursor через их hooks |
+| [`spectate`](#spectate) | Наблюдать за вашими сессиями: Claude Code и Cursor через их hooks, Codex, Gemini CLI и OpenCode через записи, которые они ведут сами |
 | [`mcp`](#mcp) | Отдать `inspect`, `test` и `diff` агенту по MCP через stdin и stdout |
 | [`cache`](#cache) | Показать или почистить кеш харнессов, общий для всех проектов на машине |
 | [`doctor`](#doctor) | Проверить, что нужно для L4 и выше: git, сеть, кеш и закреплённые харнессы |
@@ -232,7 +232,7 @@ $ ctxray harness list
 
 ## spectate
 
-Записывает ваши собственные сессии Claude Code и Cursor через их hooks и показывает, что загрузила каждая. Это режим `observe` со страницы [Capture Modes](Capture-Modes-RU). У Codex, Gemini CLI и OpenCode нет hooks, которыми ctxray мог бы воспользоваться.
+Показывает, что загрузили ваши собственные сессии. Claude Code и Cursor сообщают о себе через hooks ctxray, а Codex, Gemini CLI и OpenCode хранят сессии сами, и hooks им не нужны. Это режим `observe` со страницы [Capture Modes](Capture-Modes-RU).
 
 | Подкоманда | Что делает |
 |---|---|
@@ -244,15 +244,16 @@ $ ctxray harness list
 |---|---|
 | `--harness <ids>` | Hooks или сессии только этих харнессов, например `claude-code-desktop,cursor-ide`. `install` по умолчанию добавляет оба семейства |
 | `--last <count>` | Сколько последних сессий показать, по умолчанию 5 |
-| `--session <id>` | Показать, что загрузила одна сессия Claude Code, по её id: так спрашивает `/ctxray` плагина |
+| `--session <id>` | Показать, что загрузила одна сессия, по её id или его началу: так спрашивает `/ctxray` плагина |
 | `--plugin-root <dir>` | Где лежит плагин ctxray: то, что он загружает, в итоги не входит |
 | `--json` | Вывести JSON вместо текста |
 
-`install` добавляет свои записи в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`) и `~/.cursor/hooks.json` и никогда не заменяет ваши. Hooks сохраняют пути файлов и длину промптов, но не их текст. Коды выхода: 0, 1, если файл hooks не удалось изменить или сессия `--session` не нашлась, 2 для неверного параметра или харнесса без hooks.
+`install` добавляет свои записи в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`) и `~/.cursor/hooks.json` и никогда не заменяет ваши. Hooks сохраняют пути файлов и длину промптов, но не их текст. Коды выхода: 0, 1, если файл hooks не удалось изменить или сессия `--session` не нашлась, 2 для неверного параметра. `install` для Codex, Gemini CLI или OpenCode ничего не меняет и сообщает об этом.
 
 ```sh
 ctxray spectate install
 ctxray spectate --last 3
+ctxray spectate --harness codex --session 01a1f95d
 ctxray spectate uninstall --harness cursor-ide
 ```
 

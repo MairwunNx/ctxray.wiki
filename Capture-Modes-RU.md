@@ -2,16 +2,16 @@
 
 ctxray узнаёт, что загружает харнесс, одним из трёх способов. Он читает файлы, запускает харнесс и записывает его запросы или записывает сессию, которую ведёте вы сами. Каждый способ видит свою часть [Loadout](Concepts-RU#loadout) и стоит по-разному.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-dark.svg"><img alt="static читает файлы и предсказывает Loadout. capture запускает харнесс и записывает его запросы. observe записывает ваши собственные сессии через хуки харнесса." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-dark.svg"><img alt="static читает файлы и предсказывает Loadout. capture запускает харнесс и записывает его запросы. observe записывает ваши собственные сессии через хуки харнесса или запись, которую он ведёт сам." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-ru-light.svg"></picture>
 
 ## Какой харнесс какой режим поддерживает
 
 | Харнесс | `static` | `capture` | `observe` |
 |---|:-:|:-:|:-:|
 | Claude Code | ✓ | ✓ | ✓ |
-| Codex | ✓ | ✓ | |
-| Gemini CLI | ✓ | ✓ | |
-| OpenCode | ✓ | ✓ | |
+| Codex | ✓ | ✓ | ✓ |
+| Gemini CLI | ✓ | ✓ | ✓ |
+| OpenCode | ✓ | ✓ | ✓ |
 | Cursor CLI | ✓ | экспериментально | ✓ |
 | Cursor (редактор) | ✓ | | ✓ |
 | Claude Code Desktop | ✓ | | ✓ |
@@ -31,11 +31,11 @@ export default defineConfig({
 | | `static` | `capture` | `observe` |
 |---|---|---|---|
 | Правила | предсказаны по файлам | то, что дошло до модели | то, что харнесс сообщил о загрузке |
-| Скиллы | в списке, предсказаны | в списке и загруженные | Claude Code с `--session` |
+| Скиллы | в списке, предсказаны | в списке и загруженные | с `--session` |
 | MCP-серверы | по именам из конфига | ✓ | Claude Code с `--session` |
 | Схемы MCP-инструментов | ✗ | ✓, отложенные помечены | Claude Code с `--session` |
-| Системный промпт и встроенные инструменты | ✗ | ✓ | Claude Code с `--session` |
-| Токены | локальная оценка файлов | локальная оценка или точный счёт провайдера | локальная оценка |
+| Системный промпт и встроенные инструменты | ✗ | ✓ | Claude Code с `--session`, системный промпт ещё и у Codex |
+| Токены | локальная оценка файлов | локальная оценка или точный счёт провайдера | локальная оценка, у Codex, Gemini CLI и OpenCode плюс счёт провайдера |
 
 Статический режим быстрый и бесплатный, но знает только ваши файлы. Он не видит ни собственный системный промпт харнесса, ни встроенные инструменты, ни инструменты MCP-сервера, поэтому их токены неизвестны, а не равны нулю. Вот почему `inspect` пишет для них «после запуска». Захват закрывает этот пробел: его числа — это настоящий запрос.
 
@@ -72,7 +72,7 @@ export default defineConfig({
 
 ## observe: запись ваших сессий
 
-`ctxray spectate` показывает, что загрузили ваши собственные сессии Claude Code и Cursor, в том числе Claude Code Desktop и редактора Cursor. Он работает через хуки харнессов, поэтому поставьте их один раз:
+`ctxray spectate` показывает, что загрузили ваши собственные сессии. Claude Code и Cursor, в том числе Claude Code Desktop и редактор Cursor, сообщают о себе через хуки, поэтому поставьте их один раз:
 
 ```sh
 ctxray spectate install
@@ -83,11 +83,21 @@ ctxray spectate install
 ```sh
 ctxray spectate                  # последние 5 сессий
 ctxray spectate --last 10
-ctxray spectate --session <id>   # одна сессия Claude Code, восстановленная по транскрипту
+ctxray spectate --session <id>   # одна сессия, её последний запрос восстановлен
 ctxray spectate uninstall
 ```
 
-У Claude Code хуки сообщают о каждом загруженном файле инструкций и о причине. У Cursor они сообщают, какие файлы прочитал агент, а ctxray предсказывает, что те подтянут. Для Claude Code `--session` идёт дальше: восстанавливает последний запрос сессии по транскрипту, с системным промптом, скиллами и MCP-инструментами, как при захвате. У Codex, Gemini CLI и OpenCode нет хуков, которыми мог бы воспользоваться ctxray, поэтому режима observe у них нет. `/ctxray` из плагина использует `--session`, чтобы показать текущую сессию, см. [Claude Code Plugin](Claude-Code-Plugin-RU).
+У Claude Code хуки сообщают о каждом загруженном файле инструкций и о причине. У Cursor они сообщают, какие файлы прочитал агент, а ctxray предсказывает, что те подтянут. Для Claude Code `--session` идёт дальше: восстанавливает последний запрос сессии по транскрипту, с системным промптом, скиллами и MCP-инструментами, как при захвате. `/ctxray` из плагина использует `--session`, чтобы показать текущую сессию, см. [Claude Code Plugin](Claude-Code-Plugin-RU).
+
+Codex, Gemini CLI и OpenCode хуки не нужны: они сами хранят каждую сессию, и `ctxray spectate` показывает их сессии в том виде, в каком находит. ctxray эти записи только читает, а базу OpenCode открывает только на чтение.
+
+| Харнесс | Где лежат сессии | Чего нет в записи |
+|---|---|---|
+| Codex | `~/.codex/sessions/**/rollout-*.jsonl` или под `$CODEX_HOME` | инструментов |
+| Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl` или под `$GEMINI_CLI_HOME` | системного промпта со списком скиллов и инструментов |
+| OpenCode | `~/.local/share/opencode/opencode.db` или под `$XDG_DATA_HOME` | системного промпта с файлами инструкций и списком скиллов, а также инструментов |
+
+`--session` восстанавливает по записи последний запрос и режет его на части так же, как при захвате. Хватает первых символов id. Чего в записи нет, ctxray берёт из вашего проекта, как это предсказывает L3: файлы инструкций при старте и список скиллов. Остальное он называет непосчитанным. Каждый из этих харнессов ещё и записывает, сколько токенов насчитал провайдер на запрос, и `spectate` показывает это число под своей оценкой.
 
 ## Почему ctxray не трогает вашу рабочую копию
 

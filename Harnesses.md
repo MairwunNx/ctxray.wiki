@@ -12,13 +12,13 @@ ctxray knows seven harness ids. There are no others: an unknown id fails with �
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k scaled by measured Claude factors: `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | `claude-code-desktop` | Claude Code Desktop | static, observe | skills, pathRules, mcp, hooks | – | the same as Claude Code |
-| `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
-| `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
+| `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
+| `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
+| `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, observe, capture (experimental) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-ide` | Cursor | static, observe | skills, pathRules, intentRules, mcp, hooks | – | `local:o200k_base` |
 
-The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` records a session you ran yourself through the harness's hooks.
+The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows a session you ran yourself, through the harness's hooks or the record it keeps.
 
 A test can list the capabilities it `requires` (see [Writing Tests](Writing-Tests)). A harness that lacks one reports the test as `skipped: unsupported` instead of failing it:
 

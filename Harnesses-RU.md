@@ -12,13 +12,13 @@ ctxray знает семь id харнессов, других нет. Неиз�
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k с измеренными коэффициентами Claude: `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | `claude-code-desktop` | Claude Code Desktop | static, observe | skills, pathRules, mcp, hooks | — | как у Claude Code |
-| `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
-| `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
+| `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
+| `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
+| `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, observe, capture (экспериментально) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-ide` | Cursor | static, observe | skills, pathRules, intentRules, mcp, hooks | — | `local:o200k_base` |
 
-Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` записывает вашу собственную сессию через hooks харнесса.
+Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает вашу собственную сессию через hooks харнесса или запись, которую он ведёт сам.
 
 Тест может перечислить возможности, которые ему нужны, в `requires` (см. [Writing Tests](Writing-Tests-RU)). Харнесс без такой возможности не валит тест, а помечает его `skipped: unsupported`:
 

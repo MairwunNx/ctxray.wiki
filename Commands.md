@@ -14,7 +14,7 @@ ctxray <command> [subcommand] [options]
 | [`diff`](#diff) | Show how the loadout changed against another revision, `origin/master` by default |
 | [`show-report`](#show-report) | Open the latest report in the browser, live while tests run |
 | [`harness`](#harness) | Install the harnesses `ctxray.lock` pins, or pin new ones |
-| [`spectate`](#spectate) | Watch your own Claude Code and Cursor sessions through their hooks |
+| [`spectate`](#spectate) | Watch your own sessions: Claude Code and Cursor through their hooks, Codex, Gemini CLI, and OpenCode through the records they keep |
 | [`mcp`](#mcp) | Serve `inspect`, `test`, and `diff` to an agent over MCP, on stdin and stdout |
 | [`cache`](#cache) | Show or clean the harness cache this machine shares between projects |
 | [`doctor`](#doctor) | Check what L4 and up need here: git, the network, the cache, and the pinned harnesses |
@@ -232,7 +232,7 @@ $ ctxray harness list
 
 ## spectate
 
-Records your own Claude Code and Cursor sessions through their hooks and shows what each one loaded. This is the `observe` mode from [Capture Modes](Capture-Modes). Codex, Gemini CLI, and OpenCode have no hooks ctxray can use.
+Shows what your own sessions loaded. Claude Code and Cursor report through ctxray's hooks, Codex, Gemini CLI, and OpenCode keep their sessions themselves and need no hooks. This is the `observe` mode from [Capture Modes](Capture-Modes).
 
 | Subcommand | What it does |
 |---|---|
@@ -244,15 +244,16 @@ Records your own Claude Code and Cursor sessions through their hooks and shows w
 |---|---|
 | `--harness <ids>` | Hooks or sessions of these harnesses only, like `claude-code-desktop,cursor-ide`. `install` adds both families by default |
 | `--last <count>` | How many of the latest sessions to show, 5 by default |
-| `--session <id>` | Show what one Claude Code session loaded, by its id: the plugin's `/ctxray` asks this |
+| `--session <id>` | Show what one session loaded, by its id or the start of it: the plugin's `/ctxray` asks this |
 | `--plugin-root <dir>` | Where ctxray's plugin lives: what it loads stays out of the totals |
 | `--json` | Print JSON instead of text |
 
-`install` merges its entries into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) and `~/.cursor/hooks.json`, and never replaces yours. The hooks keep file paths and prompt lengths, never the prompt text. Exit codes: 0, 1 when a hooks file couldn't be changed or a `--session` wasn't found, 2 for a bad option or a harness without hooks.
+`install` merges its entries into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) and `~/.cursor/hooks.json`, and never replaces yours. The hooks keep file paths and prompt lengths, never the prompt text. Exit codes: 0, 1 when a hooks file couldn't be changed or a `--session` wasn't found, 2 for a bad option. `install` for Codex, Gemini CLI, or OpenCode changes nothing and says so.
 
 ```sh
 ctxray spectate install
 ctxray spectate --last 3
+ctxray spectate --harness codex --session 01a1f95d
 ctxray spectate uninstall --harness cursor-ide
 ```
 
