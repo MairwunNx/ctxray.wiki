@@ -25,11 +25,30 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 | Piece | Kind | What it does |
 |---|---|---|
+| Loadout row and pane | interface | Show what the context is made of while you work |
+| `/ctxray-loadout` | slash command | Opens the Loadout pane beside the chat |
 | `/ctxray` | slash command | Shows what this session loaded, piece by piece, with tokens |
 | `/ctxray-test` | slash command | Runs the project's ctxray tests and explains what failed |
 | `write-tests` | skill | Teaches Claude to write and fix `*.ctxray.ts` tests |
 | `ctxray` | MCP server | Gives Claude the tools `inspect`, `run`, and `diff` |
 | hooks | hooks | Log your sessions for `ctxray spectate`, on this machine only |
+
+### The Loadout row and pane
+
+A row above the prompt shows what the context is made of after each turn: a bar with a color per share, the total, its share of the model's window, and the biggest shares by name. Its `Loadout` button, or `/ctxray-loadout`, opens the pane beside the chat.
+
+<img alt="Claude Code with the ctxray row above the prompt and the Loadout pane on the right: built-in tools 16k, skills 2.2k, system prompt 2.1k, instruction files 149, MCP tools 11." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout.png">
+
+The pane has four tabs, and keys 1–4 switch them while the pane has the focus. Esc closes it.
+
+- **Overview**: every share with a gauge, its tokens, and its percent of what the context holds.
+- **Files**: each `CLAUDE.md` and rule that loaded, from the project root or `~`, with its tier (project, user, local, managed). A file an `@` import brought sits under the file that imported it.
+- **Tools**: the built-in tools, each MCP server with its tools, and what waits behind tool search.
+- **Skills**: every skill in the listing with its source and tokens, and `used` on the ones that ran.
+
+<img alt="The Files tab: CLAUDE.md 54 tokens, docs/payments.md and docs/style.md under it, each imported by CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files.png">
+
+Claude Code counts every number here itself, the same way `/context` does, so they are exact for this session and model. ctxray's own counts elsewhere carry ≈. The row and the pane need Claude Code 2.1.286 or newer. An older version skips them and keeps the rest of the plugin. They speak English and Russian and pick the language like the CLI: `CTXRAY_LANG`, then `LC_ALL`, `LC_MESSAGES`, and `LANG`.
 
 ### `/ctxray`
 
