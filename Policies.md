@@ -104,7 +104,8 @@ The last word of a finding is its id. The config and the suppression comments na
 | `import-depth` | warning | An `@import` nested too deep to ever load |
 | `shadowed-command` | warning | A command a skill of the same name hides |
 | `no-description` | warning | A skill without a description, which the model has little to pick by |
-| `long-description` | warning | A skill description longer than the 1536 characters Claude Code's listing keeps |
+| `long-description` | warning | A skill description longer than its harness's listing keeps: 1,536 characters in Claude Code, 1,024 in Codex |
+| `skill-listing` | warning | The project's skills don't fit the harness's skill listing. Claude Code gives it 1% of the model's window and leaves the skills that don't fit with their name only, so the model can't pick them by what they do. Codex gives it 2% and cuts every description short, and drops skills once even the names don't fit |
 | `bad-json` | error | A JSON config that doesn't parse |
 | `bad-toml` | error | A TOML config that doesn't parse, so the harness ignores it |
 | `mcp-transport` | error | An MCP server with neither `command` nor `url` |
