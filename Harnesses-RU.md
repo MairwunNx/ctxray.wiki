@@ -6,17 +6,17 @@
 
 ctxray знает пять id харнессов, других нет. Неизвестный id падает с ошибкой «Неизвестный ИИ-харнесс», а своего добавить нельзя.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально. spectate следит за вашими сессиями в Claude Code и Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
 
 | id | Название | Режимы | Возможности | Модель по умолчанию | Подсчёт токенов |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k с измеренными коэффициентами Claude: `local:o200k_base+calibrated:claude-sonnet-5-5` |
-| `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
-| `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
-| `cursor-cli` | Cursor CLI | static, observe, capture (экспериментально) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
+| `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
+| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
+| `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
+| `cursor-cli` | Cursor CLI | static, capture (экспериментально) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 
-Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает вашу собственную сессию через hooks харнесса или запись, которую он ведёт сам.
+Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает текущую сессию Claude Code через плагин ctxray.
 
 Тест может перечислить возможности, которые ему нужны, в `requires` (см. [Writing Tests](Writing-Tests-RU)). Харнесс без такой возможности не валит тест, а помечает его `skipped: unsupported`:
 

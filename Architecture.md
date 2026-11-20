@@ -21,7 +21,7 @@ The code in `packages/ctxray/src` follows [Feature-Action Architecture](https://
 
 ### `app/`
 
-`main.ts` is the entry point. It handles two hidden subcommands first, `__mcp-shim` and `__spectate-hook`, because harnesses call ctxray through them, then hands everything else to `runCli` in `cli.ts`. Next to them: `commands.ts` (the command list), `container.ts` (the DI container), `settings.ts` (language, CI mode, and the renderer), `help.ts`, `options.ts` (the global flags), and `self.ts`, which knows how ctxray runs itself. `user-modules.ts` registers a `Bun.plugin` before any user file loads, so `import … from "@mairwunnx/ctxray"` in a config or test file always gets the running binary's own API from `public-api.ts`, whatever `node_modules` holds.
+`main.ts` is the entry point. It handles two hidden subcommands first, `__mcp-shim`, because harnesses call ctxray through it, and `__spectate-hook`, a no-op left for hooks 0.1.0 installed, then hands everything else to `runCli` in `cli.ts`. Next to them: `commands.ts` (the command list), `container.ts` (the DI container), `settings.ts` (language, CI mode, and the renderer), `help.ts`, `options.ts` (the global flags), and `self.ts`, which knows how ctxray runs itself. `user-modules.ts` registers a `Bun.plugin` before any user file loads, so `import … from "@mairwunnx/ctxray"` in a config or test file always gets the running binary's own API from `public-api.ts`, whatever `node_modules` holds.
 
 ### `features/`
 
@@ -33,7 +33,7 @@ The code in `packages/ctxray/src` follows [Feature-Action Architecture](https://
 | `show-report` | `ctxray show-report` |
 | `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `upgrade` |
 | `cache` | `ctxray cache dir`, `ls`, `prune` |
-| `spectate` | `ctxray spectate` and the hidden spectate hook |
+| `session` | the hidden `ctxray __session` behind the plugin's `/ctxray` |
 | `mcp-serve` | `ctxray mcp` |
 | `doctor` | `ctxray doctor` |
 | `gen-prompts` | `ctxray gen-prompts` |
@@ -123,7 +123,7 @@ export const createDiffCommand =
 createDiffCommand.inject = ["diffAction", "t", "renderer"] as const;
 ```
 
-The spec names the command, its options, and their help texts as catalog keys. `usesConfig` makes the CLI load the config first, and `subcommands` with `defaultSubcommand` serve commands like `harness` and `spectate`. The handler parses its flags, calls the action, hands the result to the renderer, and returns an exit code.
+The spec names the command, its options, and their help texts as catalog keys. `usesConfig` makes the CLI load the config first, and `subcommands` with `defaultSubcommand` serve commands like `harness` and `cache`. The handler parses its flags, calls the action, hands the result to the renderer, and returns an exit code.
 
 `app/commands.ts` lists every command:
 

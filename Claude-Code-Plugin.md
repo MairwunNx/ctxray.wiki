@@ -31,7 +31,6 @@ claude --plugin-dir ctxray-claude-plugin.zip
 | `/ctxray-test` | slash command | Runs the project's ctxray tests and explains what failed |
 | `write-tests` | skill | Teaches Claude to write and fix `*.ctxray.ts` tests |
 | `ctxray` | MCP server | Gives Claude the tools `inspect`, `run`, and `diff` |
-| hooks | hooks | Log your sessions for `ctxray spectate`, on this machine only |
 
 ### The Loadout row and pane
 
@@ -52,7 +51,7 @@ Claude Code counts every number here itself, the same way `/context` does, so th
 
 ### `/ctxray`
 
-`/ctxray` runs `ctxray spectate --session <this session> --plugin-root <the plugin's folder>`. ctxray rebuilds the latest request of the session from Claude Code's transcript and prints it: the system prompt, the built-in tools, the rules and why each loaded, the skills, and the MCP servers, each with its tokens. Claude shows that report as printed and adds at most two sentences: what takes the most room, and one concrete way to shrink it.
+`/ctxray` runs `ctxray __session --id <this session> --plugin-root <the plugin's folder>`, a command only the plugin uses. ctxray rebuilds the latest request of the session from Claude Code's transcript and prints it: the system prompt, the built-in tools, the rules and why each loaded, the skills, and the MCP servers, each with its tokens. Claude shows that report as printed and adds at most two sentences: what takes the most room, and one concrete way to shrink it.
 
 <img alt="/ctxray in Claude Code: about 34k tokens in the context, 27k of them built-in tools, CLAUDE.md with two imports under 400, 13 built-in skills folded into one line." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray.png">
 
@@ -107,25 +106,4 @@ Each call runs ctxray in the project folder Claude Code works in, without colour
 }
 ```
 
-## Hooks
-
-The plugin adds three hooks to Claude Code: `SessionStart`, `InstructionsLoaded`, and `UserPromptSubmit`. Each runs ctxray's spectate hook, which appends one line to ctxray's log on this machine. `ctxray spectate` reads that log to show what your latest sessions loaded ([Capture Modes](Capture-Modes) explains observe mode).
-
-The hook keeps the session id, the working folder, the model, and each instruction file that loaded with the reason it loaded. Of a prompt it keeps only the length, never the text. Every line passes redaction before it's written.
-
-There's no `SessionEnd` hook. A plugin loaded from a zip is gone by the time the session ends, and Claude Code would report the hook as failed. `ctxray spectate` doesn't need it: the session's other events say everything it shows.
-
-## Hooks without the plugin
-
-The plugin is for Claude Code. For Cursor CLI, or for Claude Code without the plugin, `ctxray spectate install` adds the same kind of hooks to your user-level files:
-
-```sh
-ctxray spectate install                        # Claude Code and Cursor CLI
-ctxray spectate install --harness cursor-cli   # Cursor CLI only
-ctxray spectate                                # what the latest sessions loaded
-ctxray spectate uninstall                      # take the hooks out again
-```
-
-For Claude Code, it writes into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`), with a `SessionEnd` hook too. For Cursor CLI, it writes into `~/.cursor/hooks.json`. It merges with the hooks you have and never replaces them, and `uninstall` removes only ctxray's own. Use either the plugin or `spectate install` for Claude Code, not both: with both, every event lands in the log twice, and `ctxray spectate` counts each prompt twice.
-
-[Commands](Commands) lists every option of `ctxray spectate` and `ctxray mcp`.
+[Commands](Commands) lists every option of `ctxray mcp`.

@@ -21,7 +21,7 @@ ctxray — одно рабочее пространство Bun с двумя п
 
 ### `app/`
 
-`main.ts` — точка входа. Сначала он обрабатывает две скрытые подкоманды, `__mcp-shim` и `__spectate-hook`, потому что через них ctxray вызывают харнессы, а всё остальное отдаёт `runCli` из `cli.ts`. Рядом лежат `commands.ts` (список команд), `container.ts` (DI-контейнер), `settings.ts` (язык, режим CI и способ вывода), `help.ts`, `options.ts` (глобальные флаги) и `self.ts`, который знает, как ctxray запускает сам себя. `user-modules.ts` регистрирует `Bun.plugin` до загрузки любого пользовательского файла, поэтому `import … from "@mairwunnx/ctxray"` в конфиге или тесте всегда получает API запущенного исполняемого файла из `public-api.ts`, что бы ни лежало в `node_modules`.
+`main.ts` — точка входа. Сначала он обрабатывает две скрытые подкоманды: `__mcp-shim`, через которую ctxray вызывают харнессы, и `__spectate-hook` — пустышку для хуков, которые поставила версия 0.1.0, а всё остальное отдаёт `runCli` из `cli.ts`. Рядом лежат `commands.ts` (список команд), `container.ts` (DI-контейнер), `settings.ts` (язык, режим CI и способ вывода), `help.ts`, `options.ts` (глобальные флаги) и `self.ts`, который знает, как ctxray запускает сам себя. `user-modules.ts` регистрирует `Bun.plugin` до загрузки любого пользовательского файла, поэтому `import … from "@mairwunnx/ctxray"` в конфиге или тесте всегда получает API запущенного исполняемого файла из `public-api.ts`, что бы ни лежало в `node_modules`.
 
 ### `features/`
 
@@ -33,7 +33,7 @@ ctxray — одно рабочее пространство Bun с двумя п
 | `show-report` | `ctxray show-report` |
 | `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `upgrade` |
 | `cache` | `ctxray cache dir`, `ls`, `prune` |
-| `spectate` | `ctxray spectate` и скрытый хук spectate |
+| `session` | скрытая `ctxray __session`, на которой работает `/ctxray` плагина |
 | `mcp-serve` | `ctxray mcp` |
 | `doctor` | `ctxray doctor` |
 | `gen-prompts` | `ctxray gen-prompts` |
@@ -123,7 +123,7 @@ export const createDiffCommand =
 createDiffCommand.inject = ["diffAction", "t", "renderer"] as const;
 ```
 
-Спецификация называет команду, её параметры и тексты справки — ключами каталога. `usesConfig` велит CLI сначала загрузить конфиг, а `subcommands` с `defaultSubcommand` нужны командам вроде `harness` и `spectate`. Обработчик разбирает свои флаги, вызывает действие, передаёт результат в вывод и возвращает код выхода.
+Спецификация называет команду, её параметры и тексты справки — ключами каталога. `usesConfig` велит CLI сначала загрузить конфиг, а `subcommands` с `defaultSubcommand` нужны командам вроде `harness` и `cache`. Обработчик разбирает свои флаги, вызывает действие, передаёт результат в вывод и возвращает код выхода.
 
 `app/commands.ts` перечисляет все команды:
 

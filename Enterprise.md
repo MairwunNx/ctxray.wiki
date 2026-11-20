@@ -221,10 +221,9 @@ ctxray resolves the package from the project's `node_modules`, so install it as 
 
 ctxray sends nothing about you anywhere. There's no telemetry, no update check, and no crash report. It talks only to the registry you configured, when a harness needs installing, and to the model upstream, in the runs that ask a real model.
 
-Secrets and personal data are hidden before anything reaches the disk. ctxray replaces API keys, tokens, private keys, emails, phone numbers, and card numbers with markers like `⟦redacted:anthropic-key⟧`, using its own patterns and gitleaks' rules, plus the patterns your config adds under `redact.patterns`. That covers the console output, every report, traces, cassettes, MCP logs, and the hook logs of `ctxray spectate`. [Reporters and Reports](Reporters-and-Reports#redaction) lists the patterns.
+Secrets and personal data are hidden before anything reaches the disk. ctxray replaces API keys, tokens, private keys, emails, phone numbers, and card numbers with markers like `⟦redacted:anthropic-key⟧`, using its own patterns and gitleaks' rules, plus the patterns your config adds under `redact.patterns`. That covers the console output, every report, traces, cassettes, and MCP logs. [Reporters and Reports](Reporters-and-Reports#redaction) lists the patterns.
 
 - Traces of the harness's requests live in the system's temporary folder, and ctxray deletes them at the end of the run unless a test from L4 up failed.
-- `ctxray spectate` and the Claude Code plugin keep file paths and prompt lengths, never a prompt's text.
 - In a real run, the harness's request goes to your upstream as the harness wrote it: that's the model call itself.
 
 ## Budgets

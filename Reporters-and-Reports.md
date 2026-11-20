@@ -131,7 +131,7 @@ ctxray deletes the folder when the run ends, unless a test at L4 or above failed
 
 ## Redaction
 
-ctxray redacts before it writes anything to disk: reports, traces, cassettes, MCP logs, and the spectate log. The console output passes the same redaction, so a report holds what the terminal showed. A secret becomes a marker that names the pattern that caught it:
+ctxray redacts before it writes anything to disk: reports, traces, cassettes, and MCP logs. The console output passes the same redaction, so a report holds what the terminal showed. A secret becomes a marker that names the pattern that caught it:
 
 ```text
 Authorization: ⟦redacted:secret-field⟧

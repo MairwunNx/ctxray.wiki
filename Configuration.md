@@ -284,7 +284,6 @@ ctxray reads these variables. A switch counts as on when it's set to anything bu
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Switch: no warnings about harnesses getting different instructions |
 | `CTXRAY_CACHE_DIR` | The harness cache folder, see [Harnesses](Harnesses) |
 | `CTXRAY_CACHE_DIRS` | Layered caches, separated like `PATH`: the first writable one takes installs |
-| `CTXRAY_STATE_DIR` | Where `ctxray spectate` keeps its logs, in a `spectate` folder |
 | `CTXRAY_DEBUG` | Switch: a message missing from the chosen language says so |
 
 ctxray also reads the provider keys `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `CLAUDE_CODE_OAUTH_TOKEN`, the network variables `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `NODE_EXTRA_CA_CERTS`, and `NODE_USE_SYSTEM_CA`, and the npm registry variables. [Enterprise](Enterprise) explains each. `CI`, `GITLAB_CI`, and `GITHUB_ACTIONS` make ctxray run as in CI, as [CI Integration](CI-Integration) describes.

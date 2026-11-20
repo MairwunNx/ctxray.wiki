@@ -284,7 +284,6 @@ ctxray читает эти переменные. Переключатель сч
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Переключатель: не предупреждать, что харнессы получают разные инструкции |
 | `CTXRAY_CACHE_DIR` | Папка кеша харнессов, см. [Harnesses](Harnesses-RU) |
 | `CTXRAY_CACHE_DIRS` | Слои кеша, через разделитель как в `PATH`: установки берёт первый доступный для записи |
-| `CTXRAY_STATE_DIR` | Где `ctxray spectate` хранит журналы, в папке `spectate` |
 | `CTXRAY_DEBUG` | Переключатель: строка, которой нет в выбранном языке, сообщает об этом |
 
 Ещё ctxray читает ключи провайдеров `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` и `CLAUDE_CODE_OAUTH_TOKEN`, сетевые переменные `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `NODE_EXTRA_CA_CERTS` и `NODE_USE_SYSTEM_CA` и переменные реестра npm. Каждая описана на странице [Enterprise](Enterprise-RU). `CI`, `GITLAB_CI` и `GITHUB_ACTIONS` переводят ctxray в режим CI, как рассказано в [CI Integration](CI-Integration-RU).

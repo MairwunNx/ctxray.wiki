@@ -6,17 +6,17 @@ A harness is the program that wraps a model into an agent: Claude Code, Codex, G
 
 ctxray knows five harness ids. There are no others: an unknown id fails with “Unknown harness”, and you can't register your own.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment. spectate watches your own sessions in Claude Code and Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
 
 | id | Title | Modes | Capabilities | Default model | Token counter |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k scaled by measured Claude factors: `local:o200k_base+calibrated:claude-sonnet-5-5` |
-| `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
-| `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
-| `cursor-cli` | Cursor CLI | static, observe, capture (experimental) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
+| `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
+| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
+| `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
+| `cursor-cli` | Cursor CLI | static, capture (experimental) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 
-The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows a session you ran yourself, through the harness's hooks or the record it keeps.
+The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows the Claude Code session you're in, through ctxray's plugin.
 
 A test can list the capabilities it `requires` (see [Writing Tests](Writing-Tests)). A harness that lacks one reports the test as `skipped: unsupported` instead of failing it:
 

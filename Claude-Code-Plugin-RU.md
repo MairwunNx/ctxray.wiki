@@ -31,7 +31,6 @@ claude --plugin-dir ctxray-claude-plugin.zip
 | `/ctxray-test` | слэш-команда | Запускает тесты ctxray проекта и объясняет, что упало |
 | `write-tests` | скилл | Учит Claude писать и чинить тесты `*.ctxray.ts` |
 | `ctxray` | MCP-сервер | Даёт Claude инструменты `inspect`, `run` и `diff` |
-| хуки | хуки | Пишут журнал ваших сессий для `ctxray spectate`, только на этой машине |
 
 ### Строка и панель Loadout
 
@@ -52,7 +51,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 ### `/ctxray`
 
-`/ctxray` запускает `ctxray spectate --session <эта сессия> --plugin-root <папка плагина>`. ctxray восстанавливает последний запрос сессии из транскрипта Claude Code и печатает его: системный промпт, встроенные инструменты, правила и причину загрузки каждого, скиллы и MCP-серверы, у каждого — токены. Claude показывает этот отчёт как есть и добавляет не больше двух предложений: что занимает больше всего места и как это конкретно уменьшить.
+`/ctxray` запускает `ctxray __session --id <эта сессия> --plugin-root <папка плагина>` — команду, которой пользуется только плагин. ctxray восстанавливает последний запрос сессии из транскрипта Claude Code и печатает его: системный промпт, встроенные инструменты, правила и причину загрузки каждого, скиллы и MCP-серверы, у каждого — токены. Claude показывает этот отчёт как есть и добавляет не больше двух предложений: что занимает больше всего места и как это конкретно уменьшить.
 
 <img alt="/ctxray в Claude Code: около 34 тысяч токенов в контексте, из них 27 тысяч — встроенные инструменты, CLAUDE.md с двумя импортами меньше 400, 13 встроенных скиллов в одной строке." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray-ru.png">
 
@@ -107,25 +106,4 @@ claude --plugin-dir ctxray-claude-plugin.zip
 }
 ```
 
-## Хуки
-
-Плагин добавляет в Claude Code три хука: `SessionStart`, `InstructionsLoaded` и `UserPromptSubmit`. Каждый запускает хук spectate, который дописывает одну строку в журнал ctxray на этой машине. По этому журналу `ctxray spectate` показывает, что загрузили ваши последние сессии (режим observe описан на странице [Capture Modes](Capture-Modes-RU)).
-
-Хук сохраняет id сессии, рабочую папку, модель и каждый загруженный файл инструкций с причиной загрузки. От промпта он хранит только длину, но никогда не текст. Каждая строка проходит редактирование секретов до записи.
-
-Хука `SessionEnd` нет. Плагин, загруженный из zip, к концу сессии уже выгружен, и Claude Code сообщил бы, что хук упал. `ctxray spectate` он и не нужен: остальные события сессии дают всё, что он показывает.
-
-## Хуки без плагина
-
-Плагин — для Claude Code. Для Cursor CLI или для Claude Code без плагина тот же вид хуков добавляет в ваши пользовательские файлы `ctxray spectate install`:
-
-```sh
-ctxray spectate install                        # Claude Code и Cursor CLI
-ctxray spectate install --harness cursor-cli   # только Cursor CLI
-ctxray spectate                                # что загрузили последние сессии
-ctxray spectate uninstall                      # убрать хуки
-```
-
-Для Claude Code команда пишет в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`), заодно с хуком `SessionEnd`. Для Cursor CLI — в `~/.cursor/hooks.json`. Она дополняет ваши хуки и никогда их не заменяет, а `uninstall` убирает только хуки ctxray. Для Claude Code выберите что-то одно — плагин или `spectate install`: с обоими каждое событие попадёт в журнал дважды, и `ctxray spectate` посчитает каждый промпт два раза.
-
-Все параметры `ctxray spectate` и `ctxray mcp` перечислены на странице [Commands](Commands-RU).
+Все параметры `ctxray mcp` перечислены на странице [Commands](Commands-RU).

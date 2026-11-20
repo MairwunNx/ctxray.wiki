@@ -22,7 +22,7 @@ A few details decide what “names a language” means:
 - ctxray reads only the language part: `ru_RU.UTF-8`, `ru-RU`, and `RU` all mean `ru`.
 - `C`, `POSIX`, an empty value, and `auto` name nothing, so ctxray goes on to the next source. That makes `lang: "auto"` in a config hand the choice back to your system.
 - A language ctxray doesn't speak falls back to **English**, not to the next source. `--lang de` on a machine with `LANG=ru_RU.UTF-8` gives English, because you asked for German and Russian wasn't it. When the unsupported language came from `--lang`, `CTXRAY_LANG`, or the config, ctxray warns that the language isn't supported yet.
-- The config's `lang` applies to the commands that read a config. `init`, `spectate`, and `mcp` don't, so they follow the flag, the environment, and the system.
+- The config's `lang` applies to the commands that read a config. `init` and `mcp` don't, so they follow the flag, the environment, and the system.
 
 Harnesses that ctxray launches always get `LANG=en_US.UTF-8`, whatever language ctxray itself speaks. A capture then doesn't change with the machine it runs on.
 

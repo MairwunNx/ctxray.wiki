@@ -88,8 +88,7 @@ A harness joins ctxray in steps, and each step works on its own: static first, t
 8. **Payloads.** Add the harness to `packages/ctxray/fixtures/capture/ctxray.config.ts`, pin it with `ctxray harness add` in that folder, and record its real requests (below). Write the segmenter's contract tests against the recorded payloads.
 9. **Installs.** Add a `Recipe` to `RECIPES` in `entities/harness-cache/recipes.ts`: the npm package, its default dist-tag, the per-platform build, and where the executable sits. No install script ever runs.
 10. **User scope.** Teach `capture/user-scope.ts` and `capture/user-mcp.ts` which user-level rules, skills, and MCP servers `userScope: "inherit"` brings along.
-11. **Hooks.** If the harness has lifecycle hooks ctxray can observe, add its family to `features/spectate/lib/places.ts`.
-12. **Words and docs.** New lint messages go into both catalogs. Update the [Harnesses](Harnesses) page and the README's table of supported agents.
+11. **Words and docs.** New lint messages go into both catalogs. Update the [Harnesses](Harnesses) page and the README's table of supported agents.
 
 ## Recording payloads
 
