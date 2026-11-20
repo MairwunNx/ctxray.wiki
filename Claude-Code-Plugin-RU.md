@@ -37,7 +37,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 Строка над полем ввода после каждого хода показывает, из чего состоит контекст: полосу со своим цветом для каждой доли, сумму, её долю от окна модели и самые крупные доли по именам. Кнопка `Loadout` или команда `/ctxray-loadout` открывает панель рядом с чатом.
 
-<img alt="Claude Code со строкой ctxray над полем ввода и панелью Loadout справа: встроенные инструменты 16k, скиллы 2.2k, системный промпт 2.1k, файлы инструкций 149, MCP-инструменты 11." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-ru.png">
+<img alt="Claude Code со строкой ctxray над полем ввода и панелью Loadout справа: в контексте 31k из 1M: встроенные инструменты 25k, системный промпт 3.1k, скиллы 2.2k, MCP-инструменты 279, файлы инструкций 273." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-ru.png">
 
 В панели четыре вкладки, клавиши 1–4 переключают их, пока панель в фокусе. Esc её закрывает.
 
@@ -46,7 +46,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 - **Инструменты**: встроенные инструменты, каждый MCP-сервер со своими инструментами и то, что ждёт за поиском инструментов.
 - **Скиллы**: каждый скилл из списка с источником и токенами, а у сработавших — пометка «вызван».
 
-<img alt="Вкладка «Файлы»: CLAUDE.md, 54 токена, под ним docs/payments.md и docs/style.md, оба импортированы из CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files-ru.png">
+<img alt="Вкладка «Файлы»: CLAUDE.md, 104 токена, под ним docs/payments.md и docs/style.md, оба импортированы из CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files-ru.png">
 
 Все числа здесь считает сам Claude Code, так же как `/context`, поэтому для этой сессии и модели они точные. Собственные подсчёты ctxray в других местах помечены ≈. Строке и панели нужен Claude Code 2.1.286 или новее. Более старая версия их пропускает, а остальной плагин работает. Они говорят по-английски и по-русски и выбирают язык так же, как CLI: `CTXRAY_LANG`, затем `LC_ALL`, `LC_MESSAGES` и `LANG`.
 

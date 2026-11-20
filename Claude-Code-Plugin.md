@@ -37,7 +37,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 A row above the prompt shows what the context is made of after each turn: a bar with a color per share, the total, its share of the model's window, and the biggest shares by name. Its `Loadout` button, or `/ctxray-loadout`, opens the pane beside the chat.
 
-<img alt="Claude Code with the ctxray row above the prompt and the Loadout pane on the right: built-in tools 16k, skills 2.2k, system prompt 2.1k, instruction files 149, MCP tools 11." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout.png">
+<img alt="Claude Code with the ctxray row above the prompt and the Loadout pane on the right: 31k of 1M in the context: built-in tools 25k, system prompt 3.1k, skills 2.2k, MCP tools 279, instruction files 273." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout.png">
 
 The pane has four tabs, and keys 1–4 switch them while the pane has the focus. Esc closes it.
 
@@ -46,7 +46,7 @@ The pane has four tabs, and keys 1–4 switch them while the pane has the focus.
 - **Tools**: the built-in tools, each MCP server with its tools, and what waits behind tool search.
 - **Skills**: every skill in the listing with its source and tokens, and `used` on the ones that ran.
 
-<img alt="The Files tab: CLAUDE.md 54 tokens, docs/payments.md and docs/style.md under it, each imported by CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files.png">
+<img alt="The Files tab: CLAUDE.md 104 tokens, docs/payments.md and docs/style.md under it, each imported by CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files.png">
 
 Claude Code counts every number here itself, the same way `/context` does, so they are exact for this session and model. ctxray's own counts elsewhere carry ≈. The row and the pane need Claude Code 2.1.286 or newer. An older version skips them and keeps the rest of the plugin. They speak English and Russian and pick the language like the CLI: `CTXRAY_LANG`, then `LC_ALL`, `LC_MESSAGES`, and `LANG`.
 
