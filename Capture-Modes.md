@@ -74,4 +74,4 @@ With `inherit`, ctxray copies your user-level instructions, skills, agents, and 
 
 ## Why ctxray never touches your working tree
 
-A test run has to give the same answer on your laptop and in CI, and it must leave no trace behind. So capture works on a copy, canaries go into the copy only, and the harness writes into a home folder ctxray throws away. Your real home stays out of it for a second reason: it holds your credentials and your personal setup, and neither belongs in a test result. The only time ctxray writes to your home is `ctxray spectate install`, and only because you asked it to.
+A test run has to give the same answer on your laptop and in CI, and it must leave no trace behind. So capture works on a copy, canaries go into the copy only, and the harness writes into a home folder ctxray throws away. Your real home stays out of it for a second reason: it holds your credentials and your personal setup, and neither belongs in a test result.
