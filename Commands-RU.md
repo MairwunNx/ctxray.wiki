@@ -248,7 +248,7 @@ $ ctxray harness list
 | `--plugin-root <dir>` | Где лежит плагин ctxray: то, что он загружает, в итоги не входит |
 | `--json` | Вывести JSON вместо текста |
 
-`install` добавляет свои записи в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`) и `~/.cursor/hooks.json` и никогда не заменяет ваши. Hooks сохраняют пути файлов и длину промптов, но не их текст. Коды выхода: 0, 1, если файл hooks не удалось изменить или сессия `--session` не нашлась, 2 для неверного параметра. `install` для Codex, Gemini CLI или OpenCode ничего не меняет и сообщает об этом.
+`install` добавляет свои записи в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`) и `~/.cursor/hooks.json` и никогда не заменяет ваши. Hooks сохраняют пути файлов и длину промптов, но не их текст. Коды выхода: 0, 1, если файл hooks не удалось изменить или сессия `--session` не нашлась, 2 для неверного параметра. `install` для Codex или Gemini CLI ничего не меняет и сообщает об этом. `install --harness opencode` кладёт плагин ctxray в `~/.config/opencode/plugin/`, и `--session` видит системный промпт OpenCode.
 
 ```sh
 ctxray spectate install

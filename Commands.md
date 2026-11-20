@@ -248,7 +248,7 @@ Shows what your own sessions loaded. Claude Code and Cursor report through ctxra
 | `--plugin-root <dir>` | Where ctxray's plugin lives: what it loads stays out of the totals |
 | `--json` | Print JSON instead of text |
 
-`install` merges its entries into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) and `~/.cursor/hooks.json`, and never replaces yours. The hooks keep file paths and prompt lengths, never the prompt text. Exit codes: 0, 1 when a hooks file couldn't be changed or a `--session` wasn't found, 2 for a bad option. `install` for Codex, Gemini CLI, or OpenCode changes nothing and says so.
+`install` merges its entries into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`) and `~/.cursor/hooks.json`, and never replaces yours. The hooks keep file paths and prompt lengths, never the prompt text. Exit codes: 0, 1 when a hooks file couldn't be changed or a `--session` wasn't found, 2 for a bad option. `install` for Codex or Gemini CLI changes nothing and says so. `install --harness opencode` writes ctxray's plugin to `~/.config/opencode/plugin/`, so `--session` sees OpenCode's system prompt.
 
 ```sh
 ctxray spectate install

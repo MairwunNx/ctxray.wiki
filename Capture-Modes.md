@@ -93,9 +93,11 @@ Codex, Gemini CLI, and OpenCode need no hooks: they keep every session themselve
 |---|---|---|
 | Codex | `~/.codex/sessions/**/rollout-*.jsonl`, or under `$CODEX_HOME` | the tools |
 | Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl`, or under `$GEMINI_CLI_HOME` | the system prompt with the skill listing, and the tools |
-| OpenCode | `~/.local/share/opencode/opencode.db`, or under `$XDG_DATA_HOME` | the system prompt with the instruction files and the skill listing, and the tools |
+| OpenCode | `~/.local/share/opencode/opencode.db`, or under `$XDG_DATA_HOME` | the system prompt with the instruction files and the skill listing, and the tools. With ctxray's plugin, the tools alone |
 
 `--session` rebuilds the latest request from the record and cuts it into pieces the way a capture does, and the first characters of the id are enough. What the record leaves out, ctxray takes from your project as L3 predicts it: the instruction files loaded at start and the skill listing. The rest it names as not counted. Each of these harnesses also writes down the provider's own count for the request, and `spectate` shows it under its estimate.
+
+OpenCode lets a plugin see the system prompt of every request. `ctxray spectate install --harness opencode` writes one to `~/.config/opencode/plugin/ctxray-spectate.ts`: it hands the prompt to ctxray, which redacts it and keeps the latest one of each session. Then `--session` shows OpenCode's instruction files and skill listing as sent, not as L3 predicts them. `uninstall` removes the plugin again. Cursor's hooks name the files the agent read but not the rules that came with them, so a Cursor session stays a prediction.
 
 ## Why ctxray never touches your working tree
 
