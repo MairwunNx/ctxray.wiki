@@ -76,6 +76,7 @@ ctxray config
 | `upstream` | `string` (URL) | собственный API провайдера | `CTXRAY_UPSTREAM` |
 | `offline` | `boolean` | `false` | `CTXRAY_OFFLINE=1` |
 | `network` | объект, [ниже](#upstream-offline-network) | `{}` | — |
+| `concurrency` | `number` | `1` | `--concurrency`, `CTXRAY_CONCURRENCY` |
 | `budget` | `{ usd?, tokens? }` | без лимита | `--budget`, `CTXRAY_BUDGET_USD` (доллары) |
 | `activate` | `{ min?, max?, runs? }` | `min` 0,8, `max` 0,2, `runs` 16 | собственный порог или `samples` теста |
 | `exactTokens` | `boolean` | `false` | `CTXRAY_EXACT_TOKENS=1` |
@@ -102,6 +103,7 @@ ctxray config
 | `provider` | `string` | — | Провайдер, для харнесса, который знает несколько. OpenCode принимает `anthropic` или `openai` |
 | `userScope` | `"isolated"` или `"inherit"` | `isolated` | `inherit` копирует в прогон ваши пользовательские правила, скиллы и MCP-серверы |
 | `experimental` | `boolean` | `false` | Включает режимы, которые опираются на недокументированные сборки, например захват Cursor CLI |
+| `concurrency` | `number` | `concurrency` прогона | Сколько сессий этого харнесса может идти одновременно, не больше лимита прогона |
 
 `false` вместо настроек убирает харнесс, который добавил унаследованный конфиг:
 
@@ -157,6 +159,21 @@ export default defineConfig({
 ```
 
 Если `cacheRead` и `cacheWrite` не указаны, они стоят как `input`. Модель без цены всё равно работает, а отчёт показывает её токены без стоимости.
+
+### concurrency
+
+Тест L6 или L7 запускает харнесс один раз на каждый промпт и сэмпл. По умолчанию ctxray запускает эти сессии одну за другой, чтобы прогон поместился на маленьком раннере CI. `concurrency` разрешает запускать несколько сразу: прогон идёт быстрее, а памяти нужно больше — по сессии на каждую лишнюю ([системные требования](Getting-Started-RU#системные-требования)).
+
+Собственный `concurrency` харнесса ограничивает его сильнее — для того, кто ест много памяти или упирается в лимиты запросов своего провайдера:
+
+```ts
+export default defineConfig({
+  concurrency: 4,
+  harnesses: { opencode: { concurrency: 2 }, codex: {} }, // Codex — по 4 сразу, OpenCode — по 2
+});
+```
+
+`--concurrency <число>` и `CTXRAY_CONCURRENCY` задают лимит для одного прогона. L4 и L5 всегда идут по одной сессии.
 
 ### activate
 
@@ -238,6 +255,7 @@ ctxray загружает конфиги в глубину, так что каж
 | Бэкенд | `--backend` | `CTXRAY_BACKEND` | имена из `backends` | `mock` |
 | Слои | `--layer` | `CTXRAY_LAYER` | — | L1–L7 |
 | Upstream | — | `CTXRAY_UPSTREAM` | `upstream` | API провайдера |
+| Сессий одновременно | `--concurrency` | `CTXRAY_CONCURRENCY` | `concurrency` | 1 |
 | Бюджет в долларах | `--budget` | `CTXRAY_BUDGET_USD` | `budget.usd` | нет |
 | Репортеры | `--reporter` | `CTXRAY_REPORTER` | `reporters` | `console`, в CI больше |
 | Языки отчёта | `--report-lang` | `CTXRAY_REPORT_LANG` | `report.langs` | язык CLI |
@@ -260,6 +278,7 @@ ctxray читает эти переменные. Переключатель сч
 | `CTXRAY_UPSTREAM` | URL LLM-шлюза. Перекрывает `upstream` |
 | `CTXRAY_UPSTREAM_KEY` | Ключ, который ctxray отправляет в upstream для любого провайдера. Сильнее ключей провайдеров |
 | `CTXRAY_OFFLINE` | Переключатель: никаких сетевых запросов |
+| `CTXRAY_CONCURRENCY` | Сколько сессий харнесса тест L6 или L7 запускает одновременно |
 | `CTXRAY_BUDGET_USD` | Сколько долларов может потратить настоящий прогон |
 | `CTXRAY_EXACT_TOKENS` | Переключатель: считать токены эндпоинтом провайдера |
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Переключатель: не предупреждать, что харнессы получают разные инструкции |

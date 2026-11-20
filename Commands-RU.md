@@ -117,6 +117,7 @@ $ ctxray inspect --harness codex --cwd app --files app/src/main/kotlin/payments/
 | `--reporter <names>` | `CTXRAY_REPORTER` | Репортеры через запятую: `console`, `html`, `json`, `junit`, `allure`, `markdown` |
 | `--report-lang <langs>` | `CTXRAY_REPORT_LANG` | Языки HTML-отчёта через запятую или `all` |
 | `--report-dir <dir>` | | Куда класть отчёты, по умолчанию `.ctxray/report` |
+| `--concurrency <число>` | `CTXRAY_CONCURRENCY` | Сколько сессий харнесса тест L6 или L7 запускает одновременно, по умолчанию одну |
 | `--budget <usd>` | `CTXRAY_BUDGET_USD` | Сколько долларов может потратить прогон с `--backend real` |
 | `-w`, `--watch` | | Запускать заново после каждого изменения файлов проекта. Остановить — клавишей `q` |
 | `--config <file>` | | Файл конфига |

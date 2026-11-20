@@ -117,6 +117,7 @@ Runs the `*.ctxray.ts` tests and ctxray's own checks (lint, policies, context) a
 | `--reporter <names>` | `CTXRAY_REPORTER` | Reporters, comma-separated: `console`, `html`, `json`, `junit`, `allure`, `markdown` |
 | `--report-lang <langs>` | `CTXRAY_REPORT_LANG` | Languages of the HTML report, comma-separated, or `all` |
 | `--report-dir <dir>` | | Where reports go, `.ctxray/report` by default |
+| `--concurrency <count>` | `CTXRAY_CONCURRENCY` | Harness sessions an L6 or L7 test runs at once, 1 by default |
 | `--budget <usd>` | `CTXRAY_BUDGET_USD` | US dollars a run with `--backend real` may spend |
 | `-w`, `--watch` | | Run again after each change of the project's files. Press `q` to stop |
 | `--config <file>` | | Config file to use |

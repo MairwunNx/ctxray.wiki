@@ -76,6 +76,7 @@ Every key is optional.
 | `upstream` | `string` (URL) | the provider's own API | `CTXRAY_UPSTREAM` |
 | `offline` | `boolean` | `false` | `CTXRAY_OFFLINE=1` |
 | `network` | object, [below](#upstream-offline-network) | `{}` | – |
+| `concurrency` | `number` | `1` | `--concurrency`, `CTXRAY_CONCURRENCY` |
 | `budget` | `{ usd?, tokens? }` | no limit | `--budget`, `CTXRAY_BUDGET_USD` (dollars) |
 | `activate` | `{ min?, max?, runs? }` | `min` 0.8, `max` 0.2, `runs` 16 | a test's own threshold or `samples` |
 | `exactTokens` | `boolean` | `false` | `CTXRAY_EXACT_TOKENS=1` |
@@ -102,6 +103,7 @@ The harnesses `ctxray test` runs on. A key with `{}` takes the defaults. Without
 | `provider` | `string` | – | The provider, for a harness that supports several. OpenCode takes `anthropic` or `openai` |
 | `userScope` | `"isolated"` or `"inherit"` | `isolated` | `inherit` copies your user-level rules, skills, and MCP servers into the run |
 | `experimental` | `boolean` | `false` | Turns on modes that rest on undocumented builds, like Cursor CLI's capture |
+| `concurrency` | `number` | the run's `concurrency` | At most this many sessions of this harness at once, under the run's limit |
 
 `false` instead of settings drops a harness an inherited config added:
 
@@ -157,6 +159,21 @@ export default defineConfig({
 ```
 
 `cacheRead` and `cacheWrite` cost as much as `input` when you leave them out. A model nobody priced still runs, and the report shows its tokens without a cost.
+
+### concurrency
+
+An L6 or L7 test launches its harness once per prompt and sample. By default ctxray runs these sessions one after another, so a small CI runner holds the run. `concurrency` lets several go side by side: the run gets faster and needs more memory, one session's worth per extra one ([System requirements](Getting-Started#system-requirements)).
+
+A harness's own `concurrency` caps it lower, for one that eats memory or trips its provider's rate limit:
+
+```ts
+export default defineConfig({
+  concurrency: 4,
+  harnesses: { opencode: { concurrency: 2 }, codex: {} }, // Codex runs 4 at once, OpenCode 2
+});
+```
+
+`--concurrency <count>` and `CTXRAY_CONCURRENCY` set the run's limit for one run. L4 and L5 always run one session at a time.
 
 ### activate
 
@@ -238,6 +255,7 @@ A flag beats a `CTXRAY_*` variable, which beats the config, which beats the defa
 | Backend | `--backend` | `CTXRAY_BACKEND` | names from `backends` | `mock` |
 | Layers | `--layer` | `CTXRAY_LAYER` | – | L1–L7 |
 | Upstream | – | `CTXRAY_UPSTREAM` | `upstream` | the provider's API |
+| Sessions at once | `--concurrency` | `CTXRAY_CONCURRENCY` | `concurrency` | 1 |
 | Budget in dollars | `--budget` | `CTXRAY_BUDGET_USD` | `budget.usd` | none |
 | Reporters | `--reporter` | `CTXRAY_REPORTER` | `reporters` | `console`, more in CI |
 | Report languages | `--report-lang` | `CTXRAY_REPORT_LANG` | `report.langs` | the CLI language |
@@ -260,6 +278,7 @@ ctxray reads these variables. A switch counts as on when it's set to anything bu
 | `CTXRAY_UPSTREAM` | The LLM gateway URL. Overrides `upstream` |
 | `CTXRAY_UPSTREAM_KEY` | The key ctxray sends to the upstream, for every provider. It wins over the provider keys |
 | `CTXRAY_OFFLINE` | Switch: no network requests |
+| `CTXRAY_CONCURRENCY` | Harness sessions an L6 or L7 test runs at once |
 | `CTXRAY_BUDGET_USD` | Dollars a real run may spend |
 | `CTXRAY_EXACT_TOKENS` | Switch: count tokens with the provider's endpoint |
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Switch: no warnings about harnesses getting different instructions |

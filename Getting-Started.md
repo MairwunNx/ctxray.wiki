@@ -158,32 +158,29 @@ The release also carries `ctxray.cdx.json`, a CycloneDX SBOM of the dependencies
 
 ## System requirements
 
-ctxray runs on macOS, Linux, and Windows, on x64 and arm64. How much memory it needs depends on two things: whether your tests launch harnesses, and whether Gemini CLI is among them.
+ctxray runs on macOS, Linux, and Windows, on x64 and arm64. It needs **1 GB of memory**, enough for every layer and every harness with room to spare. The tightest that still works is 768 MB, or 512 MB without Gemini CLI.
 
 | What runs | Memory | Time |
 |---|---|---|
-| `inspect` and `test` L1–L3, a small project | 120 MB | under a second |
-| The same with Gemini CLI among the harnesses | 400 MB | under a second |
-| A monorepo of 87,000 files, all five harnesses | 900 MB | 5 s |
+| `inspect` and `test` L1–L3 for Claude Code, a small project | 110 MB | 0.1 s |
+| The same for all five harnesses | 380 MB | 0.4 s |
+| All five harnesses on a monorepo of 87,000 files | 620 MB | 5 s |
 
 Gemini CLI costs the most: ctxray counts its tokens with the Gemma vocabulary, and loading it takes about 300 MB. The other harnesses count with o200k, which fits in a few megabytes.
 
-L4 and L5 launch the harness itself, one session at a time. Its memory adds to ctxray's own:
+L4–L7 launch the harness itself, and its memory adds to ctxray's own:
 
 | Harness | One session | On disk in the cache |
 |---|---|---|
-| Claude Code | 360 MB | 340 MB |
-| Codex | 100 MB | 380 MB |
-| Gemini CLI | 250 MB | 95 MB |
-| OpenCode | 720 MB | 175 MB |
+| Claude Code | 300 MB | 280 MB |
+| Codex | 180 MB | 420 MB |
+| Gemini CLI | 230 MB | 100 MB |
+| OpenCode | 560 MB | 200 MB |
+| Cursor CLI | 530 MB | 400 MB |
 
-L6 and L7 run up to four sessions at once, so count four times the harness's session. For a CI runner that means:
+ctxray runs one session at a time. An L6 or L7 test with [`concurrency`](Configuration#concurrency) above 1 runs several side by side, and each extra one adds a session from the table: `concurrency: 4` with OpenCode wants about 2.5 GB.
 
-- **1 GB** for L1–L3 on an ordinary repository, **2 GB** for a large monorepo.
-- **2 GB** for L4–L5.
-- **4 GB** for L6–L7 with OpenCode or Claude Code, **2 GB** with Codex or Gemini CLI.
-
-The executable itself takes about 115 MB on disk. The numbers come from an Apple M4 Max with macOS, as the peak memory of each process. Linux and Windows aren't measured yet. Cursor CLI is missing from the table: its capture needs an experimental build.
+The executable takes 130 MB on disk. The numbers are peak memory per process on Linux arm64 in Docker, the minimums come from `docker run --memory`. macOS comes out within a few dozen megabytes of them. Windows isn't measured yet.
 
 ## Your first session
 
