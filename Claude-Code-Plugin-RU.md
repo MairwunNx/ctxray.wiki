@@ -115,17 +115,17 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 Хука `SessionEnd` нет. Плагин, загруженный из zip, к концу сессии уже выгружен, и Claude Code сообщил бы, что хук упал. `ctxray spectate` он и не нужен: остальные события сессии дают всё, что он показывает.
 
-## Claude Code Desktop и Cursor
+## Хуки без плагина
 
-Плагин — для Claude Code. Для вкладки Code в приложении Claude и для Cursor тот же вид хуков добавляет в ваши пользовательские файлы `ctxray spectate install`:
+Плагин — для Claude Code. Для Cursor CLI или для Claude Code без плагина тот же вид хуков добавляет в ваши пользовательские файлы `ctxray spectate install`:
 
 ```sh
-ctxray spectate install                        # Claude Code и Cursor
-ctxray spectate install --harness cursor-ide   # только Cursor
+ctxray spectate install                        # Claude Code и Cursor CLI
+ctxray spectate install --harness cursor-cli   # только Cursor CLI
 ctxray spectate                                # что загрузили последние сессии
 ctxray spectate uninstall                      # убрать хуки
 ```
 
-Для Claude Code и приложения Claude команда пишет в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`), заодно с хуком `SessionEnd`. Для Cursor (и CLI, и редактора) — в `~/.cursor/hooks.json`. Она дополняет ваши хуки и никогда их не заменяет, а `uninstall` убирает только хуки ctxray. Для Claude Code выберите что-то одно — плагин или `spectate install`: с обоими каждое событие попадёт в журнал дважды, и `ctxray spectate` посчитает каждый промпт два раза.
+Для Claude Code команда пишет в `~/.claude/settings.json` (или `$CLAUDE_CONFIG_DIR/settings.json`), заодно с хуком `SessionEnd`. Для Cursor CLI — в `~/.cursor/hooks.json`. Она дополняет ваши хуки и никогда их не заменяет, а `uninstall` убирает только хуки ctxray. Для Claude Code выберите что-то одно — плагин или `spectate install`: с обоими каждое событие попадёт в журнал дважды, и `ctxray spectate` посчитает каждый промпт два раза.
 
 Все параметры `ctxray spectate` и `ctxray mcp` перечислены на странице [Commands](Commands-RU).

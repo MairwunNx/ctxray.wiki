@@ -79,7 +79,7 @@ docs(wiki): the GitLab merge request job
 A harness joins ctxray in steps, and each step works on its own: static first, then capture, then installs. Read the folder of a harness close to yours before you start: `codex` for a CLI that speaks OpenAI Responses, `gemini-cli` for one that runs on Node.
 
 1. **The id.** Add it to `HarnessId` in `shared/contract/harness.ts`. The config schema, the lockfile, and the published JSON Schemas take it from there.
-2. **The profile.** Add a `HarnessProfile` to `PROFILES` in `entities/harness/profiles.ts`: its modes, the capabilities it really has, and the `twin` if it reads another harness's files. `profiles.test.ts` checks, for one, that a harness with `capture` is also `headless` and `proxyable`.
+2. **The profile.** Add a `HarnessProfile` to `PROFILES` in `entities/harness/profiles.ts`: its modes and the capabilities it really has. `profiles.test.ts` checks, for one, that a harness with `capture` is also `headless` and `proxyable`.
 3. **Discovery and resolution.** Create `entities/harness/<id>/` with `discover.ts`, which finds every file the harness could load and returns an `Inventory`, and `resolve.ts`, which predicts what loads for a working folder and a set of files. Register both in `STATIC_ADAPTERS` in `entities/harness/adapters.ts`.
 4. **Locations.** Tell `entities/harness/locations.ts` which file locations the harness reads, so the reach check can warn when harnesses get different instructions.
 5. **Static tests.** Add a fixture project under `packages/ctxray/fixtures/static/` and test discovery, activation, and lint findings against it, with `test.each` tables. Name in a comment the version of the harness the code emulates.

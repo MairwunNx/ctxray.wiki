@@ -141,7 +141,7 @@ Each harness declares what it is and plugs into up to three tables in `entities/
 
 | Piece | Where | What it says |
 |---|---|---|
-| `HarnessProfile` | `profiles.ts` | The id, the title, the modes (`static`, `capture`, `observe`), experimental modes, capabilities, and the `twin` it shares its files with |
+| `HarnessProfile` | `profiles.ts` | The id, the title, the modes (`static`, `capture`, `observe`), experimental modes, and capabilities |
 | `StaticAdapter` | `adapters.ts`, `STATIC_ADAPTERS` | `discover(project)` finds every file the harness could load and returns an `Inventory`. `resolve(inventory, scope)` predicts what loads for a working folder and a set of files. That's L1–L3 |
 | `CaptureAdapter` | `adapters.ts`, `CAPTURE_ADAPTERS` | `binary`, `defaultModel`, `version()`, `launch()` (the command line, environment, and config files for one session), `call()` (how a test's intent becomes the harness's own tool call), and `segment()` (cutting a captured request into pieces). That's L4 and up |
 | `Recipe` | `entities/harness-cache/recipes.ts`, `RECIPES` | The npm package, the default dist-tag, the per-platform build, and where the executable sits inside it. For a harness that isn't on npm, where to find its latest version and checksum |

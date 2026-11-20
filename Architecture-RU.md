@@ -141,7 +141,7 @@ createDiffCommand.inject = ["diffAction", "t", "renderer"] as const;
 
 | Часть | Где | Что сообщает |
 |---|---|---|
-| `HarnessProfile` | `profiles.ts` | Id, название, режимы (`static`, `capture`, `observe`), экспериментальные режимы, возможности и `twin`, с которым он делит файлы |
+| `HarnessProfile` | `profiles.ts` | Id, название, режимы (`static`, `capture`, `observe`), экспериментальные режимы и возможности |
 | `StaticAdapter` | `adapters.ts`, `STATIC_ADAPTERS` | `discover(project)` находит все файлы, которые харнесс может загрузить, и возвращает `Inventory`. `resolve(inventory, scope)` предсказывает, что загрузится для рабочей папки и набора файлов. Это L1–L3 |
 | `CaptureAdapter` | `adapters.ts`, `CAPTURE_ADAPTERS` | `binary`, `defaultModel`, `version()`, `launch()` (команда, окружение и файлы конфигурации для одной сессии), `call()` (как намерение теста превращается в вызов инструмента самого харнесса) и `segment()` (разрезание захваченного запроса на куски). Это L4 и выше |
 | `Recipe` | `entities/harness-cache/recipes.ts`, `RECIPES` | npm-пакет, dist-tag по умолчанию, сборка под платформу и место исполняемого файла внутри неё. Для харнесса не из npm — где узнать последнюю версию и контрольную сумму |

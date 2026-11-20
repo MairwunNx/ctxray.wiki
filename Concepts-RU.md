@@ -49,19 +49,17 @@ Loadout зависит от того, где агент стартует и с �
 
 ## ИИ-харнесс
 
-ИИ-харнесс — программа, которая оборачивает модель: Claude Code, Codex, Cursor, Gemini CLI, OpenCode. Она находит ваши файлы инструкций, составляет список скиллов, запускает MCP-серверы, пишет собственный системный промпт и отправляет всё это модели. ctxray знает семь харнессов:
+ИИ-харнесс — программа, которая оборачивает модель: Claude Code, Codex, Cursor CLI, Gemini CLI, OpenCode. Она находит ваши файлы инструкций, составляет список скиллов, запускает MCP-серверы, пишет собственный системный промпт и отправляет всё это модели. ctxray знает пять харнессов:
 
 | Id | Харнесс |
 |---|---|
 | `claude-code` | Claude Code |
-| `claude-code-desktop` | Claude Code Desktop |
 | `codex` | Codex |
 | `cursor-cli` | Cursor CLI |
-| `cursor-ide` | Cursor (редактор) |
 | `gemini-cli` | Gemini CLI |
 | `opencode` | OpenCode |
 
-Если в конфиге нет ключа `harnesses`, ctxray тестирует `claude-code`, `codex`, `gemini-cli`, `opencode` и `cursor-cli`. Claude Code Desktop и редактор Cursor читают те же файлы, что их консольные близнецы, поэтому подключаются, только если вы назовёте их явно.
+Если в конфиге нет ключа `harnesses`, ctxray тестирует все пять.
 
 ### Почему один репозиторий даёт харнессам разные инструкции
 
@@ -85,7 +83,7 @@ ctxray ловит это на L1 предупреждением `harness-differe
 
 | Харнесс | Как считает ctxray | Метод в выводе |
 |---|---|---|
-| Claude Code, Claude Code Desktop | o200k, умноженный на коэффициенты, измеренные по счёту самого Claude для каждого вида текста: проза, код, JSON, нелатинский текст, метаданные | `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| Claude Code | o200k, умноженный на коэффициенты, измеренные по счёту самого Claude для каждого вида текста: проза, код, JSON, нелатинский текст, метаданные | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | Gemini CLI | словарь Gemma, который ctxray носит с собой. Если он не загрузился — o200k | `local:gemma4` |
 | Codex, OpenCode, Cursor | o200k, токенайзер нынешних моделей OpenAI | `local:o200k_base` |
 

@@ -4,19 +4,17 @@ A harness is the program that wraps a model into an agent: Claude Code, Codex, G
 
 ## Support matrix
 
-ctxray knows seven harness ids. There are no others: an unknown id fails with “Unknown harness”, and you can't register your own.
+ctxray knows five harness ids. There are no others: an unknown id fails with “Unknown harness”, and you can't register your own.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment. The editors read the same files as their CLIs. spectate watches your own sessions in Claude Code and Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment. spectate watches your own sessions in Claude Code and Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
 
 | id | Title | Modes | Capabilities | Default model | Token counter |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k scaled by measured Claude factors: `local:o200k_base+calibrated:claude-sonnet-5-5` |
-| `claude-code-desktop` | Claude Code Desktop | static, observe | skills, pathRules, mcp, hooks | – | the same as Claude Code |
 | `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
 | `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
 | `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, observe, capture (experimental) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
-| `cursor-ide` | Cursor | static, observe | skills, pathRules, intentRules, mcp, hooks | – | `local:o200k_base` |
 
 The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows a session you ran yourself, through the harness's hooks or the record it keeps.
 
@@ -31,8 +29,6 @@ A test can list the capabilities it `requires` (see [Writing Tests](Writing-Test
 | `hooks` | lifecycle hooks ctxray can observe through |
 | `headless` | runs without a UI, so ctxray can launch it |
 | `proxyable` | sends its model requests to a base URL ctxray sets |
-
-Claude Code Desktop and the Cursor editor are twins: they read the same files as Claude Code and Cursor CLI. So ctxray leaves them out of the default set, which is `claude-code`, `codex`, `gemini-cli`, `opencode`, `cursor-cli`. Name a twin in `harnesses` or `--harness` to test it on its own.
 
 Every token count made on your machine is an estimate and shows with ≈. Exact counts need the provider's count endpoint, see [Configuration](Configuration) (`exactTokens`).
 
@@ -52,9 +48,9 @@ Every harness reads its own list of files. The sections below give the order and
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-dark.svg"><img alt="A table of instruction, rule, skill, and MCP files, and which of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor reads each." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-light.svg"></picture>
 
-## Claude Code and Claude Code Desktop
+## Claude Code
 
-ctxray emulates Claude Code 2.1. Claude Code Desktop reads the same project files, so everything here applies to both.
+ctxray emulates Claude Code 2.1.
 
 **Files and order.** Claude Code reads `CLAUDE.md`, `CLAUDE.local.md`, and the rules in `.claude/rules/**/*.md`. In each folder of the chain the order is `CLAUDE.md`, then the rules without `paths`, then `CLAUDE.local.md`. A `CLAUDE.md` inside `.claude/` belongs to the folder that holds `.claude/`. ctxray looks for `CLAUDE.local.md` in every folder, even when git ignores it, because that's what the file is for. A file over 4 MiB is an error.
 
@@ -81,9 +77,9 @@ ctxray emulates Claude Code 2.1. Claude Code Desktop reads the same project file
 claude -p <prompt> --output-format stream-json --verbose --model <model> --permission-mode bypassPermissions
 ```
 
-with `CLAUDE_CONFIG_DIR` in the run's own home, `ANTHROPIC_BASE_URL` pointing at ctxray's proxy, a dummy `ANTHROPIC_API_KEY`, and telemetry, error reporting, the auto-updater, and non-essential traffic turned off. As root, Claude Code refuses `bypassPermissions`, so ctxray sets `IS_SANDBOX=1` only then. The project's `.mcp.json` in the copy is rewritten so every server runs behind ctxray. Claude Code Desktop has no capture: use `observe` through [`ctxray spectate`](Commands#spectate).
+with `CLAUDE_CONFIG_DIR` in the run's own home, `ANTHROPIC_BASE_URL` pointing at ctxray's proxy, a dummy `ANTHROPIC_API_KEY`, and telemetry, error reporting, the auto-updater, and non-essential traffic turned off. As root, Claude Code refuses `bypassPermissions`, so ctxray sets `IS_SANDBOX=1` only then. The project's `.mcp.json` in the copy is rewritten so every server runs behind ctxray.
 
-**Install recipe.** npm package `@anthropic-ai/claude-code`, dist-tag `stable` by default. The native build comes from `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, executable `claude` (`claude.exe` on Windows). Claude Code Desktop can't be installed by ctxray.
+**Install recipe.** npm package `@anthropic-ai/claude-code`, dist-tag `stable` by default. The native build comes from `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, executable `claude` (`claude.exe` on Windows).
 
 ## Codex
 
@@ -157,9 +153,9 @@ ctxray emulates OpenCode 1.19.
 
 **Install recipe.** npm package `opencode-ai`, dist-tag `latest`. The native build is `opencode-<os>-<arch>[-musl]@<version>`, with `windows` in place of `win32`, executable `bin/opencode`. The wrapper's install script never runs, because it would write into your real home.
 
-## Cursor CLI and the Cursor editor
+## Cursor CLI
 
-ctxray emulates the local build of Cursor CLI 2026.11. The editor reads the same files, so both share one reader.
+ctxray emulates the local build of Cursor CLI 2026.11.
 
 **Files.** `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in any folder, rules in `.cursor/rules/**/*.mdc` (`.MDC` too, never `.md`), and the legacy `.cursorrules` at the root, which always applies.
 
@@ -184,7 +180,7 @@ Three things work differently from the other harnesses, and ctxray follows them:
 
 **Skills.** `SKILL.md` under `.cursor/skills/`, `.agents/skills/`, `.claude/skills/`, `.codex/skills/`, or `.grok/skills/`. Subfolders count. The name is the frontmatter `name` or the folder, and a skill without a `description` is skipped. `paths` and `disable-model-invocation: true` work as in Claude Code. At launch the start folder's skills are listed, and a deeper folder's skills join once the agent reads a file there.
 
-**Commands.** `.cursor/commands/**/*.md`. They belong to the editor, so nothing reaches the model in a headless run.
+**Commands.** `.cursor/commands/**/*.md`. They belong to the Cursor editor, so nothing reaches the model in a headless run.
 
 **MCP.** `mcpServers` in `.cursor/mcp.json`, in any folder of the chain.
 
@@ -202,7 +198,7 @@ export default defineConfig({
 });
 ```
 
-Cursor CLI speaks Chat Completions, which has no token count endpoint, so its numbers stay estimates. The Cursor editor has no capture: use `observe` through [`ctxray spectate`](Commands#spectate).
+Cursor CLI speaks Chat Completions, which has no token count endpoint, so its numbers stay estimates.
 
 **Install recipe.** `cursor-agent-local` isn't on npm. ctxray reads the current version from `https://cursor.com/install` and downloads `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, checked against the `.sha256` file beside it. Builds exist for macOS and glibc Linux, x64 and arm64. The Cursor editor can't be installed by ctxray.
 

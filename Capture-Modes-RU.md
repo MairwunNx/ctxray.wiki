@@ -13,8 +13,6 @@ ctxray узнаёт, что загружает харнесс, одним из �
 | Gemini CLI | ✓ | ✓ | ✓ |
 | OpenCode | ✓ | ✓ | ✓ |
 | Cursor CLI | ✓ | экспериментально | ✓ |
-| Cursor (редактор) | ✓ | | ✓ |
-| Claude Code Desktop | ✓ | | ✓ |
 
 Захват Cursor CLI работает через недокументированную локальную сборку Cursor, поэтому включается вручную:
 
@@ -72,7 +70,7 @@ export default defineConfig({
 
 ## observe: запись ваших сессий
 
-`ctxray spectate` показывает, что загрузили ваши собственные сессии. Claude Code и Cursor, в том числе Claude Code Desktop и редактор Cursor, сообщают о себе через хуки, поэтому поставьте их один раз:
+`ctxray spectate` показывает, что загрузили ваши собственные сессии. Claude Code и Cursor CLI сообщают о себе через хуки, поэтому поставьте их один раз:
 
 ```sh
 ctxray spectate install

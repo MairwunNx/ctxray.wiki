@@ -1,6 +1,6 @@
 [Русская версия](Home-RU)
 
-ctxray is an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor, Gemini CLI, OpenCode, and Claude Code Desktop load into the model's context. Every rule, skill, MCP server and tool, command, and the system prompt comes with its tokens and the reason it got there. Then `*.ctxray.ts` tests check that setup on every merge request, so a broken rule never reaches your team.
+ctxray is an X-ray for agent harnesses: it shows what Claude Code, Codex, Cursor CLI, Gemini CLI, and OpenCode load into the model's context. Every rule, skill, MCP server and tool, command, and the system prompt comes with its tokens and the reason it got there. Then `*.ctxray.ts` tests check that setup on every merge request, so a broken rule never reaches your team.
 
 ## Your path through the wiki
 

@@ -87,8 +87,8 @@ $ ctxray inspect --harness codex --cwd app --files app/src/main/kotlin/payments/
      jira                                                    .codex/config.toml
    Системный промпт и встроенные инструменты  после запуска
 
-   ⚠ app/CLAUDE.md  Этот файл читают только Claude Code, Claude Code Desktop, Cursor CLI, Cursor и OpenCode, а в прогоне нет ни одного из них  other-harness
-   ⚠ app/src/main/kotlin/payments/CLAUDE.md  Этот файл читают только Claude Code, Claude Code Desktop, Cursor CLI, Cursor и OpenCode, а в прогоне нет ни одного из них  other-harness
+   ⚠ app/CLAUDE.md  Этот файл читают только Claude Code, Cursor CLI и OpenCode, а в прогоне нет ни одного из них  other-harness
+   ⚠ app/src/main/kotlin/payments/CLAUDE.md  Этот файл читают только Claude Code, Cursor CLI и OpenCode, а в прогоне нет ни одного из них  other-harness
    и ещё 6 проблем в других частях репозитория
 
  ≈ — локальная оценка токенайзером o200k_base
@@ -242,7 +242,7 @@ $ ctxray harness list
 
 | Параметр | Значение |
 |---|---|
-| `--harness <ids>` | Hooks или сессии только этих харнессов, например `claude-code-desktop,cursor-ide`. `install` по умолчанию добавляет оба семейства |
+| `--harness <ids>` | Hooks или сессии только этих харнессов, например `claude-code,cursor-cli`. `install` по умолчанию добавляет оба семейства |
 | `--last <count>` | Сколько последних сессий показать, по умолчанию 5 |
 | `--session <id>` | Показать, что загрузила одна сессия, по её id или его началу: так спрашивает `/ctxray` плагина |
 | `--plugin-root <dir>` | Где лежит плагин ctxray: то, что он загружает, в итоги не входит |
@@ -254,7 +254,7 @@ $ ctxray harness list
 ctxray spectate install
 ctxray spectate --last 3
 ctxray spectate --harness codex --session 01a1f95d
-ctxray spectate uninstall --harness cursor-ide
+ctxray spectate uninstall --harness cursor-cli
 ```
 
 ## mcp

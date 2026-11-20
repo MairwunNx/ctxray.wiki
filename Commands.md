@@ -87,8 +87,8 @@ $ ctxray inspect --harness codex --cwd app --files app/src/main/kotlin/payments/
      jira                                         .codex/config.toml
    System prompt and built-in tools  after a run
 
-   ⚠ app/CLAUDE.md  Only Claude Code, Claude Code Desktop, Cursor CLI, Cursor, and OpenCode read this file, and none of them is in the run  other-harness
-   ⚠ app/src/main/kotlin/payments/CLAUDE.md  Only Claude Code, Claude Code Desktop, Cursor CLI, Cursor, and OpenCode read this file, and none of them is in the run  other-harness
+   ⚠ app/CLAUDE.md  Only Claude Code, Cursor CLI, and OpenCode read this file, and none of them is in the run  other-harness
+   ⚠ app/src/main/kotlin/payments/CLAUDE.md  Only Claude Code, Cursor CLI, and OpenCode read this file, and none of them is in the run  other-harness
    and 6 problems elsewhere in the repository
 
  ≈ marks a local estimate with the o200k_base tokenizer
@@ -242,7 +242,7 @@ Shows what your own sessions loaded. Claude Code and Cursor report through ctxra
 
 | Option | Meaning |
 |---|---|
-| `--harness <ids>` | Hooks or sessions of these harnesses only, like `claude-code-desktop,cursor-ide`. `install` adds both families by default |
+| `--harness <ids>` | Hooks or sessions of these harnesses only, like `claude-code,cursor-cli`. `install` adds both families by default |
 | `--last <count>` | How many of the latest sessions to show, 5 by default |
 | `--session <id>` | Show what one session loaded, by its id or the start of it: the plugin's `/ctxray` asks this |
 | `--plugin-root <dir>` | Where ctxray's plugin lives: what it loads stays out of the totals |
@@ -254,7 +254,7 @@ Shows what your own sessions loaded. Claude Code and Cursor report through ctxra
 ctxray spectate install
 ctxray spectate --last 3
 ctxray spectate --harness codex --session 01a1f95d
-ctxray spectate uninstall --harness cursor-ide
+ctxray spectate uninstall --harness cursor-cli
 ```
 
 ## mcp

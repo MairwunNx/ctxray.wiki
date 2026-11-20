@@ -4,19 +4,17 @@
 
 ## Матрица поддержки
 
-ctxray знает семь id харнессов, других нет. Неизвестный id падает с ошибкой «Неизвестный ИИ-харнесс», а своего добавить нельзя.
+ctxray знает пять id харнессов, других нет. Неизвестный id падает с ошибкой «Неизвестный ИИ-харнесс», а своего добавить нельзя.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально. Редакторы читают те же файлы, что их CLI. spectate следит за вашими сессиями в Claude Code и Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально. spectate следит за вашими сессиями в Claude Code и Cursor." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
 
 | id | Название | Режимы | Возможности | Модель по умолчанию | Подсчёт токенов |
 |---|---|---|---|---|---|
 | `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k с измеренными коэффициентами Claude: `local:o200k_base+calibrated:claude-sonnet-5-5` |
-| `claude-code-desktop` | Claude Code Desktop | static, observe | skills, pathRules, mcp, hooks | — | как у Claude Code |
 | `codex` | Codex | static, capture, observe | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
 | `gemini-cli` | Gemini CLI | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
 | `opencode` | OpenCode | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, observe, capture (экспериментально) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
-| `cursor-ide` | Cursor | static, observe | skills, pathRules, intentRules, mcp, hooks | — | `local:o200k_base` |
 
 Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает вашу собственную сессию через hooks харнесса или запись, которую он ведёт сам.
 
@@ -31,8 +29,6 @@ ctxray знает семь id харнессов, других нет. Неиз�
 | `hooks` | hooks жизненного цикла, через которые ctxray может наблюдать |
 | `headless` | работает без интерфейса, поэтому ctxray может его запустить |
 | `proxyable` | отправляет запросы к модели на base URL, который задаёт ctxray |
-
-Claude Code Desktop и редактор Cursor — близнецы: они читают те же файлы, что Claude Code и Cursor CLI. Поэтому в набор по умолчанию они не входят, он такой: `claude-code`, `codex`, `gemini-cli`, `opencode`, `cursor-cli`. Чтобы проверить близнеца отдельно, назовите его в `harnesses` или в `--harness`.
 
 Каждое число токенов, посчитанное на вашей машине, — оценка, и рядом с ним стоит ≈. Точные числа даёт эндпоинт подсчёта у провайдера, см. [Configuration](Configuration-RU) (`exactTokens`).
 
@@ -52,9 +48,9 @@ Claude Code Desktop и редактор Cursor — близнецы: они чи
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-dark.svg"><img alt="Таблица файлов инструкций, правил, скиллов и MCP и того, кто из Claude Code, Codex, Gemini CLI, OpenCode и Cursor читает каждый." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-light.svg"></picture>
 
-## Claude Code и Claude Code Desktop
+## Claude Code
 
-ctxray повторяет поведение Claude Code 2.1. Claude Code Desktop читает те же файлы проекта, так что всё сказанное относится к обоим.
+ctxray повторяет поведение Claude Code 2.1.
 
 **Файлы и порядок.** Claude Code читает `CLAUDE.md`, `CLAUDE.local.md` и правила из `.claude/rules/**/*.md`. В каждой папке цепочки порядок такой: `CLAUDE.md`, затем правила без `paths`, затем `CLAUDE.local.md`. `CLAUDE.md` внутри `.claude/` относится к папке, в которой лежит `.claude/`. `CLAUDE.local.md` ctxray ищет в каждой папке, даже если git его игнорирует: для этого такой файл и нужен. Файл больше 4 МиБ — ошибка.
 
@@ -81,9 +77,9 @@ ctxray повторяет поведение Claude Code 2.1. Claude Code Deskto
 claude -p <prompt> --output-format stream-json --verbose --model <model> --permission-mode bypassPermissions
 ```
 
-`CLAUDE_CONFIG_DIR` лежит в собственном home прогона, `ANTHROPIC_BASE_URL` указывает на прокси ctxray, `ANTHROPIC_API_KEY` — пустышка, а телеметрия, отчёты об ошибках, автообновление и лишний трафик выключены. Под root Claude Code отказывается от `bypassPermissions`, поэтому только тогда ctxray ставит `IS_SANDBOX=1`. `.mcp.json` проекта в копии переписывается так, чтобы каждый сервер работал за ctxray. У Claude Code Desktop нет capture: используйте `observe` через [`ctxray spectate`](Commands-RU#spectate).
+`CLAUDE_CONFIG_DIR` лежит в собственном home прогона, `ANTHROPIC_BASE_URL` указывает на прокси ctxray, `ANTHROPIC_API_KEY` — пустышка, а телеметрия, отчёты об ошибках, автообновление и лишний трафик выключены. Под root Claude Code отказывается от `bypassPermissions`, поэтому только тогда ctxray ставит `IS_SANDBOX=1`. `.mcp.json` проекта в копии переписывается так, чтобы каждый сервер работал за ctxray.
 
-**Рецепт установки.** npm-пакет `@anthropic-ai/claude-code`, dist-tag по умолчанию `stable`. Нативная сборка берётся из `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, исполняемый файл `claude` (`claude.exe` на Windows). Claude Code Desktop ctxray не ставит.
+**Рецепт установки.** npm-пакет `@anthropic-ai/claude-code`, dist-tag по умолчанию `stable`. Нативная сборка берётся из `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, исполняемый файл `claude` (`claude.exe` на Windows).
 
 ## Codex
 
@@ -157,9 +153,9 @@ ctxray повторяет поведение OpenCode 1.19.
 
 **Рецепт установки.** npm-пакет `opencode-ai`, dist-tag `latest`. Нативная сборка — `opencode-<os>-<arch>[-musl]@<version>`, где вместо `win32` стоит `windows`, исполняемый файл `bin/opencode`. Установочный скрипт обёртки не запускается: он писал бы в ваш настоящий home.
 
-## Cursor CLI и редактор Cursor
+## Cursor CLI
 
-ctxray повторяет поведение локальной сборки Cursor CLI 2026.11. Редактор читает те же файлы, поэтому чтение у них общее.
+ctxray повторяет поведение локальной сборки Cursor CLI 2026.11.
 
 **Файлы.** `AGENTS.md`, `CLAUDE.md` и `CLAUDE.local.md` в любой папке, правила в `.cursor/rules/**/*.mdc` (и `.MDC`, но никогда `.md`) и старый `.cursorrules` в корне, который действует всегда.
 
@@ -184,7 +180,7 @@ ctxray повторяет поведение локальной сборки Cur
 
 **Скиллы.** `SKILL.md` в `.cursor/skills/`, `.agents/skills/`, `.claude/skills/`, `.codex/skills/` или `.grok/skills/`. Вложенные папки тоже считаются. Имя — `name` во frontmatter или папка, а скилл без `description` пропускается. `paths` и `disable-model-invocation: true` работают как в Claude Code. При запуске перечислены скиллы стартовой папки, а скиллы более глубокой папки добавляются, когда агент читает в ней файл.
 
-**Команды.** `.cursor/commands/**/*.md`. Они принадлежат редактору, поэтому в headless-прогоне до модели ничего не доходит.
+**Команды.** `.cursor/commands/**/*.md`. Они принадлежат редактору Cursor, поэтому в headless-прогоне до модели ничего не доходит.
 
 **MCP.** `mcpServers` в `.cursor/mcp.json` в любой папке цепочки.
 
@@ -202,7 +198,7 @@ export default defineConfig({
 });
 ```
 
-Cursor CLI говорит на Chat Completions, где нет эндпоинта подсчёта токенов, поэтому его числа остаются оценками. У редактора Cursor capture нет: используйте `observe` через [`ctxray spectate`](Commands-RU#spectate).
+Cursor CLI говорит на Chat Completions, где нет эндпоинта подсчёта токенов, поэтому его числа остаются оценками.
 
 **Рецепт установки.** `cursor-agent-local` нет в npm. ctxray берёт текущую версию из `https://cursor.com/install` и скачивает `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, сверяя его с файлом `.sha256` рядом. Сборки есть для macOS и Linux с glibc, x64 и arm64. Редактор Cursor ctxray не ставит.
 

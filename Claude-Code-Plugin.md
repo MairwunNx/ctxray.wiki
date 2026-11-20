@@ -115,17 +115,17 @@ The hook keeps the session id, the working folder, the model, and each instructi
 
 There's no `SessionEnd` hook. A plugin loaded from a zip is gone by the time the session ends, and Claude Code would report the hook as failed. `ctxray spectate` doesn't need it: the session's other events say everything it shows.
 
-## Claude Code Desktop and Cursor
+## Hooks without the plugin
 
-The plugin is for Claude Code. For the Code tab of the Claude app and for Cursor, `ctxray spectate install` adds the same kind of hooks to your user-level files:
+The plugin is for Claude Code. For Cursor CLI, or for Claude Code without the plugin, `ctxray spectate install` adds the same kind of hooks to your user-level files:
 
 ```sh
-ctxray spectate install                        # Claude Code and Cursor
-ctxray spectate install --harness cursor-ide   # Cursor only
+ctxray spectate install                        # Claude Code and Cursor CLI
+ctxray spectate install --harness cursor-cli   # Cursor CLI only
 ctxray spectate                                # what the latest sessions loaded
 ctxray spectate uninstall                      # take the hooks out again
 ```
 
-For Claude Code and the Claude app, it writes into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`), with a `SessionEnd` hook too. For Cursor, the CLI and the editor, it writes into `~/.cursor/hooks.json`. It merges with the hooks you have and never replaces them, and `uninstall` removes only ctxray's own. Use either the plugin or `spectate install` for Claude Code, not both: with both, every event lands in the log twice, and `ctxray spectate` counts each prompt twice.
+For Claude Code, it writes into `~/.claude/settings.json` (or `$CLAUDE_CONFIG_DIR/settings.json`), with a `SessionEnd` hook too. For Cursor CLI, it writes into `~/.cursor/hooks.json`. It merges with the hooks you have and never replaces them, and `uninstall` removes only ctxray's own. Use either the plugin or `spectate install` for Claude Code, not both: with both, every event lands in the log twice, and `ctxray spectate` counts each prompt twice.
 
 [Commands](Commands) lists every option of `ctxray spectate` and `ctxray mcp`.

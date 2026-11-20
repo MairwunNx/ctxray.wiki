@@ -13,8 +13,6 @@ ctxray learns what a harness loads in one of three ways. It reads the files, it 
 | Gemini CLI | ✓ | ✓ | ✓ |
 | OpenCode | ✓ | ✓ | ✓ |
 | Cursor CLI | ✓ | experimental | ✓ |
-| Cursor (editor) | ✓ | | ✓ |
-| Claude Code Desktop | ✓ | | ✓ |
 
 Cursor CLI capture runs through Cursor's undocumented local build, so you turn it on yourself:
 
@@ -72,7 +70,7 @@ With `inherit`, ctxray copies your user-level instructions, skills, agents, and 
 
 ## observe: recording your sessions
 
-`ctxray spectate` shows what your own sessions loaded. Claude Code and Cursor, Claude Code Desktop and the Cursor editor among them, report through their hooks, so install those once:
+`ctxray spectate` shows what your own sessions loaded. Claude Code and Cursor CLI report through their hooks, so install those once:
 
 ```sh
 ctxray spectate install

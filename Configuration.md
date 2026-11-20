@@ -93,7 +93,7 @@ Every key is optional.
 
 ### harnesses
 
-The harnesses `ctxray test` runs on. A key with `{}` takes the defaults. Without the key, ctxray tests the five harnesses in the table above. Claude Code Desktop and the Cursor editor share their files with Claude Code and Cursor CLI, so they join only when you name them. [Harnesses](Harnesses) lists the ids and what each harness can do.
+The harnesses `ctxray test` runs on. A key with `{}` takes the defaults. Without the key, ctxray tests the five harnesses in the table above. [Harnesses](Harnesses) lists the ids and what each harness can do.
 
 | Setting | Type | Default | Means |
 |---|---|---|---|

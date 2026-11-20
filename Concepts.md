@@ -49,19 +49,17 @@ Not every harness supports every kind. Codex has no path rules: it reads its `AG
 
 ## The harness
 
-A harness is the program that wraps the model: Claude Code, Codex, Cursor, Gemini CLI, OpenCode. It finds your instruction files, lists your skills, starts your MCP servers, writes a system prompt of its own, and sends all of that to the model. ctxray knows seven of them:
+A harness is the program that wraps the model: Claude Code, Codex, Cursor CLI, Gemini CLI, OpenCode. It finds your instruction files, lists your skills, starts your MCP servers, writes a system prompt of its own, and sends all of that to the model. ctxray knows five of them:
 
 | Id | Harness |
 |---|---|
 | `claude-code` | Claude Code |
-| `claude-code-desktop` | Claude Code Desktop |
 | `codex` | Codex |
 | `cursor-cli` | Cursor CLI |
-| `cursor-ide` | Cursor (the editor) |
 | `gemini-cli` | Gemini CLI |
 | `opencode` | OpenCode |
 
-Without a `harnesses` key in the config, ctxray tests `claude-code`, `codex`, `gemini-cli`, `opencode`, and `cursor-cli`. Claude Code Desktop and the Cursor editor read the same files as their command-line twins, so they join only when you name them.
+Without a `harnesses` key in the config, ctxray tests all five.
 
 ### Why one repository gives different harnesses different instructions
 
@@ -85,7 +83,7 @@ The tokenizer depends on the harness and the model family behind it:
 
 | Harness | How ctxray counts | Method in the output |
 |---|---|---|
-| Claude Code, Claude Code Desktop | o200k, scaled by factors measured against Claude's own count, per kind of text: prose, code, JSON, non-Latin text, metadata | `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| Claude Code | o200k, scaled by factors measured against Claude's own count, per kind of text: prose, code, JSON, non-Latin text, metadata | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | Gemini CLI | the Gemma vocabulary, which ctxray carries inside. o200k if it can't load | `local:gemma4` |
 | Codex, OpenCode, Cursor | o200k, the tokenizer of OpenAI's current models | `local:o200k_base` |
 
