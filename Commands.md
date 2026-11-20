@@ -121,7 +121,7 @@ Runs the `*.ctxray.ts` tests and ctxray's own checks (lint, policies, context) a
 | `-w`, `--watch` | | Run again after each change of the project's files. Press `q` to stop |
 | `--config <file>` | | Config file to use |
 
-A flag beats its environment variable, which beats the config. Exit codes: 0 when everything passed, 1 when a test or a check failed, 2 for a bad option value (an unknown reporter, report language, layer, or `--base` revision, a negative budget), 4 for `--backend real` while ctxray is offline. With `--watch`, the code is the last run's.
+A harness the run needs but this machine doesn't have is skipped with the `ctxray harness add` that adds it, unless `--layer` named the layers that need it: then it fails. A flag beats its environment variable, which beats the config. Exit codes: 0 when everything passed, 1 when a test or a check failed, 2 for a bad option value (an unknown reporter, report language, layer, or `--base` revision, a negative budget), 4 for `--backend real` while ctxray is offline. With `--watch`, the code is the last run's.
 
 ```sh
 ctxray test --layer L1-L3                        # files only, no harness launched
@@ -232,6 +232,16 @@ $ ctxray harness list
 ## mcp
 
 Runs an MCP server on stdin and stdout with three tools: `inspect`, `run` (`ctxray test`), and `diff`. An agent can then check its own change for context bloat. The [Claude Code Plugin](Claude-Code-Plugin) starts it for you.
+
+Run in a terminal, `ctxray mcp` prints the line that connects it instead of waiting. Connect it once, and the agent starts it from then on:
+
+| Agent | Connect it with |
+|---|---|
+| Claude Code | `claude mcp add ctxray -- ctxray mcp` |
+| Codex | `codex mcp add ctxray -- ctxray mcp` |
+| Gemini CLI | `gemini mcp add ctxray ctxray mcp` |
+| OpenCode | `"mcp": { "ctxray": { "type": "local", "command": ["ctxray", "mcp"] } }` in `opencode.json` |
+| Cursor | `"mcpServers": { "ctxray": { "command": "ctxray", "args": ["mcp"] } }` in `.cursor/mcp.json` |
 
 | Option | Meaning |
 |---|---|
