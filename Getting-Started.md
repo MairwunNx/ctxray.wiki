@@ -156,6 +156,35 @@ gh attestation verify ctxray-linux-x64.tar.gz --repo MairwunNx/ctxray
 
 The release also carries `ctxray.cdx.json`, a CycloneDX SBOM of the dependencies the executable bundles.
 
+## System requirements
+
+ctxray runs on macOS, Linux, and Windows, on x64 and arm64. How much memory it needs depends on two things: whether your tests launch harnesses, and whether Gemini CLI is among them.
+
+| What runs | Memory | Time |
+|---|---|---|
+| `inspect` and `test` L1–L3, a small project | 120 MB | under a second |
+| The same with Gemini CLI among the harnesses | 400 MB | under a second |
+| A monorepo of 87,000 files, all five harnesses | 900 MB | 5 s |
+
+Gemini CLI costs the most: ctxray counts its tokens with the Gemma vocabulary, and loading it takes about 300 MB. The other harnesses count with o200k, which fits in a few megabytes.
+
+L4 and L5 launch the harness itself, one session at a time. Its memory adds to ctxray's own:
+
+| Harness | One session | On disk in the cache |
+|---|---|---|
+| Claude Code | 360 MB | 340 MB |
+| Codex | 100 MB | 380 MB |
+| Gemini CLI | 250 MB | 95 MB |
+| OpenCode | 720 MB | 175 MB |
+
+L6 and L7 run up to four sessions at once, so count four times the harness's session. For a CI runner that means:
+
+- **1 GB** for L1–L3 on an ordinary repository, **2 GB** for a large monorepo.
+- **2 GB** for L4–L5.
+- **4 GB** for L6–L7 with OpenCode or Claude Code, **2 GB** with Codex or Gemini CLI.
+
+The executable itself takes about 115 MB on disk. The numbers come from an Apple M4 Max with macOS, as the peak memory of each process. Linux and Windows aren't measured yet. Cursor CLI is missing from the table: its capture needs an experimental build.
+
 ## Your first session
 
 The steps below run on the payments example from ctxray's own fixtures: a Kotlin project with rules, skills, and MCP servers for Claude Code, Codex, Gemini CLI, OpenCode, and Cursor. Your repository works the same way.
