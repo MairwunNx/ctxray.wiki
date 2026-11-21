@@ -196,6 +196,7 @@ Pins harness versions in `ctxray.lock` and installs them into ctxray's cache. [H
 | `install` | Install every harness `ctxray.lock` pins, for this machine |
 | `list` | Show the pinned harnesses and whether this machine has them |
 | `pack` | Pack the pinned builds into one archive for `install --from` |
+| `remove <id> …` | Unpin harnesses from `ctxray.lock`: `remove codex` |
 | `upgrade <id> …` | Move a pinned harness to its newest version and show how its loadout changes |
 
 | Option | Subcommand | Meaning |
@@ -210,12 +211,15 @@ Pins harness versions in `ctxray.lock` and installs them into ctxray's cache. [H
 
 Exit codes: 0, 2 for a missing harness name or an unknown harness, 4 when a download, the registry, or the lockfile fails. `install` also exits with 4 when a harness stays missing, or when `--frozen` finds a mismatch.
 
+`remove` edits only `ctxray.lock`. When your config still names the harness, it says so: remove it there too, or `--frozen` fails on the mismatch. The builds stay in the cache until `ctxray cache prune` or `ctxray cache clear`.
+
 ```sh
 ctxray harness add claude-code codex@0.169.x
 ctxray harness install --only codex
 ctxray harness pack --platform linux-x64-glibc,linux-x64-musl -o harnesses.tar
 ctxray harness install --from harnesses.tar
 ctxray harness upgrade claude-code --dry-run
+ctxray harness remove opencode
 ```
 
 ```text
@@ -261,18 +265,21 @@ Shows or cleans the harness cache that every project on this machine shares. [Ha
 | `dir` | Print the cache folder, for CI cache steps |
 | `ls` | List the harness builds in the cache |
 | `prune` | Remove builds unused for a while. The ones `ctxray.lock` pins stay |
+| `clear` | Remove every harness build from the cache, pinned ones too |
 
 | Option | Meaning |
 |---|---|
 | `--older-than <days>` | Prune builds unused for this many days, 30 by default |
 | `--all` | Prune every build `ctxray.lock` doesn't pin, however recent |
+| `-y`, `--yes` | Clear for real. Without it, `clear` lists what would go and exits with 2 |
 | `--config <file>` | Config file to use |
 
-Exit codes: 0, or 2 for a bad number of days.
+Exit codes: 0, or 2 for a bad number of days and for `clear` without `--yes`. Read-only cache layers stay as they are: ctxray never deletes from them.
 
 ```sh
 ctxray cache dir
 ctxray cache prune --older-than 7
+ctxray cache clear --yes
 ```
 
 ## doctor

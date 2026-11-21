@@ -31,8 +31,8 @@ The code in `packages/ctxray/src` follows [Feature-Action Architecture](https://
 | `test-run` | `ctxray test` and `ctxray baseline` |
 | `diff` | `ctxray diff` |
 | `show-report` | `ctxray show-report` |
-| `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `upgrade` |
-| `cache` | `ctxray cache dir`, `ls`, `prune` |
+| `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `remove`, `upgrade` |
+| `cache` | `ctxray cache dir`, `ls`, `prune`, `clear` |
 | `session` | the hidden `ctxray __session` behind the plugin's `/ctxray` |
 | `mcp-serve` | `ctxray mcp` |
 | `doctor` | `ctxray doctor` |

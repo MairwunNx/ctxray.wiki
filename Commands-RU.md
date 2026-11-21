@@ -196,6 +196,7 @@ $ ctxray diff --base HEAD --harness claude-code,codex
 | `install` | Поставить на эту машину все харнессы из `ctxray.lock` |
 | `list` | Показать закреплённые харнессы и есть ли они на этой машине |
 | `pack` | Собрать закреплённые сборки в один архив для `install --from` |
+| `remove <id> …` | Убрать харнессы из `ctxray.lock`: `remove codex` |
 | `upgrade <id> …` | Обновить закреплённый харнесс до новой версии и показать, как меняется его loadout |
 
 | Параметр | Подкоманда | Значение |
@@ -210,12 +211,15 @@ $ ctxray diff --base HEAD --harness claude-code,codex
 
 Коды выхода: 0, 2, если не назван харнесс или он неизвестен, 4, если подвели загрузка, registry или lockfile. `install` выходит с 4 и тогда, когда харнесс так и не нашёлся, или когда `--frozen` нашёл расхождение.
 
+`remove` правит только `ctxray.lock`. Если конфиг всё ещё называет харнесс, команда об этом скажет: уберите его и там, иначе `--frozen` упадёт на расхождении. Сборки остаются в кеше до `ctxray cache prune` или `ctxray cache clear`.
+
 ```sh
 ctxray harness add claude-code codex@0.169.x
 ctxray harness install --only codex
 ctxray harness pack --platform linux-x64-glibc,linux-x64-musl -o harnesses.tar
 ctxray harness install --from harnesses.tar
 ctxray harness upgrade claude-code --dry-run
+ctxray harness remove opencode
 ```
 
 ```text
@@ -261,18 +265,21 @@ ctxray mcp --harness claude-code
 | `dir` | Напечатать папку кеша, для шагов кеширования в CI |
 | `ls` | Показать сборки харнессов в кеше |
 | `prune` | Удалить сборки, которыми давно не пользовались. Закреплённые в `ctxray.lock` остаются |
+| `clear` | Удалить из кеша все сборки харнессов, в том числе закреплённые |
 
 | Параметр | Значение |
 |---|---|
 | `--older-than <days>` | Удалять сборки, которыми не пользовались столько дней, по умолчанию 30 |
 | `--all` | Удалить все сборки, которых нет в `ctxray.lock`, даже свежие |
+| `-y`, `--yes` | Удалить по-настоящему. Без него `clear` показывает, что уйдёт, и выходит с 2 |
 | `--config <file>` | Файл конфига |
 
-Коды выхода: 0, или 2 для неверного числа дней.
+Коды выхода: 0, или 2 для неверного числа дней и для `clear` без `--yes`. Слои кеша только для чтения ctxray не трогает.
 
 ```sh
 ctxray cache dir
 ctxray cache prune --older-than 7
+ctxray cache clear --yes
 ```
 
 ## doctor

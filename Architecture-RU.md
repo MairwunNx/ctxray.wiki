@@ -31,8 +31,8 @@ ctxray — одно рабочее пространство Bun с двумя п
 | `test-run` | `ctxray test` и `ctxray baseline` |
 | `diff` | `ctxray diff` |
 | `show-report` | `ctxray show-report` |
-| `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `upgrade` |
-| `cache` | `ctxray cache dir`, `ls`, `prune` |
+| `harness-install` | `ctxray harness add`, `install`, `list`, `pack`, `remove`, `upgrade` |
+| `cache` | `ctxray cache dir`, `ls`, `prune`, `clear` |
 | `session` | скрытая `ctxray __session`, на которой работает `/ctxray` плагина |
 | `mcp-serve` | `ctxray mcp` |
 | `doctor` | `ctxray doctor` |

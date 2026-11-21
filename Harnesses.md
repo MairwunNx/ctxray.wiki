@@ -316,6 +316,7 @@ ctxray cache dir                    # the writable folder, for a CI cache step
 ctxray cache ls                     # builds across every layer
 ctxray cache prune --older-than 14  # builds unused for 14 days
 ctxray cache prune --all            # every build ctxray.lock doesn't pin
+ctxray cache clear --yes            # every build, pinned ones too
 ```
 
 `cache prune` keeps the builds your `ctxray.lock` pins. [CI Integration](CI-Integration) shows `cache dir` in a cache step.

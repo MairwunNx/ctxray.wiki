@@ -316,6 +316,7 @@ ctxray cache dir                    # папка для записи, для ш�
 ctxray cache ls                     # сборки во всех слоях
 ctxray cache prune --older-than 14  # сборки, которыми не пользовались 14 дней
 ctxray cache prune --all            # все сборки, которых нет в ctxray.lock
+ctxray cache clear --yes            # все сборки, в том числе закреплённые
 ```
 
 `cache prune` оставляет сборки, закреплённые в вашем `ctxray.lock`. Шаг кеширования с `cache dir` показан на странице [CI Integration](CI-Integration-RU).
