@@ -284,7 +284,14 @@ ctxray cache clear --yes
 
 ## doctor
 
-Checks what L4 and up need on this machine and prints each finding as ok (✓), info (·), a warning, or an error. Errors exit with 4, everything else with 0. It reads, and never installs or changes anything.
+Checks what L4 and up need on this machine and prints each finding as ok (✓), info (·), a warning, or an error. Errors exit with 4, everything else with 0. Without flags it only reads, and never installs or changes anything.
+
+`ctxray doctor --fix` first fixes what's safe: it creates the cache folder and installs the harnesses `ctxray.lock` pins that this machine lacks. Then it checks everything again and lists under “Fixed by --fix” what it did and what failed. `--fix` never touches git, the network, proxies, CA certificates, Node, or keys: the findings above say what to do about them.
+
+| Option | Meaning |
+|---|---|
+| `--fix` | Fix what's safe: create the cache folder and install the harnesses `ctxray.lock` pins |
+| `--config <file>` | Config file to use |
 
 | Group | Checks |
 |---|---|
