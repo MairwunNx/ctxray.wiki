@@ -248,21 +248,33 @@ $ ctxray harness list
 
 Runs an MCP server on stdin and stdout with three tools: `inspect`, `run` (`ctxray test`), and `diff`. An agent can then check its own change for context bloat. The [Claude Code Plugin](Claude-Code-Plugin) starts it for you.
 
-Run in a terminal, `ctxray mcp` prints the line that connects it instead of waiting. Connect it once, and the agent starts it from then on:
+Connect it once with `ctxray mcp add <agent>`, and the agent starts it from then on. Run in a terminal, `ctxray mcp` prints these commands instead of waiting.
 
-| Agent | Connect it with |
+| Subcommand | What it does |
 |---|---|
-| Claude Code | `claude mcp add ctxray -- ctxray mcp` |
-| Codex | `codex mcp add ctxray -- ctxray mcp` |
-| Gemini CLI | `gemini mcp add ctxray ctxray mcp` |
-| OpenCode | `"mcp": { "ctxray": { "type": "local", "command": ["ctxray", "mcp"] } }` in `opencode.json` |
-| Cursor | `"mcpServers": { "ctxray": { "command": "ctxray", "args": ["mcp"] } }` in `.cursor/mcp.json` |
+| `serve` | Serve the tools on stdin and stdout. `ctxray mcp` alone does the same |
+| `add <agent>` | Connect ctxray to `claude-code`, `codex`, `gemini-cli`, `opencode`, or `cursor-cli` |
+
+| Agent | What `ctxray mcp add` does | With `--project` |
+|---|---|---|
+| Claude Code | Runs `claude mcp add --scope user ctxray -- ctxray mcp` | Writes `.mcp.json` |
+| Codex | Runs `codex mcp add ctxray -- ctxray mcp` | Writes `.codex/config.toml` |
+| Gemini CLI | Runs `gemini mcp add --scope user ctxray ctxray mcp` | Writes `.gemini/settings.json` |
+| OpenCode | Writes `~/.config/opencode/opencode.json` (`$XDG_CONFIG_HOME` when set) | Writes `opencode.json` |
+| Cursor CLI | Writes `~/.cursor/mcp.json` | Writes `.cursor/mcp.json` |
+
+ctxray adds its own entry and keeps everything else in the file. When the config already has a server named `ctxray`, nothing changes, so running it twice is safe. Claude Code, Codex, and Gemini CLI must be on `PATH` for the global config: without them `add` says so, and `--project` still works. ctxray leaves a JSON file with comments as it is and prints the entry to add by hand, since a rewrite would lose them.
 
 | Option | Meaning |
 |---|---|
+| `--project` | With `add`: write the project's config instead of yours |
 | `--harness <ids>` | Harnesses a tool call looks at when it names none, like `claude-code` |
 
+Exit codes for `add`: 0 when ctxray is connected or already was, 2 for an unknown agent, 4 when the agent isn't on `PATH`, its `mcp add` fails, or the file has comments.
+
 ```sh
+ctxray mcp add claude-code
+ctxray mcp add cursor-cli --project
 ctxray mcp --harness claude-code
 ```
 

@@ -248,21 +248,33 @@ $ ctxray harness list
 
 Запускает MCP-сервер на stdin и stdout с тремя инструментами: `inspect`, `run` (`ctxray test`) и `diff`. Так агент может сам проверить, не раздувает ли его изменение контекст. [Claude Code Plugin](Claude-Code-Plugin-RU) запускает его за вас.
 
-В терминале `ctxray mcp` не ждёт, а печатает строку подключения. Подключите его один раз, дальше агент запускает его сам:
+Подключите его один раз через `ctxray mcp add <агент>`, дальше агент запускает его сам. В терминале `ctxray mcp` не ждёт, а печатает эти команды.
 
-| Агент | Как подключить |
+| Подкоманда | Что делает |
 |---|---|
-| Claude Code | `claude mcp add ctxray -- ctxray mcp` |
-| Codex | `codex mcp add ctxray -- ctxray mcp` |
-| Gemini CLI | `gemini mcp add ctxray ctxray mcp` |
-| OpenCode | `"mcp": { "ctxray": { "type": "local", "command": ["ctxray", "mcp"] } }` в `opencode.json` |
-| Cursor | `"mcpServers": { "ctxray": { "command": "ctxray", "args": ["mcp"] } }` в `.cursor/mcp.json` |
+| `serve` | Отдавать инструменты через stdin и stdout. Просто `ctxray mcp` делает то же |
+| `add <агент>` | Подключить ctxray к `claude-code`, `codex`, `gemini-cli`, `opencode` или `cursor-cli` |
+
+| Агент | Что делает `ctxray mcp add` | С `--project` |
+|---|---|---|
+| Claude Code | Запускает `claude mcp add --scope user ctxray -- ctxray mcp` | Пишет `.mcp.json` |
+| Codex | Запускает `codex mcp add ctxray -- ctxray mcp` | Пишет `.codex/config.toml` |
+| Gemini CLI | Запускает `gemini mcp add --scope user ctxray ctxray mcp` | Пишет `.gemini/settings.json` |
+| OpenCode | Пишет `~/.config/opencode/opencode.json` (`$XDG_CONFIG_HOME`, если задана) | Пишет `opencode.json` |
+| Cursor CLI | Пишет `~/.cursor/mcp.json` | Пишет `.cursor/mcp.json` |
+
+ctxray добавляет только свою запись, остальное в файле остаётся как было. Если в конфиге уже есть сервер с именем `ctxray`, ничего не меняется, так что повторный запуск безопасен. Для глобального конфига Claude Code, Codex и Gemini CLI должны быть в `PATH`: без них `add` об этом скажет, а `--project` работает и так. JSON-файл с комментариями ctxray не трогает и печатает запись, которую нужно добавить вручную: перезапись потеряла бы комментарии.
 
 | Параметр | Значение |
 |---|---|
+| `--project` | С `add`: записать в конфиг проекта, а не в ваш |
 | `--harness <ids>` | Харнессы, на которые смотрит вызов инструмента, если сам их не назвал, например `claude-code` |
 
+Коды выхода `add`: 0, если ctxray подключён сейчас или был подключён раньше, 2 для неизвестного агента, 4, если агента нет в `PATH`, его `mcp add` не сработал или в файле есть комментарии.
+
 ```sh
+ctxray mcp add claude-code
+ctxray mcp add cursor-cli --project
 ctxray mcp --harness claude-code
 ```
 
