@@ -1,6 +1,6 @@
 [Русская версия](Commands-RU)
 
-Every command and option of the `ctxray` CLI. `ctxray <command> --help` prints the same list in your language, and this page links to the pages that explain what a command does in depth.
+Every command and option of the `ctxray` CLI. `ctxray help <command>` or `ctxray <command> --help` prints the same list in your language, and this page links to the pages that explain what a command does in depth.
 
 ```text
 ctxray <command> [subcommand] [options]
@@ -21,6 +21,7 @@ ctxray <command> [subcommand] [options]
 | [`calibrate`](#calibrate) | Measure how a provider's tokenizer counts against o200k, with your key |
 | [`init`](#init) | Create `ctxray.config.ts` and an example test |
 | [`config`](#config) | Show the config after `extends` and defaults |
+| `help` | Show help for ctxray or for one command: `ctxray help inspect` |
 
 ## Global options
 
