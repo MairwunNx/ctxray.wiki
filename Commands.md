@@ -11,7 +11,7 @@ ctxray <command> [subcommand] [options]
 | [`inspect`](#inspect) | Show what each harness loads here and how many tokens it costs |
 | [`test`](#test) | Run the `*.ctxray.ts` tests and ctxray's own checks |
 | [`baseline`](#baseline) | Write the findings of L1 and L2 to `ctxray.baseline.json`: later runs fail only on new ones |
-| [`diff`](#diff) | Show how the loadout changed against another revision, `origin/master` by default |
+| [`diff`](#diff) | Show how the loadout changed against another revision, `origin/master` by default, or against a saved `report.json` |
 | [`show-report`](#show-report) | Open the latest report in the browser, live while tests run |
 | [`harness`](#harness) | Install the harnesses `ctxray.lock` pins, or pin new ones |
 | [`mcp`](#mcp) | Serve `inspect`, `test`, and `diff` to an agent over MCP, on stdin and stdout |
@@ -145,16 +145,22 @@ The file has no line numbers, so a finding stays known when you edit above it. E
 
 ## diff
 
-Compares what L3 predicts at the project root on another revision with the working tree. It shows rules by path, listed skills by name, and MCP servers and commands by their presence. It writes no files.
+Compares what L3 predicts at the project root on another revision with the working tree. It shows rules by path, listed skills by name, and MCP servers and commands by their presence.
+
+With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. Every report from 0.1.1 on keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. A report of 0.1.0 holds no loadout, so `diff` says so and exits with 2.
+
+Besides the terminal view, `diff` writes `diff.json` for scripts and `diff.html` for people into the report folder, next to a test run's `report.json`.
 
 | Option | Meaning |
 |---|---|
 | `--base <ref>` | The revision to compare with, `origin/master` by default |
+| `--file <report.json>` | A `report.json` of a past run, here or from CI, to compare with instead of a revision |
 | `--harness <ids>` | Harnesses, comma-separated |
 | `--json` | Print JSON instead of text |
+| `--report-dir <dir>` | Where `diff.json` and `diff.html` go, `.ctxray/report` by default |
 | `--config <file>` | Config file to use |
 
-Exit codes: 0, or 2 when git knows no such revision.
+Exit codes: 0, or 2 when git knows no such revision, the file is missing or holds no loadout, or both `--base` and `--file` are given.
 
 ```text
 $ ctxray diff --base HEAD --harness claude-code,codex
@@ -169,6 +175,10 @@ $ ctxray diff --base HEAD --harness claude-code,codex
 
  Codex  ≈ 40 → ≈ 40 tokens of files  ±0
    Nothing changed
+```
+
+```sh
+ctxray diff --file ci-report/report.json   # against the report a CI run left as an artifact
 ```
 
 `+` marks a new piece, `−` a removed one, `~` a changed one. A command or an MCP server has no tokens of its own, so its line shows no number. `ctxray test --base <ref>` puts the same comparison into the report.

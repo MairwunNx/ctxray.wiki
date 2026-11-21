@@ -98,7 +98,7 @@ https://github.com/MairwunNx/ctxray/releases/latest/download/report.schema.json
   "project": { "name": "…", "root": "…" },
   "run": { "backend": { "kind": "mock" }, "layers": ["L1", "L2", "L3"], "duration": 74 },
   "summary": { "passed": 2, "failed": 0, "skipped": 0, "inconclusive": 0, "flaky": 0, "byLayer": { … } },
-  "harnesses": [ … ],  // id, название, режимы и стартовый контекст, который увидел capture
+  "harnesses": [ … ],  // id, название, режимы, стартовый контекст, который увидел capture, и loadout, который L3 предсказывает в корне
   "tests": [ … ],      // каждый тест с ячейкой на каждый харнесс
   "broken": [ … ],     // файлы тестов, которые не загрузились
   "coverage": [ … ]    // какие активации покрыты тестами, по харнессам

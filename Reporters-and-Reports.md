@@ -98,7 +98,7 @@ The top level:
   "project": { "name": "…", "root": "…" },
   "run": { "backend": { "kind": "mock" }, "layers": ["L1", "L2", "L3"], "duration": 74 },
   "summary": { "passed": 2, "failed": 0, "skipped": 0, "inconclusive": 0, "flaky": 0, "byLayer": { … } },
-  "harnesses": [ … ],  // id, title, modes, and the starting context a capture saw
+  "harnesses": [ … ],  // id, title, modes, the starting context a capture saw, and the loadout L3 predicts at the root
   "tests": [ … ],      // each test with one cell per harness
   "broken": [ … ],     // test files that failed to load
   "coverage": [ … ]    // which activations your tests cover, per harness
