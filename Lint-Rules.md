@@ -295,6 +295,22 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fix:** Rename the command or the skill, for example `/commit` to `/commit-msg`. Pick a name no harness of your team uses.
 
+## hook-script
+
+**Default:** error when the script is missing, warning when it isn't executable
+
+**Finds:** A hook that runs a script of the project which doesn't exist, or which it starts directly without the execute bit. Claude Code reads hooks from `.claude/settings.json` and `.claude/settings.local.json`, Cursor CLI from `.cursor/hooks.json` and the same Claude files, Gemini CLI from `.gemini/settings.json`, Codex from `.codex/config.toml` and `.codex/hooks.json`. OpenCode hooks in through JS plugins, with no command to check. ctxray follows `./x.sh`, `scripts/x.sh`, `$CLAUDE_PROJECT_DIR/…` (and the `GEMINI_` and `CURSOR_` ones), and the script after `node`, `python3`, `bash`, and other interpreters. A command from PATH like `npx prettier` differs between machines and stays out. Windows has no execute bit, so there only a missing file counts.
+
+**Fix:** Commit the script or fix its path. For a script the hook runs directly, set the bit and commit it: `chmod +x scripts/fmt.sh && git add scripts/fmt.sh`.
+
+## mcp-command
+
+**Default:** error when the file is missing, warning when it isn't executable
+
+**Finds:** A local MCP server whose program or script in the project doesn't exist, or a program it starts directly without the execute bit: `./bin/mcp`, or `node mcp/server.js` with no `mcp/server.js`. The harness then fails to start the server, and its tools never reach the model. ctxray reads `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor CLI, `[mcp_servers]` in `.codex/config.toml` for Codex, `mcpServers` in `.gemini/settings.json` for Gemini CLI, and `mcp` in `opencode.json` for OpenCode. Every one of them starts the server without a shell, in the folder it runs in or the server's `cwd`, so a relative path counts from there. `npx`, `uvx`, and other commands from PATH stay out.
+
+**Fix:** Fix the path, add `cwd` when the script lives in a subfolder, or commit the missing file. For a program started directly, `chmod +x` it and commit.
+
 ## personal-data
 
 **Default:** warning
