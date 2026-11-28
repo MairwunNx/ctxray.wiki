@@ -277,6 +277,24 @@ alwaysApply: true
 The text of your .cursorrules
 ```
 
+## builtin-command
+
+**Default:** error when the built-in always wins, warning otherwise
+
+**Finds:** A project command or skill named like a built-in slash command of the harness. Each harness settles the clash its own way, read from its build:
+
+| Harness | What happens |
+|---|---|
+| Claude Code | Yours runs, and the built-in `/help` or `/compact` stops working. Aliases like `/cost` count too |
+| Cursor CLI | The built-in always wins in any letter case, aliases included, so your `/commit` never runs as `/commit`: error |
+| Gemini CLI | The built-in keeps its name, and yours becomes `/workspace.init`, or `/memory1` for a skill. A command named like an alias, such as `/exit`, takes it over |
+| OpenCode | Your `/init` or `/review` replaces the built-in. With a TUI command like `/new`, the way you type picks which one runs |
+| Codex | No clash: skills run as `$name`, and Codex reads no project commands |
+
+A command in a subfolder has a name of its own, like Claude Code's `/opsx:update`, so it doesn't clash.
+
+**Fix:** Rename the command or the skill, for example `/commit` to `/commit-msg`. Pick a name no harness of your team uses.
+
 ## personal-data
 
 **Default:** warning
