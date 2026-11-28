@@ -335,6 +335,21 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fix:** Make each description say what sets the skill apart, or merge the two skills. To check that the model now picks the right one, write an L6 test with the prompts each skill should take, as [Writing Tests](Writing-Tests) shows: `expect(runs).skill("deploy-web").toActivate()` and `expect(runs).skill("deploy-api").not.toActivate()`.
 
+## html-comment
+
+**Default:** info
+
+**Finds:** An HTML comment in an instruction file that the model reads, like `<!-- TODO: drop after the Gradle 9 move -->`. GitHub and editors hide it, so it reads like a note for people, but harnesses don't render Markdown:
+
+| Harness | What the model gets |
+|---|---|
+| Claude Code | Drops a comment that stands on lines of its own, in CLAUDE.md, rules, and imports. Sends one inside a line, like `Use Kotlin. <!-- not Java -->` |
+| Codex, Gemini CLI, OpenCode, Cursor CLI | Every comment, as it is |
+
+A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` comments stay out of this check. They still reach the model in the harnesses that keep comments.
+
+**Fix:** Nothing to fix when the note may reach the model. Otherwise move it to a file no harness reads, such as `docs/agents-notes.md`, or, for Claude Code alone, put it on lines of its own. Set the check to `off` in `lint.rules` when you don't want to hear about it.
+
 ## personal-data
 
 **Default:** warning
