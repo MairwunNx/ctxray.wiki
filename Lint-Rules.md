@@ -246,6 +246,14 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Fix:** Remove the secret from the file and revoke it: it may already sit in the git history. Let the agent read it from an environment variable instead.
 
+## hidden-text
+
+**Default:** error for bidi controls and tag characters, warning for other invisible characters
+
+**Finds:** Characters you don't see and the model reads as text, in any file the harness reads. Bidi controls like U+202E and U+2066 reorder how a line shows on screen, so a reviewer reads something other than what the model gets: the Trojan Source attack. Tag characters U+E0000 to U+E007F spell out hidden ASCII, and the finding decodes it. Zero-width characters like U+200B, U+200D, and U+2060 hide inside words. Codex, Gemini CLI, OpenCode, and Cursor CLI send all of them to the model as they are, and so does Claude Code in CLAUDE.md and rules. A joiner inside an emoji or between Persian, Arabic, or Indic letters, a flag like England's, and a byte order mark that opens the file don't count.
+
+**Fix:** Delete the characters. To see them, search with ripgrep: `rg -n '[\x{200B}-\x{200D}\x{2060}\x{202A}-\x{202E}\x{2066}-\x{2069}]' FILE`, or open the file in an editor that highlights invisible Unicode, like VS Code. When a file came from someone else, read what the tag characters spell before you trust the rest.
+
 ## personal-data
 
 **Default:** warning
