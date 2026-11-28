@@ -254,6 +254,14 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Fix:** Delete the characters. To see them, search with ripgrep: `rg -n '[\x{200B}-\x{200D}\x{2060}\x{202A}-\x{202E}\x{2066}-\x{2069}]' FILE`, or open the file in an editor that highlights invisible Unicode, like VS Code. When a file came from someone else, read what the tag characters spell before you trust the rest.
 
+## unknown-field
+
+**Default:** warning
+
+**Finds:** A frontmatter field no harness reads that looks like one they do, with the field it likely meant: `desciption`, `allowed_tools` for `allowed-tools`, `glob` for `globs`, `path` for `paths`, `alwaysapply` for `alwaysApply`. Harnesses compare field names exactly and skip what they don't know without a word, so a typo quietly turns the setting off. ctxray checks skills, commands, Cursor rules, and Gemini CLI commands against the fields the builds of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor CLI read, plus the Agent Skills spec. A field of your own like `tags` that resembles nothing they read stays quiet.
+
+**Fix:** Rename the field to the one the finding suggests. Claude Code's rules read only `paths`, and `rule-field` covers them.
+
 ## personal-data
 
 **Default:** warning
