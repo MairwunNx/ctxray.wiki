@@ -262,6 +262,21 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Fix:** Rename the field to the one the finding suggests. Claude Code's rules read only `paths`, and `rule-field` covers them.
 
+## legacy-cursorrules
+
+**Default:** warning
+
+**Finds:** A `.cursorrules` file in the project root. Cursor still loads it as a rule that always applies, but its [docs](https://cursor.com/help/customization/rules) call the file legacy and say it will be deprecated.
+
+**Fix:** Move the text into a rule in `.cursor/rules`, set to always apply, then delete `.cursorrules`:
+
+```md
+---
+alwaysApply: true
+---
+The text of your .cursorrules
+```
+
 ## personal-data
 
 **Default:** warning
