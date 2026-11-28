@@ -319,6 +319,22 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fix:** Save the file as UTF-8. In VS Code, click the encoding in the status bar and pick “Save with Encoding”, then “UTF-8”. From a terminal: `iconv -f UTF-16 -t UTF-8 CLAUDE.md > CLAUDE.md.new && mv CLAUDE.md.new CLAUDE.md`.
 
+## short-description
+
+**Default:** warning
+
+**Finds:** A skill the model sees in the listing whose description has fewer than four words or 20 characters, like “Cut a release.”. The model picks a skill by its description alone, so a short one gives it too little to know when the skill fits.
+
+**Fix:** Say what the skill does and when to use it: “Use when the user asks to cut a release: bumps the version, updates CHANGELOG.md, and tags the commit.”
+
+## similar-descriptions
+
+**Default:** warning
+
+**Finds:** Two skills of different names whose descriptions share 70% or more of their words, counted for descriptions of five words or more. The model sees both in the listing and may pick the wrong one. Skills of one name in two folders are `duplicate-skill`'s business.
+
+**Fix:** Make each description say what sets the skill apart, or merge the two skills. To check that the model now picks the right one, write an L6 test with the prompts each skill should take, as [Writing Tests](Writing-Tests) shows: `expect(runs).skill("deploy-web").toActivate()` and `expect(runs).skill("deploy-api").not.toActivate()`.
+
 ## personal-data
 
 **Default:** warning
