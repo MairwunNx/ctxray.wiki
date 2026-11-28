@@ -170,9 +170,9 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** warning
 
-**Finds:** Two skills with one name in one folder.
+**Finds:** Two skills with one name and different text that one harness reads together: in one folder, or in two skill roots of the same project, like `.claude/skills/deploy` and `.agents/skills/deploy`, which Cursor CLI and OpenCode both read. Depending on the harness, the model gets one of them or both under one name, and the two drift apart on the next edit. A symlink from one root to the other, or a copy with the same text, counts as one skill.
 
-**Fix:** Rename one of the skills or delete it.
+**Fix:** Keep one copy and link the other root to it: `ln -s ../../.agents/skills/deploy .claude/skills/deploy`. Or rename one of the skills when they really do different things.
 
 ## duplicate-text
 
