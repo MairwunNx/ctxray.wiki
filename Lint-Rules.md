@@ -311,6 +311,14 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fix:** Fix the path, add `cwd` when the script lives in a subfolder, or commit the missing file. For a program started directly, `chmod +x` it and commit.
 
+## encoding
+
+**Default:** error
+
+**Finds:** A file the harness reads that isn't UTF-8. Windows Notepad and some editors save UTF-16, and Claude Code, Codex, Gemini CLI, and OpenCode then give the model letters with zero bytes between them. Cursor CLI reads UTF-16 only with a byte order mark. A byte that breaks UTF-8, like `é` saved in Windows-1252 or Latin-1, reaches the model as the replacement character � in every harness. A UTF-8 byte order mark is fine here: `byte-order-mark` covers the skills that trip on it.
+
+**Fix:** Save the file as UTF-8. In VS Code, click the encoding in the status bar and pick “Save with Encoding”, then “UTF-8”. From a terminal: `iconv -f UTF-16 -t UTF-8 CLAUDE.md > CLAUDE.md.new && mv CLAUDE.md.new CLAUDE.md`.
+
 ## personal-data
 
 **Default:** warning
