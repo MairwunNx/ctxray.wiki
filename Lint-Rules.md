@@ -1,0 +1,295 @@
+[Русская версия](Lint-Rules-RU)
+
+# Lint Rules
+
+Every L1 finding ends with the id of its check. ctxray links each id to its section on this page: under the findings in the terminal, in `inspect --json` as `url`, and in the HTML, Markdown, JUnit, and Allure reports. Each section says what the check finds and how to fix it.
+
+[Policies](Policies#change-a-level) shows how to change a check's level, turn it off for some files, or silence it in one file.
+
+## frontmatter
+
+**Default:** error in a skill, warning in a Claude Code rule
+
+**Finds:** Frontmatter that isn't valid YAML, so the harness ignores it, or one indented with tabs, which Claude Code and Codex refuse in a skill.
+
+**Fix:** Fix the YAML between the `---` lines: indent with spaces, not tabs, and quote a value that holds `: ` or starts with `[`, `{`, `*`, or `&`.
+
+## loose-frontmatter
+
+**Default:** warning
+
+**Finds:** Frontmatter that isn't valid YAML, which Claude Code and Codex still read line by line and stricter tools don't.
+
+**Fix:** Make the frontmatter valid YAML: quote the values the message points at. The harness keeps reading it the same way, and other tools stop choking on it.
+
+## rule-field
+
+**Default:** warning
+
+**Finds:** A Claude Code rule field other than `paths`, or a Cursor `alwaysApply` that's a string like `"true"`: both do nothing.
+
+**Fix:** In a Claude Code rule, keep only `paths`. In a Cursor rule, write `alwaysApply: true` without quotes.
+
+## too-large
+
+**Default:** error
+
+**Finds:** A file over 4 MiB, which Claude Code skips entirely.
+
+**Fix:** Split the file. Keep the instructions short and move reference material into files the agent reads when it needs them.
+
+## import-missing
+
+**Default:** warning
+
+**Finds:** An `@import` of a file that doesn't exist.
+
+**Fix:** Fix the path after `@` or drop the import. A relative path starts from the file that imports it.
+
+## import-depth
+
+**Default:** warning
+
+**Finds:** An `@import` nested too deep to ever load.
+
+**Fix:** Import the file from a file closer to the top of the chain, so it takes fewer hops.
+
+## shadowed-command
+
+**Default:** warning
+
+**Finds:** A command a skill of the same name hides.
+
+**Fix:** Rename the command or the skill. If the skill replaces the command, delete the command.
+
+## no-description
+
+**Default:** warning
+
+**Finds:** A skill without a description, which the model has little to pick by.
+
+**Fix:** Add `description` to the frontmatter: what the skill does and when to use it.
+
+## long-description
+
+**Default:** warning
+
+**Finds:** A skill description longer than its harness's listing keeps: 1,536 characters in Claude Code, 1,024 in Codex.
+
+**Fix:** Shorten the description to the limit. Details belong in the body of `SKILL.md`, which loads with the skill.
+
+## skill-listing
+
+**Default:** warning
+
+**Finds:** The project's skills don't fit the harness's skill listing. Claude Code gives it 1% of the model's window and leaves the skills that don't fit with their name only, so the model can't pick them by what they do. Codex gives it 2% and cuts every description short, and drops skills once even the names don't fit.
+
+**Fix:** Shorten the descriptions, merge skills that overlap, and drop the ones nobody uses.
+
+## bad-json
+
+**Default:** error
+
+**Finds:** A JSON config that doesn't parse.
+
+**Fix:** Fix the syntax at the position the message names. Until then the harness can't read the file.
+
+## bad-toml
+
+**Default:** error
+
+**Finds:** A TOML config that doesn't parse, so the harness ignores it.
+
+**Fix:** Fix the syntax at the position the message names.
+
+## mcp-transport
+
+**Default:** error
+
+**Finds:** An MCP server with neither `command` nor `url`.
+
+**Fix:** Give the server a `command` to start it over stdio, or a `url` to reach it over HTTP.
+
+## empty-file
+
+**Default:** warning
+
+**Finds:** An empty instruction file the harness skips.
+
+**Fix:** Write the instructions or delete the file.
+
+## shadowed-file
+
+**Default:** warning
+
+**Finds:** An instruction file Codex skips because another one in the folder wins.
+
+**Fix:** Codex reads one instruction file per folder. Merge the text into the file it reads, or delete the other one.
+
+## skill-field
+
+**Default:** error
+
+**Finds:** A skill without the `name` or `description` the harness needs.
+
+**Fix:** Add the missing field to the frontmatter.
+
+## codex-budget
+
+**Default:** warning
+
+**Finds:** AGENTS.md files over Codex's byte budget, 32 KiB unless `project_doc_max_bytes` says otherwise.
+
+**Fix:** Shorten the AGENTS.md files on the way to this folder, or move details into skills. You can also raise `project_doc_max_bytes` in the Codex config.
+
+## bad-glob
+
+**Default:** error
+
+**Finds:** A glob that's empty, has an unclosed bracket or brace, or points outside its folder with `..`.
+
+**Fix:** Close the bracket or brace, and write the glob from the rule's own folder, without `..`.
+
+## skill-name
+
+**Default:** warning
+
+**Finds:** A skill name only some harnesses accept: use lowercase letters, digits, and hyphens, up to 64.
+
+**Fix:** Rename the skill to lowercase letters, digits, and hyphens, up to 64 characters, and its folder with it.
+
+## skill-folder-name
+
+**Default:** warning
+
+**Finds:** A skill whose name differs from its folder's.
+
+**Fix:** Rename the folder or the `name` so they match.
+
+## duplicate-skill
+
+**Default:** warning
+
+**Finds:** Two skills with one name in one folder.
+
+**Fix:** Rename one of the skills or delete it.
+
+## duplicate-text
+
+**Default:** warning
+
+**Finds:** Two instruction files with the same text, which the model reads twice.
+
+**Fix:** Keep the text in one file. When two harnesses need it, let CLAUDE.md import AGENTS.md with `@AGENTS.md` instead of a copy.
+
+## broken-link
+
+**Default:** warning
+
+**Finds:** A link to a file that doesn't exist.
+
+**Fix:** Fix the link's target or remove the link. A relative link starts from the file it's in.
+
+## misnamed-file
+
+**Default:** error
+
+**Finds:** A file named or placed almost right, which the harness never reads: `AGENT.md`, `.cursorrule`, `.claude/rule/`, `.agent/skills/`, `mcp.json` in the root, a skill as a lone `.md` file, a `.md` rule in `.cursor/rules`. The finding names the file the harness looks for.
+
+**Fix:** Rename or move the file to the name the finding suggests.
+
+## letter-case
+
+**Default:** error
+
+**Finds:** A name that differs only in letter case, like `claude.md`, `.Claude/`, or `skill.md`: macOS and Windows may open it under the right name, Linux and CI don't.
+
+**Fix:** Rename the file with the exact case through git, so the history keeps it: `git mv claude.md CLAUDE.md`.
+
+## absolute-path
+
+**Default:** warning
+
+**Finds:** A path into a home folder or onto a Windows drive, like `/Users/…`, `/home/…`, `~/…`, or `C:\…`, in an `@import`, a link, `paths` or `globs`, or an MCP config: the team and CI don't have it.
+
+**Fix:** Use a path relative to the project. In an MCP config, take the part that differs per machine from an environment variable.
+
+## byte-order-mark
+
+**Default:** error
+
+**Finds:** A SKILL.md that starts with a byte order mark, which Codex skips.
+
+**Fix:** Save the file as UTF-8 without a byte order mark. Most editors offer it in the encoding menu.
+
+## not-shared
+
+**Default:** warning
+
+**Finds:** A file a harness reads on your machine that the team and CI never get: hidden by `.gitignore`, not committed yet, or behind a symlink that leaves the repository. `CLAUDE.local.md` stays out.
+
+**Fix:** Commit the file, take it out of `.gitignore`, or put the file itself in place of the symlink. When it's meant to stay on your machine, set the check to `off` for that path in `lint.overrides`.
+
+## broken-symlink
+
+**Default:** error
+
+**Finds:** An agent file or harness folder whose symlink points nowhere.
+
+**Fix:** Point the link at a file that exists, or remove it.
+
+## secret
+
+**Default:** error
+
+**Finds:** A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value.
+
+**Fix:** Remove the secret from the file and revoke it: it may already sit in the git history. Let the agent read it from an environment variable instead.
+
+## personal-data
+
+**Default:** warning
+
+**Finds:** An email, a phone number, or a card number in a file the model reads.
+
+**Fix:** Remove the data or replace it with a placeholder like `user@example.com`.
+
+## dead-rule
+
+**Default:** warning
+
+**Finds:** A rule whose globs match no file in the repository, so it never loads.
+
+**Fix:** Fix the globs so they match real paths, from the rule's own folder, or delete the rule.
+
+## size
+
+**Default:** per [limits](Policies#size-limits)
+
+**Finds:** A file over a size limit.
+
+**Fix:** Shorten the file or split it into files the agent reads when it needs them. When the size is fine for you, raise the limit under `limits`.
+
+## unread
+
+**Default:** error
+
+**Finds:** An agent file no harness reads and no read file links to, so it reaches no model.
+
+**Fix:** Move the file where a harness reads it, link it from a file a harness reads, or delete it. When it isn't meant for agents at all, list it in `lint.ignore`.
+
+## other-harness
+
+**Default:** warning
+
+**Finds:** A file only a harness outside the run reads.
+
+**Fix:** Add that harness to the run, or give the harnesses you run the same instructions in their own files.
+
+## harness-differences
+
+**Default:** warning
+
+**Finds:** A file some harnesses of the run read and others don't, with nothing they read saying the same.
+
+**Fix:** Give every harness of the run the same instructions, for example AGENTS.md for all and a CLAUDE.md that imports it with `@AGENTS.md`. When the difference is on purpose, set `ignoreHarnessDifferences: true`.

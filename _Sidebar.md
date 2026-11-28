@@ -12,6 +12,7 @@
 - [Writing Tests](Writing-Tests)
 - [Configuration](Configuration)
 - [Policies](Policies)
+- [Lint Rules](Lint-Rules)
 - [Harnesses](Harnesses)
 - [Commands](Commands)
 - [Reporters and Reports](Reporters-and-Reports)
@@ -31,6 +32,6 @@
 **По-русски**
 
 - [Начало работы](Getting-Started-RU) · [Понятия](Concepts-RU) · [Loadout Stack](The-Loadout-Stack-RU) · [Режимы захвата](Capture-Modes-RU)
-- [Тесты](Writing-Tests-RU) · [Конфигурация](Configuration-RU) · [Политики](Policies-RU) · [Харнессы](Harnesses-RU) · [Команды](Commands-RU) · [Отчёты](Reporters-and-Reports-RU) · [Плагин Claude Code](Claude-Code-Plugin-RU)
+- [Тесты](Writing-Tests-RU) · [Конфигурация](Configuration-RU) · [Политики](Policies-RU) · [Правила линта](Lint-Rules-RU) · [Харнессы](Harnesses-RU) · [Команды](Commands-RU) · [Отчёты](Reporters-and-Reports-RU) · [Плагин Claude Code](Claude-Code-Plugin-RU)
 - [CI](CI-Integration-RU) · [Enterprise](Enterprise-RU)
 - [Архитектура](Architecture-RU) · [Локализация](Localization-RU) · [Участие](Contributing-RU)

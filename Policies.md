@@ -94,44 +94,7 @@ The last word of a finding is its id. The config and the suppression comments na
 
 ### Checks
 
-| Id | Default | Finds |
-|---|---|---|
-| `frontmatter` | error in a skill, warning in a Claude Code rule | Frontmatter that isn't valid YAML, so the harness ignores it, or one indented with tabs, which Claude Code and Codex refuse in a skill |
-| `loose-frontmatter` | warning | Frontmatter that isn't valid YAML, which Claude Code and Codex still read line by line and stricter tools don't |
-| `rule-field` | warning | A Claude Code rule field other than `paths`, or a Cursor `alwaysApply` that's a string like `"true"`: both do nothing |
-| `too-large` | error | A file over 4 MiB, which Claude Code skips entirely |
-| `import-missing` | warning | An `@import` of a file that doesn't exist |
-| `import-depth` | warning | An `@import` nested too deep to ever load |
-| `shadowed-command` | warning | A command a skill of the same name hides |
-| `no-description` | warning | A skill without a description, which the model has little to pick by |
-| `long-description` | warning | A skill description longer than its harness's listing keeps: 1,536 characters in Claude Code, 1,024 in Codex |
-| `skill-listing` | warning | The project's skills don't fit the harness's skill listing. Claude Code gives it 1% of the model's window and leaves the skills that don't fit with their name only, so the model can't pick them by what they do. Codex gives it 2% and cuts every description short, and drops skills once even the names don't fit |
-| `bad-json` | error | A JSON config that doesn't parse |
-| `bad-toml` | error | A TOML config that doesn't parse, so the harness ignores it |
-| `mcp-transport` | error | An MCP server with neither `command` nor `url` |
-| `empty-file` | warning | An empty instruction file the harness skips |
-| `shadowed-file` | warning | An instruction file Codex skips because another one in the folder wins |
-| `skill-field` | error | A skill without the `name` or `description` the harness needs |
-| `codex-budget` | warning | AGENTS.md files over Codex's byte budget, 32 KiB unless `project_doc_max_bytes` says otherwise |
-| `bad-glob` | error | A glob that's empty, has an unclosed bracket or brace, or points outside its folder with `..` |
-| `skill-name` | warning | A skill name only some harnesses accept: use lowercase letters, digits, and hyphens, up to 64 |
-| `skill-folder-name` | warning | A skill whose name differs from its folder's |
-| `duplicate-skill` | warning | Two skills with one name in one folder |
-| `duplicate-text` | warning | Two instruction files with the same text, which the model reads twice |
-| `broken-link` | warning | A link to a file that doesn't exist |
-| `dead-rule` | warning | A rule whose globs match no file in the repository, so it never loads |
-| `size` | per [limits](#size-limits) | A file over a size limit |
-| `unread` | error | An agent file no harness reads and no read file links to, so it reaches no model |
-| `other-harness` | warning | A file only a harness outside the run reads |
-| `harness-differences` | warning | A file some harnesses of the run read and others don't, with nothing they read saying the same |
-| `misnamed-file` | error | A file named or placed almost right, which the harness never reads: `AGENT.md`, `.cursorrule`, `.claude/rule/`, `.agent/skills/`, `mcp.json` in the root, a skill as a lone `.md` file, a `.md` rule in `.cursor/rules`. The finding names the file the harness looks for |
-| `letter-case` | error | A name that differs only in letter case, like `claude.md`, `.Claude/`, or `skill.md`: macOS and Windows may open it under the right name, Linux and CI don't |
-| `absolute-path` | warning | A path into a home folder or onto a Windows drive, like `/Users/…`, `/home/…`, `~/…`, or `C:\…`, in an `@import`, a link, `paths` or `globs`, or an MCP config: the team and CI don't have it |
-| `byte-order-mark` | error | A SKILL.md that starts with a byte order mark, which Codex skips |
-| `not-shared` | warning | A file a harness reads on your machine that the team and CI never get: hidden by `.gitignore`, not committed yet, or behind a symlink that leaves the repository. `CLAUDE.local.md` stays out |
-| `broken-symlink` | error | An agent file or harness folder whose symlink points nowhere |
-| `secret` | error | A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value |
-| `personal-data` | warning | An email, a phone number, or a card number in a file the model reads |
+[Lint Rules](Lint-Rules) lists every check with its default level, what it finds, and how to fix it. Under the findings, ctxray prints the page of each check they name.
 
 ### Change a level
 
