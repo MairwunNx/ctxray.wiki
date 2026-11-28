@@ -98,7 +98,7 @@ The last word of a finding is its id. The config and the suppression comments na
 
 ### Change a level
 
-`lint.rules` sets the level of any check by its id: `error`, `warning`, or `off`.
+`lint.rules` sets the level of any check by its id: `error`, `warning`, `info`, or `off`. An error fails the run. A warning shows up without failing it, and `errorOnWarnings` turns it into an error. `info` only informs: it shows up with ℹ and never fails a run, not even with `errorOnWarnings`.
 
 ```ts
 export default defineConfig({
