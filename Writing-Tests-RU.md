@@ -43,7 +43,7 @@ suite("payments", { fixture: "../payments" }, () => {
 
 `suite` объединяет тесты под общим именем. Его `fixture` указывает проект, на который смотрят тесты, относительно файла теста. Без него тесты смотрят на сам репозиторий, а вложенные `suite` наследуют фикстуру родителя.
 
-`resolve()` принимает папку, в которой стартует агент (`cwd`), и файлы, с которыми он работает (`files`), — обе относительно корня проекта. Он возвращает Loadout, который собрал бы харнесс, а `expect(loadout).loads(…)` проверяет, что в нём есть, — об этом [следующий раздел](#что-спрашивает-тест-loads-lists-tokens). В Loadout есть и его списки: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers` и `commands`. В каждом списке запись можно найти по пути или имени: `loadout.rules.get(".claude/rules/payments.md")` вернёт правило с его `activation`, `reason` и `tokens`. Если такого id в списке нет, тест падает и перечисляет, что в списке есть.
+`resolve()` принимает папку, в которой стартует агент (`cwd`), и файлы, с которыми он работает (`files`), — обе относительно корня проекта. Строка означает `files`. Список файлов — одно чтение их всех. Глоб — каждый подходящий файл, и каждый проверяется отдельно, поэтому `expect(await resolve("app/**/payments/**")).loads(…)` назовёт файлы, для которых правило не загрузилось. `except` исключает файлы из глоба, а `sample` ограничивает, сколько файлов проверить, равномерно по списку: по умолчанию 1000, это меньше секунды даже в монорепозитории на 70 000 файлов. Глоб, под который не подошёл ни один файл, роняет тест. Он возвращает Loadout, который собрал бы харнесс, а `expect(loadout).loads(…)` проверяет, что в нём есть, — об этом [следующий раздел](#что-спрашивает-тест-loads-lists-tokens). В Loadout есть и его списки: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers` и `commands`. В каждом списке запись можно найти по пути или имени: `loadout.rules.get(".claude/rules/payments.md")` вернёт правило с его `activation`, `reason` и `tokens`. Если такого id в списке нет, тест падает и перечисляет, что в списке есть.
 
 У Codex нет правил, которые загружаются по пути, поэтому `requires: ["pathRules"]` пропускает его, а не роняет тест. Запустите слой:
 
@@ -128,6 +128,11 @@ Loadout даёт `resolve()` на L3, `assemble()` на L4 и `session.next()` �
 const loadout = await resolve({ files: ["app/src/main/kotlin/payments/Charge.kt"] });
 expect(loadout).loads(rule(".claude/rules/payments.md"));
 expect(loadout).not.loads(rule(".claude/rules/web.md"));
+
+// L3 — каждый файл в оплатах получает правило оплат, а ни один файл вне оплат — нет.
+// Когда: globs правила уже зоны, например только *.kt, а в папке есть и .java.
+expect(await resolve("app/**/payments/**")).loads(rule(".claude/rules/payments.md"));
+expect(await resolve({ files: "app/**", except: "app/**/payments/**" })).not.loads(rule(".claude/rules/payments.md"));
 
 // L3 — для кода оплат грузятся все правила команды оплат.
 // Когда: правил много, и список путей быстро устареет.
@@ -435,7 +440,8 @@ test.scenario(
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 3, min: 0.6, requires: ["skills"] },
   ({ run }) => {
     expect(run).loads(skill("refunds"));
-    expect(run.changed).not.toInclude("app/build.gradle.kts");
+    expect(run.changed).toInclude("app/src/**/refunds/*.kt");
+    expect(run.changed).not.toInclude("**/build.gradle.kts");
     // Инструменты у каждого харнесса свои: Claude Code читает через Read, Codex через exec_command.
     expect.on("claude-code", () => expect(run.tools).toInclude("Read"));
   },
@@ -564,7 +570,7 @@ ctxray test --watch                      # заново после каждог�
 
 | Вид | Слой | Тело получает | Таймаут по умолчанию |
 |---|---|---|---|
-| `test.resolve` | L3 | `resolve({ cwd?, files? })` | 30 с |
+| `test.resolve` | L3 | `resolve({ cwd?, files?, except?, sample? })` или `resolve(files)` | 30 с |
 | `test.assemble` | L4 | `assemble({ cwd?, prompt? })` | 120 с |
 | `test.wire` | L5 | `session`, `startSession({ cwd?, prompt? })` | 120 с |
 | `test.activate` | L6 | `runs` | 300 с на сэмпл |
@@ -658,7 +664,7 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 | `lists(x)` | то же | Модель видит скиллы из x по описанию |
 | `loads(x, { min })` | прогоны | Нижняя граница доли прогонов, где проверка выполнилась, достигает `min`, по умолчанию 0,8 или `activate.min` из конфига |
 | `.not.loads(x, { max })` | прогоны | Верхняя граница доли прогонов, загрузивших хоть что-то из x, не выше `max`, по умолчанию 0,2 или `activate.max` из конфига |
-| `toInclude(ids)` | список | Есть каждый id — путь или имя. С `.not` — нет ни одного |
+| `toInclude(ids)` | список | Есть каждый id — путь или имя. Глоб выполняется, если под него подходит хоть одна запись. С `.not` — нет ни одного |
 | `toMatchLoadoutSnapshot()` | Loadout или шаг | Совпадает с сохранённым снапшотом. Без `.not` |
 | `toAgreeWithResolver()` | шаг | Харнесс загрузил то, что предсказывает L3. Без `.not` |
 

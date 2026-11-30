@@ -43,7 +43,7 @@ suite("payments", { fixture: "../payments" }, () => {
 
 `suite` groups tests under a name. Its `fixture` names the project the tests look at, relative to the test file. Without it, the tests look at the repository itself, and nested suites inherit their parent's fixture.
 
-`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
+`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. A string stands for `files`. A list of files is one read of them all. A glob is every file it matches, each checked on its own, so `expect(await resolve("app/**/payments/**")).loads(…)` names the files where a rule doesn't load. `except` leaves files out of a glob, and `sample` caps how many it checks, spread evenly: 1000 by default, under a second even in a monorepo of 70,000 files. A glob that matches nothing fails the test. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
 
 Codex has no rules that load by path, so `requires: ["pathRules"]` skips it instead of failing it. Run the layer:
 
@@ -128,6 +128,11 @@ Each example below says what it checks and when you need it.
 const loadout = await resolve({ files: ["app/src/main/kotlin/payments/Charge.kt"] });
 expect(loadout).loads(rule(".claude/rules/payments.md"));
 expect(loadout).not.loads(rule(".claude/rules/web.md"));
+
+// L3 – every file in payments gets the payments rule, and no file outside gets it.
+// When: the rule's globs are narrower than the zone, say only *.kt while the folder holds .java too.
+expect(await resolve("app/**/payments/**")).loads(rule(".claude/rules/payments.md"));
+expect(await resolve({ files: "app/**", except: "app/**/payments/**" })).not.loads(rule(".claude/rules/payments.md"));
 
 // L3 – every rule of the payments team loads for payment code.
 // When: there are many rules, and a list of paths would go stale.
@@ -435,7 +440,8 @@ test.scenario(
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 3, min: 0.6, requires: ["skills"] },
   ({ run }) => {
     expect(run).loads(skill("refunds"));
-    expect(run.changed).not.toInclude("app/build.gradle.kts");
+    expect(run.changed).toInclude("app/src/**/refunds/*.kt");
+    expect(run.changed).not.toInclude("**/build.gradle.kts");
     // Tool names are the harness's own: Claude Code reads with Read, Codex with exec_command.
     expect.on("claude-code", () => expect(run.tools).toInclude("Read"));
   },
@@ -564,7 +570,7 @@ Types: `TestOptions`, `SuiteOptions`, `Item` (also `Rule`), `ItemSet`, `ItemSele
 
 | Kind | Layer | The body gets | Default timeout |
 |---|---|---|---|
-| `test.resolve` | L3 | `resolve({ cwd?, files? })` | 30 s |
+| `test.resolve` | L3 | `resolve({ cwd?, files?, except?, sample? })` or `resolve(files)` | 30 s |
 | `test.assemble` | L4 | `assemble({ cwd?, prompt? })` | 120 s |
 | `test.wire` | L5 | `session`, `startSession({ cwd?, prompt? })` | 120 s |
 | `test.activate` | L6 | `runs` | 300 s per sample |
@@ -658,7 +664,7 @@ Instructions without globs count as `always`, with globs as `path`. Skills the h
 | `lists(x)` | the same | The model sees the skills of x by description |
 | `loads(x, { min })` | runs | The interval's lower bound of the share of runs where the check held reaches `min`, by default 0.8 or the config's `activate.min` |
 | `.not.loads(x, { max })` | runs | The upper bound of the share of runs that loaded any of x stays at or under `max`, by default 0.2 or the config's `activate.max` |
-| `toInclude(ids)` | a list | Holds every id, a path or a name. `.not`: holds none of them |
+| `toInclude(ids)` | a list | Holds every id, a path or a name. A glob holds when any entry matches it. `.not`: holds none of them |
 | `toMatchLoadoutSnapshot()` | a loadout or a step | Equals the stored snapshot. No `.not` |
 | `toAgreeWithResolver()` | a step | The harness loaded what L3 predicts. No `.not` |
 
