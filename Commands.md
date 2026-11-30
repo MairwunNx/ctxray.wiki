@@ -11,6 +11,7 @@ ctxray <command> [subcommand] [options]
 | [`inspect`](#inspect) | Show what each harness loads here and how many tokens it costs |
 | [`test`](#test) | Run the `*.ctxray.ts` tests and ctxray's own checks |
 | [`baseline`](#baseline) | Write the findings of L1 and L2 to `ctxray.baseline.json`: later runs fail only on new ones |
+| [`types`](#types) | Write `ctxray-env.d.ts`: the rules, skills, and MCP servers `rule()`, `skill()`, and `mcp()` accept |
 | [`diff`](#diff) | Show how the loadout changed against another revision, `origin/master` by default, or against a saved `report.json` |
 | [`show-report`](#show-report) | Open the latest report in the browser, live while tests run |
 | [`harness`](#harness) | Install the harnesses `ctxray.lock` pins, or pin new ones |
@@ -142,6 +143,18 @@ Runs L1 and L2 as they stand and writes their findings to `ctxray.baseline.json`
 | `--config <file>` | Config file to use |
 
 The file has no line numbers, so a finding stays known when you edit above it. Exit code 0. [Policies](Policies) has more on L2.
+
+## types
+
+Writes `ctxray-env.d.ts` at the project root: every rule path, skill name, and MCP server of the project and of the fixtures its test suites name, for the harnesses of the config. With it, `rule()`, `skill()`, and `mcp()` in a test accept only those names, so your editor and `tsc` catch a typo before a run. Commit the file, and run the command again after you add or rename a rule, a skill, or a server.
+
+| Option | Meaning |
+|---|---|
+| `--check` | Only compare: exit code 1 when the file is out of date. For CI |
+| `--output <file>` | Write to this file instead, relative to the current folder |
+| `--config <file>` | Config file to use |
+
+To find the fixtures, `types` loads your test files the way `ctxray test` does. Without the file, the selectors take any string.
 
 ## diff
 

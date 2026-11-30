@@ -118,6 +118,8 @@ Loadout даёт `resolve()` на L3, `assemble()` на L4 и `session.next()` �
 | `anyOf(x)` | Хотя бы один из них |
 | `nothing()` | Ничего из того, что грузится по требованию |
 
+`ctxray types` записывает `ctxray-env.d.ts` с правилами, скиллами и MCP-серверами проекта и его фикстур. С этим файлом `rule()`, `skill()` и `mcp()` принимают только эти имена, и опечатка вроде `skill("refund")` не компилируется. Закоммитьте файл, запускайте команду заново, когда добавляете правило или скилл, а `ctxray types --check` в CI упадёт, если файл устарел. Простая строка остаётся строкой: это может быть глоб.
+
 `tokens()` принимает тот же x и ещё части контекста: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"` и `"tools"`. Список или набор даёт сумму. L3 не знает системного промпта, встроенных инструментов и схем MCP, поэтому на L3 `tokens()` считает правила, скиллы и команды, а `tokens(mcp("jira"))` просит Loadout из L4 или L5. `tokens.exact` равен `true`, только если токены посчитал провайдер.
 
 Над каждым примером сказано, что он проверяет и когда нужен.
@@ -589,7 +591,7 @@ ctxray test --watch                      # заново после каждог�
 | `corpus(path)` | Промпты из модуля или JSON-файла относительно файла теста |
 | `defineConfig(config)` | Типы для `ctxray.config.ts`, см. [Configuration](Configuration-RU) |
 
-Типы: `TestOptions`, `SuiteOptions`, `Item` (он же `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
+Типы: `RulePath`, `SkillName` и `McpServerName` (имена, которые записывает `ctxray types`, а без него любая строка), `TestOptions`, `SuiteOptions`, `Item` (он же `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
 ### Виды тестов
 

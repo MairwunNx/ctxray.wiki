@@ -118,6 +118,8 @@ The loadout comes from `resolve()` on L3, `assemble()` on L4, and `session.next(
 | `anyOf(x)` | At least one of them |
 | `nothing()` | Nothing that loads on demand |
 
+`ctxray types` writes `ctxray-env.d.ts` with the rules, skills, and MCP servers of your project and its fixtures. With the file in place, `rule()`, `skill()`, and `mcp()` take only those names, and a typo like `skill("refund")` doesn't compile. Commit the file, run the command again after you add a rule or a skill, and `ctxray types --check` in CI fails when it's out of date. A plain string stays a string: it may be a glob.
+
 `tokens()` takes the same x and adds the parts of the context: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"`, and `"tools"`. A list or a set gives the sum. L3 knows no system prompt, built-in tools, or MCP schemas, so on L3 `tokens()` counts rules, skills, and commands, and `tokens(mcp("jira"))` asks for a loadout of L4 or L5. `tokens.exact` is `true` only when the provider counted the tokens.
 
 Each example below says what it checks and when you need it.
@@ -589,7 +591,7 @@ Every cell ends with a status:
 | `corpus(path)` | Prompts from a module or a JSON file, relative to the test file |
 | `defineConfig(config)` | Types for `ctxray.config.ts`, see [Configuration](Configuration) |
 
-Types: `TestOptions`, `SuiteOptions`, `Item` (also `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
+Types: `RulePath`, `SkillName`, and `McpServerName` (the names `ctxray types` writes, or any string without it), `TestOptions`, `SuiteOptions`, `Item` (also `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
 ### Test kinds
 
