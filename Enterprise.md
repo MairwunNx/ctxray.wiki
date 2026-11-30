@@ -41,7 +41,7 @@ An error exits with code 4, a warning only says what may go wrong. The proxy's p
 
 ## LLM gateways and keys
 
-Only layers L6 and L7 with `--backend real`, exact token counts (`exactTokens`), `ctxray gen-prompts`, and `ctxray calibrate` talk to a model provider. Everything else stays on the machine.
+Only layers L6 and L7 with `--backend real`, exact token counts (`exactTokens`), `ctxray gen-prompts`, `ctxray calibrate`, and `ctxray fix --ai` talk to a model provider. [Autofix](Autofix#configuration) gives `ctxray fix --ai` a gateway, a key variable, and headers of its own. Everything else stays on the machine.
 
 By default ctxray sends each request to the provider's own API. To go through a corporate gateway, name it once in the config or in the environment, which wins:
 

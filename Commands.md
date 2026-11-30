@@ -111,11 +111,15 @@ Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L
 | `--dry-run` | Show the changes as a diff and write nothing |
 | `--json` | Print the result as JSON, the [`fix` schema](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json), with suggestions a review can take and a summary in Markdown |
 | `--base <rev>` | Keep the suggestions of `--json` on the lines the change adds against this revision. [CI Integration](CI-Integration#fixes-from-ctxray-fix) shows it at work |
+| `--ai` | Let an AI harness fix what needs the meaning of the text too, after the fixes without a model, as the `autofix` section of the config sets it up. [Autofix](Autofix) covers it |
+| `--ai-cassette <file>` | With `--ai`: answer with the edits of a cassette instead of a model. Nothing gets paid for |
 | `--config <file>` | Config file to use |
 
 The report puts each finding into one of three groups. **Fixed** is gone. **Left** has a fix that couldn't run here, with the reason: the name is taken, the encoding can't be told, the fix would bring a new finding. **Not fixable automatically** needs someone who knows what the text means, a decision of your team, a revoked key, or a deleted file. Levels, `ignore`, overrides, and `ctxray-ignore` apply as in `ctxray test`, so a check you turned off stays as it is.
 
-Exit codes: 0, or 1 when an error is left that no fix took, the same error `ctxray test` fails on.
+With `--ai`, an AI harness takes the findings that need someone who knows what the text means: a file over its limit, a skill description the model can't pick by, a broken link. ctxray checks its changes the same way and keeps only the ones that fix a finding and bring nothing new. `--dry-run` then prints the prompt and a rough cost instead of running a model. [Autofix](Autofix) covers the setup, the prompt, and the keys.
+
+Exit codes: 0, or 1 when an error is left that no fix took, the same error `ctxray test` fails on. With `--ai`, 3 when the `autofix` section can't work, like a key variable that's empty, and 4 when the harness can't start.
 
 ```text
 $ ctxray fix --dry-run --harness cursor-cli

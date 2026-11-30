@@ -4,13 +4,15 @@
 
 Every L1 finding ends with the id of its check. ctxray links each id to its section on this page: under the findings in the terminal, in `inspect --json` as `url`, and in the HTML, Markdown, JUnit, and Allure reports. Each section says what the check finds and how to fix it.
 
-Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and [`ctxray fix`](Commands#fix) applies it without a model.
+Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and [`ctxray fix`](Commands#fix) applies it without a model. Checks marked “Fixed by `ctxray fix --ai`” need someone who knows what the text means: [`ctxray fix --ai`](Autofix) hands them to an AI harness and keeps a change only when ctxray finds nothing new after it.
 
 [Policies](Policies#change-a-level) shows how to change a check's level, turn it off for some files, or silence it in one file.
 
 ## frontmatter
 
 **Default:** error in a skill, warning in a Claude Code rule
+
+**Fixed by [`ctxray fix --ai`](Autofix):** fixes the YAML at the position the message names and keeps every key and value.
 
 **Finds:** Frontmatter that isn't valid YAML, so the harness ignores it, or one indented with tabs, which Claude Code and Codex refuse in a skill.
 
@@ -40,6 +42,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** error
 
+**Fixed by [`ctxray fix --ai`](Autofix):** shortens the file, moves reference material into files that load when needed, and keeps every requirement.
+
 **Finds:** A file over 4 MiB, which Claude Code skips entirely.
 
 **Fix:** Split the file. Keep the instructions short and move reference material into files the agent reads when it needs them.
@@ -47,6 +51,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 ## import-missing
 
 **Default:** warning
+
+**Fixed by [`ctxray fix --ai`](Autofix):** points the import at the file that was meant, or turns it into plain text.
 
 **Finds:** An `@import` of a file that doesn't exist.
 
@@ -72,6 +78,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** writes what the skill does and when to use it, from the body of SKILL.md.
+
 **Finds:** A skill without a description, which the model has little to pick by.
 
 **Fix:** Add `description` to the frontmatter: what the skill does and when to use it.
@@ -79,6 +87,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 ## long-description
 
 **Default:** warning
+
+**Fixed by [`ctxray fix --ai`](Autofix):** keeps what the skill does and when to use it, and moves the rest into the body of SKILL.md.
 
 **Finds:** A skill description longer than its harness's listing keeps: 1,536 characters in Claude Code, 1,024 in Codex.
 
@@ -88,6 +98,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** shortens the longest descriptions first.
+
 **Finds:** The project's skills don't fit the harness's skill listing. Claude Code gives it 1% of the model's window and leaves the skills that don't fit with their name only, so the model can't pick them by what they do. Codex gives it 2% and cuts every description short, and drops skills once even the names don't fit.
 
 **Fix:** Shorten the descriptions, merge skills that overlap, and drop the ones nobody uses.
@@ -96,6 +108,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** error
 
+**Fixed by [`ctxray fix --ai`](Autofix):** fixes the syntax and keeps every key and value.
+
 **Finds:** A JSON config that doesn't parse.
 
 **Fix:** Fix the syntax at the position the message names. Until then the harness can't read the file.
@@ -103,6 +117,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 ## bad-toml
 
 **Default:** error
+
+**Fixed by [`ctxray fix --ai`](Autofix):** fixes the syntax and keeps every key and value.
 
 **Finds:** A TOML config that doesn't parse, so the harness ignores it.
 
@@ -144,6 +160,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** shortens the AGENTS.md files on the way, the biggest first, and keeps every requirement.
+
 **Finds:** AGENTS.md files over Codex's byte budget, 32 KiB unless `project_doc_max_bytes` says otherwise.
 
 **Fix:** Shorten the AGENTS.md files on the way to this folder, or move details into skills. You can also raise `project_doc_max_bytes` in the Codex config.
@@ -176,6 +194,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** merges the two texts into one that keeps every requirement of both, when the skills do the same job.
+
 **Finds:** Two skills with one name and different text that one harness reads together: in one folder, or in two skill roots of the same project, like `.claude/skills/deploy` and `.agents/skills/deploy`, which Cursor CLI and OpenCode both read. Depending on the harness, the model gets one of them or both under one name, and the two drift apart on the next edit. A symlink from one root to the other, or a copy with the same text, counts as one skill.
 
 **Fix:** Keep one copy and link the other root to it: `ln -s ../../.agents/skills/deploy .claude/skills/deploy`. Or rename one of the skills when they really do different things.
@@ -184,7 +204,9 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
-**Fixed by `ctxray fix`:** lets a CLAUDE.md with the text of the AGENTS.md beside it import that file with `@AGENTS.md`. Other pairs stay for you.
+**Fixed by `ctxray fix`:** lets a CLAUDE.md with the text of the AGENTS.md beside it import that file with `@AGENTS.md`. Other pairs go to `ctxray fix --ai`.
+
+**Fixed by [`ctxray fix --ai`](Autofix):** lets CLAUDE.md or GEMINI.md import the other file where the harness reads imports.
 
 **Finds:** Two instruction files with the same text, which the model reads twice.
 
@@ -193,6 +215,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 ## broken-link
 
 **Default:** warning
+
+**Fixed by [`ctxray fix --ai`](Autofix):** points the link at the file that was meant, or turns it into plain text.
 
 **Finds:** A link to a file that doesn't exist.
 
@@ -221,6 +245,8 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 ## absolute-path
 
 **Default:** warning
+
+**Fixed by [`ctxray fix --ai`](Autofix):** makes the path relative, or takes it from an environment variable in an MCP config.
 
 **Finds:** A path into a home folder or onto a Windows drive, like `/Users/…`, `/home/…`, `~/…`, or `C:\…`, in an `@import`, a link, `paths` or `globs`, or an MCP config: the team and CI don't have it.
 
@@ -349,6 +375,8 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** writes what the skill does and when to use it, from the body of SKILL.md.
+
 **Finds:** A skill the model sees in the listing whose description has fewer than four words or 20 characters, like “Cut a release.”. The model picks a skill by its description alone, so a short one gives it too little to know when the skill fits.
 
 **Fix:** Say what the skill does and when to use it: “Use when the user asks to cut a release: bumps the version, updates CHANGELOG.md, and tags the commit.”
@@ -356,6 +384,8 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 ## similar-descriptions
 
 **Default:** warning
+
+**Fixed by [`ctxray fix --ai`](Autofix):** rewrites both descriptions so each says what sets its skill apart.
 
 **Finds:** Two skills of different names whose descriptions share 70% or more of their words, counted for descriptions of five words or more. The model sees both in the listing and may pick the wrong one. Skills of one name in two folders are `duplicate-skill`'s business.
 
@@ -388,6 +418,8 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 
 **Default:** warning
 
+**Fixed by [`ctxray fix --ai`](Autofix):** writes globs that match the files the rule is about.
+
 **Finds:** A rule whose globs match no file in the repository, so it never loads.
 
 **Fix:** Fix the globs so they match real paths, from the rule's own folder, or delete the rule.
@@ -396,6 +428,8 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 
 **Default:** per [limits](Policies#size-limits)
 
+**Fixed by [`ctxray fix --ai`](Autofix):** shortens the file, moves reference material into files that load when needed, and keeps every requirement.
+
 **Finds:** A file over a size limit.
 
 **Fix:** Shorten the file or split it into files the agent reads when it needs them. When the size is fine for you, raise the limit under `limits`.
@@ -403,6 +437,8 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 ## unread
 
 **Default:** error
+
+**Fixed by [`ctxray fix --ai`](Autofix):** links the file from the one that should send the agent to it.
 
 **Finds:** An agent file no harness reads and no read file links to, so it reaches no model.
 

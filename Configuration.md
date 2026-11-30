@@ -215,6 +215,10 @@ export default defineConfig({
 
 `reporters` picks the outputs of `ctxray test`: `console`, `html`, `junit`, `allure`, `json`, and `markdown`. Without it, a local run prints to the console. In CI it writes `console`, `json`, `junit`, `markdown`, and `html`. `report.dir` is where report files go, relative to the project root. `report.langs` lists the languages the HTML report carries, or `all`. [Reporters and Reports](Reporters-and-Reports) describes each output.
 
+### autofix
+
+`autofix` sets up [`ctxray fix --ai`](Autofix): the harness that fixes and its model, the gateway and the name of the key's variable, the checks to fix, the budget, the paths it may change, your prompt, and the skills and MCP servers it gets. Paths in it resolve against the config that names them, so an organisation's package ships its prompt and skills with it. [Autofix](Autofix#configuration) lists every key.
+
 ### lang
 
 The language of the CLI: `auto` follows your system, `en` and `ru` pin one. [Localization](Localization) has the full order ctxray picks a language in.

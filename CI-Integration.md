@@ -160,7 +160,11 @@ steps:
 |---|---|---|
 | `fix` | `false` | Run `ctxray fix` after the run and hand back the result as described above |
 | `fix-commit` | `false` | On a pull request, commit the fixes to its branch instead of suggesting them |
+| `fix-ai` | `false` | Let an AI harness fix what needs the meaning of the text too, with [`ctxray fix --ai`](Autofix) |
+| `fix-args` | none | More arguments for `ctxray fix`, like `--harness codex`. They split on spaces |
 | `token` | `github.token` | The token the action reviews, pushes, and opens pull requests with |
+
+With `fix-ai: true`, an AI harness also takes what needs the meaning of the text, as the `autofix` section of your config sets it up. Put the key in the step's `env` under the name `autofix.apiKeyEnv` gives. The model runs once per job: the same run gives the suggestions, the commit, and the pull request. [Autofix](Autofix#in-ci-with-a-corporate-gateway) has an example with a corporate gateway.
 
 ## GitLab CI
 
@@ -228,6 +232,8 @@ ctxray-fix:
 - **With `CTXRAY_FIX_COMMIT: "true"`**, a merge request gets the fixes as a commit to its source branch instead.
 - **The default branch** gets a merge request from the branch `ctxray/fix`. The next pipeline updates it. Nothing ever lands on the default branch itself.
 - **Without `CTXRAY_FIX_TOKEN`**, the patch stays in the job's artifacts.
+- **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix) and the `autofix` section of your config. Put the key in the masked variable `autofix.apiKeyEnv` names. The model runs once per pipeline.
+- **`CTXRAY_FIX_ARGS`** passes more arguments to `ctxray fix`, like `--harness codex`.
 
 The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the runtime image, which holds the curl and jq the job talks to GitLab's API with.
 
