@@ -4,6 +4,8 @@
 
 Every L1 finding ends with the id of its check. ctxray links each id to its section on this page: under the findings in the terminal, in `inspect --json` as `url`, and in the HTML, Markdown, JUnit, and Allure reports. Each section says what the check finds and how to fix it.
 
+Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and [`ctxray fix`](Commands#fix) applies it without a model.
+
 [Policies](Policies#change-a-level) shows how to change a check's level, turn it off for some files, or silence it in one file.
 
 ## frontmatter
@@ -18,6 +20,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** warning
 
+**Fixed by `ctxray fix`:** quotes the values strict YAML stumbles on, and only when every field then reads as the harness read it.
+
 **Finds:** Frontmatter that isn't valid YAML, which Claude Code and Codex still read line by line and stricter tools don't.
 
 **Fix:** Make the frontmatter valid YAML: quote the values the message points at. The harness keeps reading it the same way, and other tools stop choking on it.
@@ -25,6 +29,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 ## rule-field
 
 **Default:** warning
+
+**Fixed by `ctxray fix`:** turns `alwaysApply: "true"` into `true` and a misspelt `paths`, like `path`, into `paths`. Any other field stays for you to decide on.
 
 **Finds:** A Claude Code rule field other than `paths`, or a Cursor `alwaysApply` that's a string like `"true"`: both do nothing.
 
@@ -178,6 +184,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** warning
 
+**Fixed by `ctxray fix`:** lets a CLAUDE.md with the text of the AGENTS.md beside it import that file with `@AGENTS.md`. Other pairs stay for you.
+
 **Finds:** Two instruction files with the same text, which the model reads twice.
 
 **Fix:** Keep the text in one file. When two harnesses need it, let CLAUDE.md import AGENTS.md with `@AGENTS.md` instead of a copy.
@@ -194,6 +202,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** error
 
+**Fixed by `ctxray fix`:** renames or moves the file to the name the finding suggests, when no file holds that name yet.
+
 **Finds:** A file named or placed almost right, which the harness never reads: `AGENT.md`, `.cursorrule`, `.claude/rule/`, `.agent/skills/`, `mcp.json` in the root, a skill as a lone `.md` file, a `.md` rule in `.cursor/rules`. The finding names the file the harness looks for.
 
 **Fix:** Rename or move the file to the name the finding suggests.
@@ -201,6 +211,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 ## letter-case
 
 **Default:** error
+
+**Fixed by `ctxray fix`:** renames the file, through `git mv` in a repository. A folder in the wrong case moves whole, with the files in it.
 
 **Finds:** A name that differs only in letter case, like `claude.md`, `.Claude/`, or `skill.md`: macOS and Windows may open it under the right name, Linux and CI don't.
 
@@ -217,6 +229,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 ## byte-order-mark
 
 **Default:** error
+
+**Fixed by `ctxray fix`:** removes the mark.
 
 **Finds:** A SKILL.md that starts with a byte order mark, which Codex skips.
 
@@ -250,6 +264,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** error for bidi controls and tag characters, warning for other invisible characters
 
+**Fixed by `ctxray fix`:** deletes exactly the characters the finding names. A joiner inside an emoji or between Persian letters stays.
+
 **Finds:** Characters you don't see and the model reads as text, in any file the harness reads. Bidi controls like U+202E and U+2066 reorder how a line shows on screen, so a reviewer reads something other than what the model gets: the Trojan Source attack. Tag characters U+E0000 to U+E007F spell out hidden ASCII, and the finding decodes it. Zero-width characters like U+200B, U+200D, and U+2060 hide inside words. Codex, Gemini CLI, OpenCode, and Cursor CLI send all of them to the model as they are, and so does Claude Code in CLAUDE.md and rules. A joiner inside an emoji or between Persian, Arabic, or Indic letters, a flag like England's, and a byte order mark that opens the file don't count.
 
 **Fix:** Delete the characters. To see them, search with ripgrep: `rg -n '[\x{200B}-\x{200D}\x{2060}\x{202A}-\x{202E}\x{2066}-\x{2069}]' FILE`, or open the file in an editor that highlights invisible Unicode, like VS Code. When a file came from someone else, read what the tag characters spell before you trust the rest.
@@ -258,6 +274,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 
 **Default:** warning
 
+**Fixed by `ctxray fix`:** renames the field to the one the finding suggests, unless the file already has a field of that name.
+
 **Finds:** A frontmatter field no harness reads that looks like one they do, with the field it likely meant: `desciption`, `allowed_tools` for `allowed-tools`, `glob` for `globs`, `path` for `paths`, `alwaysapply` for `alwaysApply`. Harnesses compare field names exactly and skip what they don't know without a word, so a typo quietly turns the setting off. ctxray checks skills, commands, Cursor rules, and Gemini CLI commands against the fields the builds of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor CLI read, plus the Agent Skills spec. A field of your own like `tags` that resembles nothing they read stays quiet.
 
 **Fix:** Rename the field to the one the finding suggests. Claude Code's rules read only `paths`, and `rule-field` covers them.
@@ -265,6 +283,8 @@ Every L1 finding ends with the id of its check. ctxray links each id to its sect
 ## legacy-cursorrules
 
 **Default:** warning
+
+**Fixed by `ctxray fix`:** moves `.cursorrules` to `.cursor/rules/cursorrules.mdc` with `alwaysApply: true` on top, through `git mv` in a repository.
 
 **Finds:** A `.cursorrules` file in the project root. Cursor still loads it as a rule that always applies, but its [docs](https://cursor.com/help/customization/rules) call the file legacy and say it will be deprecated.
 
@@ -299,6 +319,8 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Default:** error when the script is missing, warning when it isn't executable
 
+**Fixed by `ctxray fix`:** sets the execute bit. A missing script stays for you: only you know where it went.
+
 **Finds:** A hook that runs a script of the project which doesn't exist, or which it starts directly without the execute bit. Claude Code reads hooks from `.claude/settings.json` and `.claude/settings.local.json`, Cursor CLI from `.cursor/hooks.json` and the same Claude files, Gemini CLI from `.gemini/settings.json`, Codex from `.codex/config.toml` and `.codex/hooks.json`. OpenCode hooks in through JS plugins, with no command to check. ctxray follows `./x.sh`, `scripts/x.sh`, `$CLAUDE_PROJECT_DIR/…` (and the `GEMINI_` and `CURSOR_` ones), and the script after `node`, `python3`, `bash`, and other interpreters. A command from PATH like `npx prettier` differs between machines and stays out. Windows has no execute bit, so there only a missing file counts.
 
 **Fix:** Commit the script or fix its path. For a script the hook runs directly, set the bit and commit it: `chmod +x scripts/fmt.sh && git add scripts/fmt.sh`.
@@ -307,6 +329,8 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Default:** error when the file is missing, warning when it isn't executable
 
+**Fixed by `ctxray fix`:** sets the execute bit. A missing file stays for you.
+
 **Finds:** A local MCP server whose program or script in the project doesn't exist, or a program it starts directly without the execute bit: `./bin/mcp`, or `node mcp/server.js` with no `mcp/server.js`. The harness then fails to start the server, and its tools never reach the model. ctxray reads `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor CLI, `[mcp_servers]` in `.codex/config.toml` for Codex, `mcpServers` in `.gemini/settings.json` for Gemini CLI, and `mcp` in `opencode.json` for OpenCode. Every one of them starts the server without a shell, in the folder it runs in or the server's `cwd`, so a relative path counts from there. `npx`, `uvx`, and other commands from PATH stay out.
 
 **Fix:** Fix the path, add `cwd` when the script lives in a subfolder, or commit the missing file. For a program started directly, `chmod +x` it and commit.
@@ -314,6 +338,8 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 ## encoding
 
 **Default:** error
+
+**Fixed by `ctxray fix`:** turns UTF-16 into UTF-8. A file that only breaks UTF-8 stays as it is: its code page can't be told for sure.
 
 **Finds:** A file the harness reads that isn't UTF-8. Windows Notepad and some editors save UTF-16, and Claude Code, Codex, Gemini CLI, and OpenCode then give the model letters with zero bytes between them. Cursor CLI reads UTF-16 only with a byte order mark. A byte that breaks UTF-8, like `é` saved in Windows-1252 or Latin-1, reaches the model as the replacement character � in every harness. A UTF-8 byte order mark is fine here: `byte-order-mark` covers the skills that trip on it.
 

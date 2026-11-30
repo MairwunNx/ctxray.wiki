@@ -9,6 +9,7 @@ ctxray <command> [subcommand] [options]
 | Command | What it does |
 |---|---|
 | [`inspect`](#inspect) | Show what each harness loads here and how many tokens it costs |
+| [`fix`](#fix) | Fix what the checks found where only one fix is right, like a byte order mark or a misspelt field |
 | [`test`](#test) | Run the `*.ctxray.ts` tests and ctxray's own checks |
 | [`baseline`](#baseline) | Write the findings of L1 and L2 to `ctxray.baseline.json`: later runs fail only on new ones |
 | [`types`](#types) | Write `ctxray-env.d.ts`: the rules, skills, and MCP servers `rule()`, `skill()`, and `mcp()` accept |
@@ -97,6 +98,57 @@ $ ctxray inspect --harness codex --cwd app --files app/src/main/kotlin/payments/
 ```
 
 Codex has no path rules, so `Charge.kt` adds nothing: both `AGENTS.md` files load because they sit in the chain from the root to `app`.
+
+## fix
+
+Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes and says what the fix does. It works like `biome check --write`: it edits your working tree, and with `--dry-run` it shows the diff and writes nothing. No model and no network take part.
+
+Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
+
+| Option | Meaning |
+|---|---|
+| `--harness <ids>` | Harnesses whose findings to fix, comma-separated. The config's harnesses or the default set otherwise |
+| `--dry-run` | Show the changes as a diff and write nothing |
+| `--config <file>` | Config file to use |
+
+The report puts each finding into one of three groups. **Fixed** is gone. **Left** has a fix that couldn't run here, with the reason: the name is taken, the encoding can't be told, the fix would bring a new finding. **Not fixable automatically** needs someone who knows what the text means, a decision of your team, a revoked key, or a deleted file. Levels, `ignore`, overrides, and `ctxray-ignore` apply as in `ctxray test`, so a check you turned off stays as it is.
+
+Exit codes: 0, or 1 when an error is left that no fix took, the same error `ctxray test` fails on.
+
+```text
+$ ctxray fix --dry-run --harness cursor-cli
+
+ Would fix (2)
+   ✓ .cursor/rules/ts.mdc  Cursor reads alwaysApply only as true or false without quotes, so “true” does nothing and the rule never applies on its own  rule-field · Cursor CLI
+   ✓ .cursorrules  Cursor calls .cursorrules legacy and will drop it: move the text into an Always Apply rule in .cursor/rules  legacy-cursorrules · Cursor CLI
+
+diff --git a/.cursorrules b/.cursor/rules/cursorrules.mdc
+similarity index 60%
+rename from .cursorrules
+rename to .cursor/rules/cursorrules.mdc
+index 067a689..a838f65 100644
+--- a/.cursorrules
++++ b/.cursor/rules/cursorrules.mdc
+@@ -1,2 +1,5 @@
++---
++alwaysApply: true
++---
+ Prefer small functions.
+ No semicolons.
+diff --git a/.cursor/rules/ts.mdc b/.cursor/rules/ts.mdc
+index 8f7fbaf..efc692c 100644
+--- a/.cursor/rules/ts.mdc
++++ b/.cursor/rules/ts.mdc
+@@ -1,5 +1,5 @@
+ ---
+ description: TypeScript rules
+-alwaysApply: "true"
++alwaysApply: true
+ ---
+ Use strict mode.
+
+ Dry run: nothing was written. Run ctxray fix to apply the diff
+```
 
 ## test
 
