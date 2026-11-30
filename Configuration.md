@@ -77,6 +77,7 @@ Every key is optional.
 | `offline` | `boolean` | `false` | `CTXRAY_OFFLINE=1` |
 | `network` | object, [below](#upstream-offline-network) | `{}` | – |
 | `concurrency` | `number` | `1` | `--concurrency`, `CTXRAY_CONCURRENCY` |
+| `cache` | `{ tokens?, globs? }` | `{ tokens: 32, globs: 200000 }` | `CTXRAY_CACHE_TOKENS`, `CTXRAY_CACHE_GLOBS` |
 | `budget` | `{ usd?, tokens? }` | no limit | `--budget`, `CTXRAY_BUDGET_USD` (dollars) |
 | `activate` | `{ min?, max?, runs? }` | `min` 0.8, `max` 0.2, `runs` 16 | a test's own threshold or `samples` |
 | `exactTokens` | `boolean` | `false` | `CTXRAY_EXACT_TOKENS=1` |
@@ -174,6 +175,18 @@ export default defineConfig({
 ```
 
 `--concurrency <count>` and `CTXRAY_CONCURRENCY` set the run's limit for one run. L4 and L5 always run one session at a time.
+
+### cache
+
+On a large repository ctxray keeps two things in memory to go faster. `cache.tokens` is how many megabytes of text keep their token counts, 32 by default: a glob in `resolve()` then counts each rule once, not once per file. `cache.globs` is how many glob answers a run keeps before it starts afresh, 200,000 by default.
+
+```ts
+export default defineConfig({
+  cache: { tokens: 64, globs: 0 }, // 0 keeps every glob answer: faster, and more memory
+});
+```
+
+`cache.tokens: 0` keeps no counts, and `cache.globs: 0` keeps every answer. On a 70,000-file monorepo, `globs: 0` saved 15% of the time of a glob over every file and took 500 MB more at the peak. `CTXRAY_CACHE_TOKENS` and `CTXRAY_CACHE_GLOBS` set them for one run.
 
 ### activate
 
@@ -283,6 +296,8 @@ ctxray reads these variables. A switch counts as on when it's set to anything bu
 | `CTXRAY_UPSTREAM_KEY` | The key ctxray sends to the upstream, for every provider. It wins over the provider keys |
 | `CTXRAY_OFFLINE` | Switch: no network requests |
 | `CTXRAY_CONCURRENCY` | Harness sessions an L6 or L7 test runs at once |
+| `CTXRAY_CACHE_TOKENS` | Megabytes of text whose token counts a run keeps, see [cache](#cache) |
+| `CTXRAY_CACHE_GLOBS` | Glob answers a run keeps before it starts afresh, see [cache](#cache) |
 | `CTXRAY_BUDGET_USD` | Dollars a real run may spend |
 | `CTXRAY_EXACT_TOKENS` | Switch: count tokens with the provider's endpoint |
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Switch: no warnings about harnesses getting different instructions |

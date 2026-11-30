@@ -77,6 +77,7 @@ ctxray config
 | `offline` | `boolean` | `false` | `CTXRAY_OFFLINE=1` |
 | `network` | объект, [ниже](#upstream-offline-network) | `{}` | — |
 | `concurrency` | `number` | `1` | `--concurrency`, `CTXRAY_CONCURRENCY` |
+| `cache` | `{ tokens?, globs? }` | `{ tokens: 32, globs: 200000 }` | `CTXRAY_CACHE_TOKENS`, `CTXRAY_CACHE_GLOBS` |
 | `budget` | `{ usd?, tokens? }` | без лимита | `--budget`, `CTXRAY_BUDGET_USD` (доллары) |
 | `activate` | `{ min?, max?, runs? }` | `min` 0,8, `max` 0,2, `runs` 16 | собственный порог или `samples` теста |
 | `exactTokens` | `boolean` | `false` | `CTXRAY_EXACT_TOKENS=1` |
@@ -174,6 +175,18 @@ export default defineConfig({
 ```
 
 `--concurrency <число>` и `CTXRAY_CONCURRENCY` задают лимит для одного прогона. L4 и L5 всегда идут по одной сессии.
+
+### cache
+
+На большом репозитории ctxray держит в памяти две вещи, чтобы работать быстрее. `cache.tokens` — сколько мегабайт текста хранят свои подсчёты токенов, по умолчанию 32: тогда glob в `resolve()` считает каждое правило один раз, а не для каждого файла. `cache.globs` — сколько ответов glob прогон хранит, прежде чем начать заново, по умолчанию 200 000.
+
+```ts
+export default defineConfig({
+  cache: { tokens: 64, globs: 0 }, // 0 хранит все ответы glob: быстрее, но памяти нужно больше
+});
+```
+
+`cache.tokens: 0` не хранит подсчётов, а `cache.globs: 0` хранит все ответы. На монорепозитории в 70 000 файлов `globs: 0` сэкономил 15% времени glob по всем файлам и занял на пике на 500 МБ больше. `CTXRAY_CACHE_TOKENS` и `CTXRAY_CACHE_GLOBS` задают их для одного прогона.
 
 ### activate
 
@@ -283,6 +296,8 @@ ctxray читает эти переменные. Переключатель сч
 | `CTXRAY_UPSTREAM_KEY` | Ключ, который ctxray отправляет в upstream для любого провайдера. Сильнее ключей провайдеров |
 | `CTXRAY_OFFLINE` | Переключатель: никаких сетевых запросов |
 | `CTXRAY_CONCURRENCY` | Сколько сессий харнесса тест L6 или L7 запускает одновременно |
+| `CTXRAY_CACHE_TOKENS` | Сколько мегабайт текста хранят подсчёты токенов, см. [cache](#cache) |
+| `CTXRAY_CACHE_GLOBS` | Сколько ответов glob прогон хранит, прежде чем начать заново, см. [cache](#cache) |
 | `CTXRAY_BUDGET_USD` | Сколько долларов может потратить настоящий прогон |
 | `CTXRAY_EXACT_TOKENS` | Переключатель: считать токены эндпоинтом провайдера |
 | `CTXRAY_IGNORE_HARNESS_DIFFERENCES` | Переключатель: не предупреждать, что харнессы получают разные инструкции |
