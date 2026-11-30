@@ -191,6 +191,16 @@ expect(runs).not.loads(skills({ except: "refunds" }));
 expect(runs.positive).loads(skill("refunds"));
 expect(runs.positive).not.loads(skill("payouts"), { max: 0.2 });
 
+// L6 — таблица маршрутов: каждый промпт грузит свой скилл, и только его, а null — ничего. Тело не нужно.
+// Когда: много промптов ведут к нескольким скиллам, и тест на каждый промпт — это много кода.
+test.activate("payments routing", {
+  routes: {
+    "Refund order 123 in part": "refunds",
+    "Pay the seller out for last week": "payouts",
+    "Rename the Android build flavour": null,
+  },
+});
+
 // L6 — на запросы о задачах агент обращается к MCP-серверу jira.
 // Когда: проверить, что модель находит инструменты сервера.
 expect(runs.positive).loads(mcp("jira"));
@@ -378,6 +388,21 @@ loads(skill(refunds)) выполнилось в доле прогонов 1.00 [
 
 Неопределённый тест прогон не роняет. Сломавшиеся сессии (харнесс упал, кассета кончилась) ничего не говорят о модели, поэтому ctxray их не считает. Если сломались все, ошибка первой становится ошибкой теста.
 
+### Таблица маршрутов
+
+`routes` сопоставляет каждому промпту то, что он должен загрузить: имя скилла, их список или `null`, если ничего. После тела ctxray проверяет, что промпты каждой цели загружают её и ничего больше по требованию — `loads(only(…))`, — а промпты с `null` не загружают ничего — `nothing()`. Промпты с одной целью делят её прогоны и её долю: два промпта для `refunds` прогоняются по 8 раз, одиночный промпт с `null` — 16. Тело необязательно, а `runs.of(prompt)` даёт прогоны одного промпта или списка промптов.
+
+```ts
+test.activate("payments routing", {
+  routes: {
+    "Refund order 123 in part": "refunds",
+    "Give the customer their money back": "refunds",
+    "Pay the seller out for last week": "payouts",
+    "Rename the Android build flavour": null,
+  },
+});
+```
+
 ### Корпус промптов
 
 Один промпт говорит об одной формулировке. Корпус даёт тесту много: промпты, которые должны выбрать скилл (`positive`), и пограничные, которые не должны (`negative`). Положите их в модуль, чей default export содержит оба списка, или в JSON-файл:
@@ -521,7 +546,7 @@ ctxray test --backend replay
 }
 ```
 
-Каждый тест указывает свой `layer`. `loads` и `lists` — те же проверки DSL в виде данных: `include` (каждый), `exclude` (ни один), `only`, `anyOf` и `nothing: true`, а id значат то же, что строка в DSL. Остальные списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `loads`, `lists`, `commands`, `tokens` (`total` и `of` — часть контекста или запись, как их принимает `tokens()`) и `snapshot`. Шаг L5 делает одно действие — `read`, `skill`, `run`, `call` или `say` — и может через `expect` проверить следующий запрос. Ожидание L6 — по одной проверке `loads` на ключ, с `min` или, для `exclude`, `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools` и `loads`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
+Каждый тест указывает свой `layer`. `loads` и `lists` — те же проверки DSL в виде данных: `include` (каждый), `exclude` (ни один), `only`, `anyOf` и `nothing: true`, а id значат то же, что строка в DSL. Остальные списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `loads`, `lists`, `commands`, `tokens` (`total` и `of` — часть контекста или запись, как их принимает `tokens()`) и `snapshot`. Шаг L5 делает одно действие — `read`, `skill`, `run`, `call` или `say` — и может через `expect` проверить следующий запрос. Тест L6 принимает `routes`, как в DSL, а ожидание L6 — по одной проверке `loads` на ключ, с `min` или, для `exclude`, `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools` и `loads`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
 
 ## Запуск тестов
 
@@ -589,11 +614,12 @@ ctxray test --watch                      # заново после каждог�
 | `prompt` | `string` | — | L6, L7 | Промпт |
 | `positive` | `string[]` | `[]` | L6, L7 | Промпты, которые должны загрузить проверяемое, в `runs.positive` |
 | `negative` | `string[]` | `[]` | L6, L7 | Промпты, которые не должны, в `runs.negative` |
+| `routes` | `Record<string, string \| string[] \| null>` | — | L6 | Каждый промпт и то, что он должен загрузить один, или `null`, если ничего, см. [Таблица маршрутов](#таблица-маршрутов) |
 | `samples` | `number` | 16 на группу промптов (L6), 1 (L7) | L6, L7 | Прогонов на промпт. Без него L6 делит `activate.runs` из конфига между промптами каждой группы |
 | `turns` | `number` | 2 (L6), 30 (L7) | L6, L7 | Ходов модели, после которых ctxray отвечает вместо неё |
 | `min` | `number` | все прогоны | L7 | Доля прогонов, которые должны пройти |
 
-L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negative`.
+L6 и L7 нужен хотя бы один из `prompt`, `positive`, `negative` и `routes`.
 
 ### Loadout
 
@@ -630,7 +656,7 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 
 ### Прогоны (L6, L7)
 
-`runs` — массив прогонов с `runs.positive` и `runs.negative`. У прогона есть `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, от первого к последнему), `changed`, `turns`, `cut`, `loadout`, `added` (что подключилось после первого запроса) и `error`, если сломалась сама сессия.
+`runs` — массив прогонов с `runs.positive`, `runs.negative` и `runs.of(prompt)`. У прогона есть `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, от первого к последнему), `changed`, `turns`, `cut`, `loadout`, `added` (что подключилось после первого запроса) и `error`, если сломалась сама сессия.
 
 ### Наборы и элементы
 

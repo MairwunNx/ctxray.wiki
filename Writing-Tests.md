@@ -191,6 +191,16 @@ expect(runs).not.loads(skills({ except: "refunds" }));
 expect(runs.positive).loads(skill("refunds"));
 expect(runs.positive).not.loads(skill("payouts"), { max: 0.2 });
 
+// L6 – a routing table: each prompt loads its skill alone, the null one nothing. No body needed.
+// When: many prompts route to a few skills, and a test per prompt would be a lot of code.
+test.activate("payments routing", {
+  routes: {
+    "Refund order 123 in part": "refunds",
+    "Pay the seller out for last week": "payouts",
+    "Rename the Android build flavour": null,
+  },
+});
+
 // L6 – prompts about issues reach the jira MCP server.
 // When: you check that the model finds the server's tools.
 expect(runs.positive).loads(mcp("jira"));
@@ -378,6 +388,21 @@ Count the runs before you pick a stricter threshold. Even when every run loads t
 
 An inconclusive test doesn't fail the run. Sessions that broke (the harness crashed, a cassette ran out) say nothing about the model, so ctxray leaves them out of the count. When every one of them broke, the first failure becomes the test's.
 
+### A routing table
+
+`routes` maps each prompt to what it should load: a skill's name, a list of them, or `null` for nothing. After the body, ctxray checks that the prompts of each target load it and nothing else on demand, `loads(only(…))`, and that the prompts of `null` load `nothing()`. Prompts with the same target share its runs and its rate: two prompts for `refunds` run 8 times each, a single `null` prompt 16 times. The body is optional, and `runs.of(prompt)` gives the runs of one prompt or a list of them.
+
+```ts
+test.activate("payments routing", {
+  routes: {
+    "Refund order 123 in part": "refunds",
+    "Give the customer their money back": "refunds",
+    "Pay the seller out for last week": "payouts",
+    "Rename the Android build flavour": null,
+  },
+});
+```
+
 ### A corpus of prompts
 
 One prompt tells you about one wording. A corpus gives the test many: prompts that should pick the skill (`positive`) and borderline ones that shouldn't (`negative`). Put them in a module whose default export holds both lists, or in a JSON file:
@@ -521,7 +546,7 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
 }
 ```
 
-Each test names its `layer`. `loads` and `lists` are the DSL's checks as data: `include` (every one), `exclude` (none), `only`, `anyOf`, and `nothing: true`, with ids that mean what a string means in the DSL. Other lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `loads`, `lists`, `commands`, `tokens` (`total`, and `of` for a part of the context or an entry, as `tokens()` takes it), and `snapshot`. An L5 step does one `read`, `skill`, `run`, `call`, or `say` and may `expect` what the next request holds. An L6 expectation is one `loads` check per key, with `min` or, for `exclude`, `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, and `loads`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
+Each test names its `layer`. `loads` and `lists` are the DSL's checks as data: `include` (every one), `exclude` (none), `only`, `anyOf`, and `nothing: true`, with ids that mean what a string means in the DSL. Other lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `loads`, `lists`, `commands`, `tokens` (`total`, and `of` for a part of the context or an entry, as `tokens()` takes it), and `snapshot`. An L5 step does one `read`, `skill`, `run`, `call`, or `say` and may `expect` what the next request holds. An L6 test takes `routes` like the DSL, and an expectation is one `loads` check per key, with `min` or, for `exclude`, `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, and `loads`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
 
 ## Running tests
 
@@ -589,11 +614,12 @@ Every body also gets `harness` and, under `.each`, the item's fields or `rule`.
 | `prompt` | `string` | – | L6, L7 | The prompt |
 | `positive` | `string[]` | `[]` | L6, L7 | Prompts that should load the subject, in `runs.positive` |
 | `negative` | `string[]` | `[]` | L6, L7 | Prompts that shouldn't, in `runs.negative` |
+| `routes` | `Record<string, string \| string[] \| null>` | – | L6 | Each prompt and what it should load alone, or `null` for nothing, see [A routing table](#a-routing-table) |
 | `samples` | `number` | 16 per group of prompts (L6), 1 (L7) | L6, L7 | Runs per prompt. Without it, L6 splits the config's `activate.runs` between the prompts of each group |
 | `turns` | `number` | 2 (L6), 30 (L7) | L6, L7 | Model turns before ctxray answers in the model's place |
 | `min` | `number` | every run | L7 | The share of runs that must pass |
 
-L6 and L7 need at least one of `prompt`, `positive`, and `negative`.
+L6 and L7 need at least one of `prompt`, `positive`, `negative`, and `routes`.
 
 ### Loadouts
 
@@ -630,7 +656,7 @@ A step is a loadout with `index`, `added` (`added.rules`, `added.skills`), `pred
 
 ### Runs (L6, L7)
 
-`runs` is an array of runs with `runs.positive` and `runs.negative`. A run has `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, oldest first), `changed`, `turns`, `cut`, `loadout`, `added` (what joined after the first request), and `error` when the session itself failed.
+`runs` is an array of runs with `runs.positive`, `runs.negative`, and `runs.of(prompt)`. A run has `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, oldest first), `changed`, `turns`, `cut`, `loadout`, `added` (what joined after the first request), and `error` when the session itself failed.
 
 ### Sets and items
 
