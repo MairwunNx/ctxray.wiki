@@ -2,7 +2,7 @@
 
 A ctxray test states what your agent should have in context and checks it on every harness you use. You write it once, and ctxray runs it against Claude Code, Codex, and the rest, one cell per harness. This page starts with a single rule check and grows it into a test that asks a real model a hundred prompts. The [reference](#reference) at the end lists every function, option, and matcher.
 
-Each kind of test checks one layer of [the Loadout Stack](The-Loadout-Stack): `test.resolve` checks L3, `test.assemble` L4, `test.wire` L5, `test.activate` L6, and `test.scenario` L7. L1 Lint and L2 Policy need no tests: ctxray runs them on every `ctxray test`, as [Policies](Policies) explains.
+Each kind of test checks one layer of [the Loadout Stack](The-Loadout-Stack), from white box to black box: `test.resolve` checks L3, `test.assemble` L4, `test.wire` L5, `test.activate` L6, and `test.scenario` L7. L1 Lint and L2 Policy need no tests: ctxray runs them on every `ctxray test`, as [Policies](Policies) explains.
 
 ## Test files
 
@@ -595,13 +595,13 @@ Types: `RulePath`, `SkillName`, and `McpServerName` (the names `ctxray types` wr
 
 ### Test kinds
 
-| Kind | Layer | The body gets | Default timeout |
-|---|---|---|---|
-| `test.resolve` | L3 | `resolve({ cwd?, files?, except?, sample? })` or `resolve(files)` | 30 s |
-| `test.assemble` | L4 | `assemble({ cwd?, prompt? })` | 120 s |
-| `test.wire` | L5 | `session`, `startSession({ cwd?, prompt? })` | 120 s |
-| `test.activate` | L6 | `runs` | 300 s per sample |
-| `test.scenario` | L7 | `run` | 300 s per sample |
+| Kind | Layer | Box | The body gets | Default timeout |
+|---|---|---|---|---|
+| `test.resolve` | L3 | ⬜ white | `resolve({ cwd?, files?, except?, sample? })` or `resolve(files)` | 30 s |
+| `test.assemble` | L4 | 🔲 grey | `assemble({ cwd?, prompt? })` | 120 s |
+| `test.wire` | L5 | 🔲 grey | `session`, `startSession({ cwd?, prompt? })` | 120 s |
+| `test.activate` | L6 | ⬛ black | `runs` | 300 s per sample |
+| `test.scenario` | L7 | ⬛ black | `run` | 300 s per sample |
 
 Every body also gets `harness` and, under `.each`, the item's fields or `rule`.
 

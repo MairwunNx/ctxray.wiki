@@ -4,15 +4,21 @@ ctxray checks your agent setup in seven layers, from cheap to expensive. Each la
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-stack-dark.svg"><img alt="The Loadout Stack: L1 Lint, L2 Policy, and L3 Resolve read files. L4 Assemble and L5 Wire launch the agent with a mock model. L6 Activate and L7 Scenario ask a model." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-stack-light.svg"></picture>
 
-| Layer | Question | Cost | Who writes it |
-|---|---|---|---|
-| L1 Lint | Do the files parse, link, and reach every harness? | reads files | ctxray runs it by itself |
-| L2 Policy | Does the setup follow your organisation's rules? | reads files | ctxray, from the `policies` of your config |
-| L3 Resolve | Which rules and skills load for this folder and these files? | reads files | you, with `test.resolve` |
-| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | you, with `test.assemble`, and ctxray's own starting-context check |
-| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | you, with `test.wire` |
-| L6 Activate | Does the model pick the right skill or rule for a prompt? | asks a model | you, with `test.activate` |
-| L7 Scenario | Does a whole task go the way it should? | asks a model | you, with `test.scenario` |
+| Layer | Question | Cost | Box | Who writes it |
+|---|---|---|---|---|
+| L1 Lint | Do the files parse, link, and reach every harness? | reads files | ⬜ white | ctxray runs it by itself |
+| L2 Policy | Does the setup follow your organisation's rules? | reads files | ⬜ white | ctxray, from the `policies` of your config |
+| L3 Resolve | Which rules and skills load for this folder and these files? | reads files | ⬜ white | you, with `test.resolve` |
+| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | 🔲 grey | you, with `test.assemble`, and ctxray's own starting-context check |
+| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | 🔲 grey | you, with `test.wire` |
+| L6 Activate | Does the model pick the right skill or rule for a prompt? | asks a model | ⬛ black | you, with `test.activate` |
+| L7 Scenario | Does a whole task go the way it should? | asks a model | ⬛ black | you, with `test.scenario` |
+
+The layers go from white box to black box:
+
+- **White box, L1–L3.** ctxray reads your agent files and knows what each harness would load, without launching anything. Fast and exact, but it trusts ctxray's model of each harness.
+- **Grey box, L4–L5.** The real harness runs, and your test plays the model. You see what the harness really sends, and L5's `toAgreeWithResolver()` checks the white box against it.
+- **Black box, L6–L7.** A real model works on its own, and ctxray judges only the outcome: what loaded and what the agent did, as a share of runs.
 
 The examples below come from ctxray's payments fixture. [Writing Tests](Writing-Tests) covers the full test API.
 

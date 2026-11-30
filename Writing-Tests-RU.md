@@ -2,7 +2,7 @@
 
 Тест ctxray описывает, что должно быть в контексте вашего агента, и проверяет это на каждом ИИ-харнессе, с которым вы работаете. Вы пишете его один раз, а ctxray запускает его на Claude Code, Codex и остальных: по ячейке на харнесс. Эта страница начинает с проверки одного правила и доводит её до теста, который задаёт настоящей модели сотню промптов. В [справочнике](#справочник) в конце собраны все функции, опции и матчеры.
 
-Каждый вид теста проверяет свой слой [Loadout Stack](The-Loadout-Stack-RU): `test.resolve` — L3, `test.assemble` — L4, `test.wire` — L5, `test.activate` — L6, `test.scenario` — L7. Для L1 Lint и L2 Policy тесты не нужны: ctxray прогоняет их при каждом `ctxray test`, подробности — на странице [Policies](Policies-RU).
+Каждый вид теста проверяет свой слой [Loadout Stack](The-Loadout-Stack-RU), от белого ящика к чёрному: `test.resolve` — L3, `test.assemble` — L4, `test.wire` — L5, `test.activate` — L6, `test.scenario` — L7. Для L1 Lint и L2 Policy тесты не нужны: ctxray прогоняет их при каждом `ctxray test`, подробности — на странице [Policies](Policies-RU).
 
 ## Файлы тестов
 
@@ -595,13 +595,13 @@ ctxray test --watch                      # заново после каждог�
 
 ### Виды тестов
 
-| Вид | Слой | Тело получает | Таймаут по умолчанию |
-|---|---|---|---|
-| `test.resolve` | L3 | `resolve({ cwd?, files?, except?, sample? })` или `resolve(files)` | 30 с |
-| `test.assemble` | L4 | `assemble({ cwd?, prompt? })` | 120 с |
-| `test.wire` | L5 | `session`, `startSession({ cwd?, prompt? })` | 120 с |
-| `test.activate` | L6 | `runs` | 300 с на сэмпл |
-| `test.scenario` | L7 | `run` | 300 с на сэмпл |
+| Вид | Слой | Ящик | Тело получает | Таймаут по умолчанию |
+|---|---|---|---|---|
+| `test.resolve` | L3 | ⬜ белый | `resolve({ cwd?, files?, except?, sample? })` или `resolve(files)` | 30 с |
+| `test.assemble` | L4 | 🔲 серый | `assemble({ cwd?, prompt? })` | 120 с |
+| `test.wire` | L5 | 🔲 серый | `session`, `startSession({ cwd?, prompt? })` | 120 с |
+| `test.activate` | L6 | ⬛ чёрный | `runs` | 300 с на сэмпл |
+| `test.scenario` | L7 | ⬛ чёрный | `run` | 300 с на сэмпл |
 
 Каждое тело получает ещё `harness`, а внутри `.each` — поля элемента, `rule` или `skill`.
 
