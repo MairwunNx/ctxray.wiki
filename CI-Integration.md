@@ -135,6 +135,33 @@ jobs:
 
 Replay needs no key and no network: L1–L5 run as always, and L6–L7 play back the recorded answers.
 
+### Fixes from ctxray fix
+
+With `fix: true` the action runs [`ctxray fix`](Commands#fix) after the run and hands back what it fixed. Nothing ever lands on the default branch itself:
+
+- **A pull request** gets the text fixes as suggestions in one review, on the lines it adds, and the summary as the review's text. A suggestion already on its line isn't posted again. A move or an encoding change can't be a suggestion, so the patch goes to the `ctxray-fix` artifact.
+- **With `fix-commit: true`**, a pull request gets the fixes as a commit to its own branch instead. Check out that branch with `ref: ${{ github.head_ref }}`: the merge commit GitHub checks out by default can't go back to it.
+- **A push to the default branch** gets a pull request from the branch `ctxray/fix`. The next push updates the same pull request.
+- **A token that can't write**, like a fork's, leaves the patch in the `ctxray-fix` artifact.
+
+```yaml
+permissions:
+  contents: write
+  pull-requests: write
+steps:
+  - uses: actions/checkout@v7
+  - uses: MairwunNx/ctxray-action@v0
+    with:
+      args: test --layer L1-L2
+      fix: true
+```
+
+| Input | Default | What it does |
+|---|---|---|
+| `fix` | `false` | Run `ctxray fix` after the run and hand back the result as described above |
+| `fix-commit` | `false` | On a pull request, commit the fixes to its branch instead of suggesting them |
+| `token` | `github.token` | The token the action reviews, pushes, and opens pull requests with |
+
 ## GitLab CI
 
 Each release carries a template, `ctxray.gitlab-ci.yml`. Include it and extend its hidden job `.ctxray`:
@@ -185,6 +212,25 @@ ctxray:
     CTXRAY_ARGS: --base $CI_MERGE_REQUEST_DIFF_BASE_SHA
 ```
 
+### Fixes from ctxray fix
+
+The template has a second hidden job, `.ctxray-fix`, that runs [`ctxray fix`](Commands#fix). `CI_JOB_TOKEN` can't comment or open merge requests, so give the job a project access token with the `api` and `write_repository` scopes, in a masked variable `CTXRAY_FIX_TOKEN`:
+
+```yaml
+include:
+  - remote: https://github.com/MairwunNx/ctxray/releases/latest/download/ctxray.gitlab-ci.yml
+
+ctxray-fix:
+  extends: .ctxray-fix
+```
+
+- **A merge request** gets the text fixes as suggestions on the lines it adds, and the summary as a note. The next pipeline updates the note and skips the suggestions already in place. The job keeps `ctxray-fix.patch` and `ctxray-fix.json` as artifacts.
+- **With `CTXRAY_FIX_COMMIT: "true"`**, a merge request gets the fixes as a commit to its source branch instead.
+- **The default branch** gets a merge request from the branch `ctxray/fix`. The next pipeline updates it. Nothing ever lands on the default branch itself.
+- **Without `CTXRAY_FIX_TOKEN`**, the patch stays in the job's artifacts.
+
+The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the runtime image, which holds the curl and jq the job talks to GitLab's API with.
+
 ### Real models on a schedule
 
 Store the key as a masked CI/CD variable, and let the job run only in scheduled pipelines:
@@ -217,6 +263,8 @@ Then do what the action and the template do for you:
 1. Cache the folder `ctxray cache dir` prints, with a key built from the hash of `ctxray.lock`.
 2. Keep `.ctxray/report/` as an artifact, and hand `.ctxray/report/junit.xml` to your CI's test view.
 3. Make sure your CI sets `CI`, or pass `--ci` ([below](#what-changes-in-ci)).
+
+**Fixes.** `ctxray fix --json` prints the result as the [`fix` schema](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json) describes it: the findings, the files it changed, `suggestions` as line ranges and their new text, and a `summary` in Markdown. With `--dry-run --base <rev>`, the suggestions keep to the lines the change adds against that revision, so a review can take them. `git diff` after `ctxray fix` is the patch. Bitbucket and the rest have no ready job yet: post the suggestions with your platform's API, and pass it a token of its own the way `CTXRAY_FIX_TOKEN` works for GitLab.
 
 ## What changes in CI
 

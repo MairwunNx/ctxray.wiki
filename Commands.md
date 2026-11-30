@@ -109,6 +109,8 @@ Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L
 |---|---|
 | `--harness <ids>` | Harnesses whose findings to fix, comma-separated. The config's harnesses or the default set otherwise |
 | `--dry-run` | Show the changes as a diff and write nothing |
+| `--json` | Print the result as JSON, the [`fix` schema](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json), with suggestions a review can take and a summary in Markdown |
+| `--base <rev>` | Keep the suggestions of `--json` on the lines the change adds against this revision. [CI Integration](CI-Integration#fixes-from-ctxray-fix) shows it at work |
 | `--config <file>` | Config file to use |
 
 The report puts each finding into one of three groups. **Fixed** is gone. **Left** has a fix that couldn't run here, with the reason: the name is taken, the encoding can't be told, the fix would bring a new finding. **Not fixable automatically** needs someone who knows what the text means, a decision of your team, a revoked key, or a deleted file. Levels, `ignore`, overrides, and `ctxray-ignore` apply as in `ctxray test`, so a check you turned off stays as it is.
