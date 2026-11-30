@@ -103,7 +103,7 @@ L5 drives a session turn by turn. Your test plays the model: it reads a file, ca
 
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
-  await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+  await session.model.read("app/src/main/kotlin/payments/Charge.kt");
   const step = await session.next();
   expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
   expect(step).toAgreeWithResolver();

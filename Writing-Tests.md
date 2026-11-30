@@ -154,18 +154,18 @@ expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
 ```ts
 // L5 – reading the payments file brought in its instructions and the payments rule.
 // When: you check that the real harness does what L3 predicts.
-await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+await session.model.read("app/src/main/kotlin/payments/Charge.kt");
 const step = await session.next();
 expect(step.added).loads(["app/src/main/kotlin/payments/AGENTS.md", rule(".claude/rules/payments.md")]);
 
 // L5 – loading the refunds skill brought in that skill and nothing else.
 // When: a skill shouldn't drag other skills or files along.
-await session.model.calls("Skill", { name: "refunds" });
+await session.model.loadSkill(skill("refunds"));
 expect((await session.next()).added).loads(only(skill("refunds")));
 
 // L5 – reading the README didn't bring the payments rule.
 // When: a rule shouldn't reach files outside its zone in a live session.
-await session.model.calls("Read", { path: "README.md" });
+await session.model.read("README.md");
 expect((await session.next()).added).not.loads(rule(".claude/rules/payments.md"));
 ```
 
@@ -249,14 +249,25 @@ In L5 your test plays the model. It tells the harness to read a file, waits for 
 
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
-  await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+  await session.model.read("app/src/main/kotlin/payments/Charge.kt");
   const step = await session.next();
   expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
   expect(step).toAgreeWithResolver();
 });
 ```
 
-`session.model.calls(tool, input)` answers the harness's latest request with a tool call. `Read` with a `path` and `Skill` work on every harness: ctxray turns them into the harness's own tool. `session.model.says(text)` answers with text. `session.next()` waits for the request that follows, and `session.first()` returns the first one.
+`session.model` answers the harness's latest request the way a model would. Each action turns into the harness's own tool, so one test works on every harness:
+
+| Action | Claude Code | Codex | Gemini CLI | OpenCode | Cursor CLI |
+|---|---|---|---|---|---|
+| `read(path)` | `Read` | `cat` in its shell | `read_file` | `read` | `Read` |
+| `loadSkill(skill("refunds"))` | `Skill` | `cat` of its SKILL.md | `activate_skill` | `skill` | `Read` of its SKILL.md |
+| `callTool(mcp("jira").tool("search_issues"), input)` | `mcp__jira__search_issues` | the same, in the `mcp__jira` namespace | `mcp_jira_search_issues` | `jira_search_issues` | `CallMcpTool` |
+| `runCommand("ls")` | `Bash` | `exec_command` | `run_shell_command` | `bash` | `Shell` |
+| `write(path, content)` | `Write` | a here-document in its shell | `write_file` | `write` | `Write` |
+| `say(text)` | text | text | text | text | text |
+
+Codex and Cursor CLI have no skill tool: their model reads the skill's SKILL.md, and ctxray counts that read as the skill loading, on L5 and in the runs of L6 and L7. `session.model.calls(tool, input)` sends any other tool by the harness's own name. `session.next()` waits for the request that follows, and `session.first()` returns the first one.
 
 Each step is a loadout like the one `assemble()` returns, with three more fields: `added` (the rules and skills this step brought in), `predicted` (what L3 expects for the same folder and the files read so far), and `raw` (the request as the harness sent it).
 
@@ -504,7 +515,7 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
 }
 ```
 
-Each test names its `layer`. `loads` and `lists` are the DSL's checks as data: `include` (every one), `exclude` (none), `only`, `anyOf`, and `nothing: true`, with ids that mean what a string means in the DSL. Other lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `loads`, `lists`, `commands`, `tokens` (`total`, and `of` for a part of the context or an entry, as `tokens()` takes it), and `snapshot`. An L5 step does one `read`, `call`, or `say` and may `expect` what the next request holds. An L6 expectation is one `loads` check per key, with `min` or, for `exclude`, `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, and `loads`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
+Each test names its `layer`. `loads` and `lists` are the DSL's checks as data: `include` (every one), `exclude` (none), `only`, `anyOf`, and `nothing: true`, with ids that mean what a string means in the DSL. Other lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `loads`, `lists`, `commands`, `tokens` (`total`, and `of` for a part of the context or an entry, as `tokens()` takes it), and `snapshot`. An L5 step does one `read`, `skill`, `run`, `call`, or `say` and may `expect` what the next request holds. An L6 expectation is one `loads` check per key, with `min` or, for `exclude`, `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, and `loads`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
 
 ## Running tests
 
@@ -603,8 +614,9 @@ Every list is an array with `.get(id)`, which finds an entry by path or name. A 
 |---|---|
 | `first()` | The first step of the session |
 | `next()` | The step that follows the latest answer |
-| `model.calls(tool, input?)` | Answers with a tool call. `Read` with `path` and `Skill` work on every harness |
-| `model.says(text)` | Answers with text |
+| `model.read(path)`, `model.loadSkill(skill)`, `model.callTool(tool, input?)`, `model.runCommand(command)`, `model.write(path, content)` | Answers with the harness's own tool for the action, see [L5](#l5-what-loads-during-a-session) |
+| `model.say(text)` | Answers with text |
+| `model.calls(tool, input?)` | Answers with any tool, by the harness's own name |
 | `events()` | The harness's own events, like Claude Code's `stream-json` and Codex's `--json` |
 | `end()` | Ends the session. ctxray calls it after the body anyway |
 

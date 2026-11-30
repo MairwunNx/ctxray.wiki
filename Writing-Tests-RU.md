@@ -154,18 +154,18 @@ expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
 ```ts
 // L5 — чтение файла оплат принесло его инструкции и правило оплат.
 // Когда: проверить, что настоящий харнесс делает то, что предсказал L3.
-await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+await session.model.read("app/src/main/kotlin/payments/Charge.kt");
 const step = await session.next();
 expect(step.added).loads(["app/src/main/kotlin/payments/AGENTS.md", rule(".claude/rules/payments.md")]);
 
 // L5 — загрузка скилла refunds принесла этот скилл и ничего больше.
 // Когда: скилл не должен тащить за собой другие скиллы и файлы.
-await session.model.calls("Skill", { name: "refunds" });
+await session.model.loadSkill(skill("refunds"));
 expect((await session.next()).added).loads(only(skill("refunds")));
 
 // L5 — чтение README не принесло правило оплат.
 // Когда: правило не должно цеплять посторонние файлы в живой сессии.
-await session.model.calls("Read", { path: "README.md" });
+await session.model.read("README.md");
 expect((await session.next()).added).not.loads(rule(".claude/rules/payments.md"));
 ```
 
@@ -249,14 +249,25 @@ test.assemble("context budget", async ({ assemble }) => {
 
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
-  await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+  await session.model.read("app/src/main/kotlin/payments/Charge.kt");
   const step = await session.next();
   expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
   expect(step).toAgreeWithResolver();
 });
 ```
 
-`session.model.calls(tool, input)` отвечает на последний запрос харнесса вызовом инструмента. `Read` с `path` и `Skill` работают на любом харнессе: ctxray переводит их в собственный инструмент харнесса. `session.model.says(text)` отвечает текстом. `session.next()` ждёт следующий запрос, а `session.first()` возвращает первый.
+`session.model` отвечает на последний запрос харнесса так, как ответила бы модель. Каждое действие превращается в собственный инструмент харнесса, поэтому один тест работает на любом из них:
+
+| Действие | Claude Code | Codex | Gemini CLI | OpenCode | Cursor CLI |
+|---|---|---|---|---|---|
+| `read(path)` | `Read` | `cat` в его shell | `read_file` | `read` | `Read` |
+| `loadSkill(skill("refunds"))` | `Skill` | `cat` его SKILL.md | `activate_skill` | `skill` | `Read` его SKILL.md |
+| `callTool(mcp("jira").tool("search_issues"), input)` | `mcp__jira__search_issues` | то же в пространстве `mcp__jira` | `mcp_jira_search_issues` | `jira_search_issues` | `CallMcpTool` |
+| `runCommand("ls")` | `Bash` | `exec_command` | `run_shell_command` | `bash` | `Shell` |
+| `write(path, content)` | `Write` | here-document в его shell | `write_file` | `write` | `Write` |
+| `say(text)` | текст | текст | текст | текст | текст |
+
+У Codex и Cursor CLI нет инструмента для скиллов: их модель читает SKILL.md скилла, и ctxray засчитывает это чтение как загрузку скилла — на L5 и в прогонах L6 и L7. `session.model.calls(tool, input)` отправляет любой другой инструмент под собственным именем харнесса. `session.next()` ждёт следующий запрос, а `session.first()` возвращает первый.
 
 Каждый шаг — такой же Loadout, как у `assemble()`, плюс три поля: `added` (правила и скиллы, которые принёс этот шаг), `predicted` (что ожидает L3 для той же папки и уже прочитанных файлов) и `raw` (запрос, как его отправил харнесс).
 
@@ -504,7 +515,7 @@ ctxray test --backend replay
 }
 ```
 
-Каждый тест указывает свой `layer`. `loads` и `lists` — те же проверки DSL в виде данных: `include` (каждый), `exclude` (ни один), `only`, `anyOf` и `nothing: true`, а id значат то же, что строка в DSL. Остальные списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `loads`, `lists`, `commands`, `tokens` (`total` и `of` — часть контекста или запись, как их принимает `tokens()`) и `snapshot`. Шаг L5 делает одно действие — `read`, `call` или `say` — и может через `expect` проверить следующий запрос. Ожидание L6 — по одной проверке `loads` на ключ, с `min` или, для `exclude`, `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools` и `loads`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
+Каждый тест указывает свой `layer`. `loads` и `lists` — те же проверки DSL в виде данных: `include` (каждый), `exclude` (ни один), `only`, `anyOf` и `nothing: true`, а id значат то же, что строка в DSL. Остальные списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `loads`, `lists`, `commands`, `tokens` (`total` и `of` — часть контекста или запись, как их принимает `tokens()`) и `snapshot`. Шаг L5 делает одно действие — `read`, `skill`, `run`, `call` или `say` — и может через `expect` проверить следующий запрос. Ожидание L6 — по одной проверке `loads` на ключ, с `min` или, для `exclude`, `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools` и `loads`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
 
 ## Запуск тестов
 
@@ -603,8 +614,9 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 |---|---|
 | `first()` | Первый шаг сессии |
 | `next()` | Шаг, который следует за последним ответом |
-| `model.calls(tool, input?)` | Отвечает вызовом инструмента. `Read` с `path` и `Skill` работают на любом харнессе |
-| `model.says(text)` | Отвечает текстом |
+| `model.read(path)`, `model.loadSkill(skill)`, `model.callTool(tool, input?)`, `model.runCommand(command)`, `model.write(path, content)` | Отвечает собственным инструментом харнесса для этого действия, см. [L5](#l5-что-загружается-по-ходу-сессии) |
+| `model.say(text)` | Отвечает текстом |
+| `model.calls(tool, input?)` | Отвечает любым инструментом под собственным именем харнесса |
 | `events()` | Собственные события харнесса, например `stream-json` у Claude Code и `--json` у Codex |
 | `end()` | Завершает сессию. ctxray всё равно вызовет его после тела теста |
 
