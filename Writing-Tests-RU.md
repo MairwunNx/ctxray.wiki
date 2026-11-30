@@ -11,7 +11,7 @@ ctxray находит в репозитории все файлы `*.ctxray.ts`.
 Файл теста импортирует API из `@mairwunnx/ctxray`:
 
 ```ts
-import { corpus, discover, expect, suite, test } from "@mairwunnx/ctxray";
+import { corpus, expect, mcp, nothing, only, rule, rules, skill, skills, suite, test } from "@mairwunnx/ctxray";
 ```
 
 Этот модуль файлу отдаёт сам ctxray, поэтому тест работает вообще без `node_modules`. npm-пакет нужен только редактору, ради типов:
@@ -29,21 +29,21 @@ npm install -D @mairwunnx/ctxray
 L3 предсказывает, что харнесс загрузит, только по файлам проекта. Он ничего не запускает и отвечает за миллисекунды. Тест ниже взят из фикстур самого ctxray: правила о платежах должны загружаться, когда агент работает с платёжным кодом.
 
 ```ts
-import { expect, suite, test } from "@mairwunnx/ctxray";
+import { expect, rule, suite, test } from "@mairwunnx/ctxray";
 
 suite("payments", { fixture: "../payments" }, () => {
   test.resolve("payments rules attach to payment sources", { requires: ["pathRules"] }, async ({ resolve }) => {
-    const l = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
-    expect(l.rules).toInclude([".claude/rules/kotlin.md", ".claude/rules/payments.md"]);
-    expect(l.rules).not.toInclude(".claude/rules/web.md");
-    expect(l.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
+    const loadout = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
+    expect(loadout).loads([".claude/rules/kotlin.md", rule(".claude/rules/payments.md")]);
+    expect(loadout).not.loads(".claude/rules/web.md");
+    expect(loadout.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
   });
 });
 ```
 
 `suite` объединяет тесты под общим именем. Его `fixture` указывает проект, на который смотрят тесты, относительно файла теста. Без него тесты смотрят на сам репозиторий, а вложенные `suite` наследуют фикстуру родителя.
 
-`resolve()` принимает папку, в которой стартует агент (`cwd`), и файлы, с которыми он работает (`files`), — обе относительно корня проекта. Он возвращает Loadout, который собрал бы харнесс: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, `commands` и `tokens`. В каждом списке запись можно найти по пути или имени: `l.rules.get(".claude/rules/payments.md")` вернёт правило с его `activation`, `reason` и `tokens`. Если такого id в списке нет, тест падает и перечисляет, что в списке есть.
+`resolve()` принимает папку, в которой стартует агент (`cwd`), и файлы, с которыми он работает (`files`), — обе относительно корня проекта. Он возвращает Loadout, который собрал бы харнесс, а `expect(loadout).loads(…)` проверяет, что в нём есть, — об этом [следующий раздел](#что-спрашивает-тест-loads-lists-tokens). В Loadout есть и его списки: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers` и `commands`. В каждом списке запись можно найти по пути или имени: `loadout.rules.get(".claude/rules/payments.md")` вернёт правило с его `activation`, `reason` и `tokens`. Если такого id в списке нет, тест падает и перечисляет, что в списке есть.
 
 У Codex нет правил, которые загружаются по пути, поэтому `requires: ["pathRules"]` пропускает его, а не роняет тест. Запустите слой:
 
@@ -62,8 +62,8 @@ ctxray test --layer L3
 Когда ожидание не выполняется, ctxray показывает, что ждал и что нашёл:
 
 ```text
- ✗ claude-code › demo › web rule stays out
-     expect(received).toInclude(expected)
+ ✗ claude-code › demo › web rule loads
+     expect(received).loads(".claude/rules/web.md")
      Нет        .claude/rules/web.md
      Получено   CLAUDE.md, AGENTS.md, .claude/rules/style.md, app/CLAUDE.md, app/AGENTS.md, …
 ```
@@ -74,10 +74,10 @@ ctxray test --layer L3
 
 ```ts
 test.resolve("instructions of the app load in app", async ({ resolve }) => {
-  const l = await resolve({ cwd: "app" });
-  expect(l.rules).toInclude("app/AGENTS.md");
-  expect.on("codex", () => expect(l.rules).toInclude("AGENTS.md"));
-  expect.on("claude-code", () => expect(l.rules).toInclude(["CLAUDE.md", "app/CLAUDE.md"]));
+  const loadout = await resolve({ cwd: "app" });
+  expect(loadout).loads("app/AGENTS.md");
+  expect.on("codex", () => expect(loadout).loads("AGENTS.md"));
+  expect.on("claude-code", () => expect(loadout).loads(["CLAUDE.md", "app/CLAUDE.md"]));
 });
 ```
 
@@ -89,20 +89,121 @@ const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "
 suite("loadout", () => {
   test.resolve("the root rules file loads for every file", async ({ harness, resolve }) => {
     const loadout = await resolve({ files: ["README.md"] });
-    expect(loadout.rules).toInclude(rootRules[harness]);
+    expect(loadout).loads(rule(rootRules[harness] ?? "AGENTS.md"));
   });
 });
 ```
 
 Какие файлы читает каждый харнесс и что он умеет, описано на странице [Harnesses](Harnesses-RU).
 
+## Что спрашивает тест: loads, lists, tokens
+
+Каждый слой отдаёт тесту Loadout, и каждый тест спрашивает у него одно и то же:
+
+- `expect(loadout).loads(x)` — x дошёл до модели: правило в контексте, тело скилла загружено, MCP-сервер подключён, а на L6 и L7 — агент вызвал один из его инструментов.
+- `expect(loadout).lists(skill)` — модель видит описание скилла и может его выбрать. Тело загрузится, только когда она это сделает.
+- `loadout.tokens(x)` — сколько стоит x. Без x — весь контекст.
+
+Loadout даёт `resolve()` на L3, `assemble()` на L4 и `session.next()` на L5, где в `step.added` лежит только то, что принёс этот шаг. На L6 `expect(runs)` считает прогоны, в которых проверка выполнилась, на L7 `expect(run)` проверяет один прогон. `.not` обращает любую проверку.
+
+| x | Значит |
+|---|---|
+| `rule(".claude/rules/payments.md")` | Одно правило или файл инструкций, по пути от корня проекта |
+| `skill("refunds")` | Один скилл, по имени |
+| `mcp("jira")`, `mcp("jira").tool("create_issue")` | MCP-сервер или один из его инструментов |
+| `"refunds"`, `"AGENTS.md"`, `"**/payments/*.md"` | Строка: путь, имя скилла или MCP-сервера, файл проекта или глоб. Если имя есть и у скилла, и у MCP-сервера, тест падает и просит выбрать `skill()` или `mcp()` |
+| `rules({ … })`, `skills({ … })` | Набор по владельцу, папке или activation, см. [Наборы](#наборы-rules-и-skills) |
+| `[a, b]` | Каждый из них. С `.not` — ни один |
+| `only(x)` | x и ничего больше из того, что грузится по требованию: правил по пути или намерению и тел скиллов. Правила, которые грузятся всегда, не в счёт |
+| `anyOf(x)` | Хотя бы один из них |
+| `nothing()` | Ничего из того, что грузится по требованию |
+
+`tokens()` принимает тот же x и ещё части контекста: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"` и `"tools"`. Список или набор даёт сумму. L3 не знает системного промпта, встроенных инструментов и схем MCP, поэтому на L3 `tokens()` считает правила, скиллы и команды, а `tokens(mcp("jira"))` просит Loadout из L4 или L5. `tokens.exact` равен `true`, только если токены посчитал провайдер.
+
+Над каждым примером сказано, что он проверяет и когда нужен.
+
+```ts
+// L3 — правило оплат грузится для файла оплат, веб-правило — нет.
+// Когда: вы написали path-правило и хотите, чтобы оно цепляло только нужный код.
+const loadout = await resolve({ files: ["app/src/main/kotlin/payments/Charge.kt"] });
+expect(loadout).loads(rule(".claude/rules/payments.md"));
+expect(loadout).not.loads(rule(".claude/rules/web.md"));
+
+// L3 — для кода оплат грузятся все правила команды оплат.
+// Когда: правил много, и список путей быстро устареет.
+expect(loadout).loads(rules({ owner: "@acme/payments", activation: "path" }));
+
+// L3 — модель видит скилл refunds по описанию, а его тело ждёт, пока его выберут.
+// Когда: скилл должен стоить строку в списке, а не весь свой текст.
+expect(loadout).lists(skill("refunds"));
+expect(loadout).not.loads(skill("refunds"));
+
+// L3 — правила укладываются в 4000 токенов.
+// Когда: вы держите инструкции короткими, пока проект растёт.
+expect(loadout.tokens("rules")).toBeLessThan(4_000);
+```
+
+```ts
+// L4 — сессия стартует без тел скиллов и path-правил, а jira стоит меньше 3000 токенов.
+// Когда: следите, сколько контекста съедено до первого слова.
+const loadout = await assemble();
+expect(loadout).loads(nothing());
+expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
+```
+
+```ts
+// L5 — чтение файла оплат принесло его инструкции и правило оплат.
+// Когда: проверить, что настоящий харнесс делает то, что предсказал L3.
+await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+const step = await session.next();
+expect(step.added).loads(["app/src/main/kotlin/payments/AGENTS.md", rule(".claude/rules/payments.md")]);
+
+// L5 — загрузка скилла refunds принесла этот скилл и ничего больше.
+// Когда: скилл не должен тащить за собой другие скиллы и файлы.
+await session.model.calls("Skill", { name: "refunds" });
+expect((await session.next()).added).loads(only(skill("refunds")));
+
+// L5 — чтение README не принесло правило оплат.
+// Когда: правило не должно цеплять посторонние файлы в живой сессии.
+await session.model.calls("Read", { path: "README.md" });
+expect((await session.next()).added).not.loads(rule(".claude/rules/payments.md"));
+```
+
+```ts
+// L6 — на запросы о возвратах модель берёт refunds, и только его, минимум в 80 % прогонов.
+// Когда: похожие скиллы конкурируют за одни и те же запросы.
+expect(runs.positive).loads(only(skill("refunds")));
+
+// L6 — на посторонние запросы не грузится ничего по требованию.
+// Когда: скилл жадный и срабатывает на всё подряд.
+expect(runs.negative).loads(nothing());
+
+// L6 — кроме refunds, ничего не грузится, а сам refunds — не обязательно.
+// Когда: важно только отсутствие лишнего.
+expect(runs).not.loads(skills({ except: "refunds" }));
+
+// L6 — refunds вместо payouts.
+expect(runs.positive).loads(skill("refunds"));
+expect(runs.positive).not.loads(skill("payouts"), { max: 0.2 });
+
+// L6 — на запросы о задачах агент обращается к MCP-серверу jira.
+// Когда: проверить, что модель находит инструменты сервера.
+expect(runs.positive).loads(mcp("jira"));
+```
+
+```ts
+// L7 — задача прошла через скилл refunds, и только через него.
+// Когда: сценарий должен идти по задуманному скиллу, а не в обход.
+expect(run).loads(only(skill("refunds")));
+```
+
 ## Снапшоты
 
 Снапшот хранит весь Loadout целиком, поэтому любое его изменение видно на ревью. `toMatchLoadoutSnapshot()` сравнивает Loadout с сохранённым:
 
 ```ts
-const l = await resolve({ cwd: "app" });
-expect(l).toMatchLoadoutSnapshot();
+const loadout = await resolve({ cwd: "app" });
+expect(loadout).toMatchLoadoutSnapshot();
 ```
 
 Первый прогон падает с «Снапшот … ещё не записан»: сам по себе тест ваши файлы не пишет. Запишите снапшоты явно и закоммитьте их:
@@ -130,17 +231,15 @@ L4 запускает настоящий харнесс против mock-мод
 
 ```ts
 test.assemble("context budget", async ({ assemble }) => {
-  const l = await assemble({ cwd: "app" });
-  expect(l.tokens.total).toBeLessThan(25_000);
-  expect(l.tokens.byMcpServer("jira")).toBeLessThan(3_000);
-  expect(l.mcp.servers).toEqual(["github", "jira"]);
-  expect(l).toMatchLoadoutSnapshot();
+  const loadout = await assemble({ cwd: "app" });
+  expect(loadout.tokens()).toBeLessThan(25_000);
+  expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
+  expect(loadout).loads([mcp("github"), mcp("jira")]);
+  expect(loadout).toMatchLoadoutSnapshot();
 });
 ```
 
-`assemble()` возвращает захваченный Loadout. Помимо того, что показывает L3, в нём есть `system` (секции системного промпта), `mcp.tools`, `duplicates`, `version` и `model` харнесса и `tokens.total`. `tokens.byMcpServer(name)` говорит, во что обходится один сервер, когда загружаются его инструменты. `tokens.exact` равен `true`, только если токены посчитал провайдер. Иначе это локальная оценка, и отчёт помечает её знаком ≈.
-
-`toEqual` сравнивает список записей со списком id по порядку, поэтому `["github", "jira"]` читается как имена серверов.
+`assemble()` возвращает захваченный Loadout. Помимо того, что показывает L3, в нём есть `system` (секции системного промпта), `mcp.tools`, `duplicates`, `version` и `model` харнесса. `tokens()` считает весь запрос, а `tokens(mcp("jira"))` — во что обходится один сервер, когда загружаются его инструменты. `tokens.exact` равен `true`, только если токены посчитал провайдер. Иначе это локальная оценка, и отчёт помечает её знаком ≈.
 
 Чтобы удержать стартовый контекст в лимите, тест не нужен. Каждый `ctxray test`, в слоях которого есть L4, один раз запускает каждый харнесс и сверяет стартовый контекст с `maxTokens` ваших [политик](Policies-RU).
 
@@ -151,18 +250,19 @@ test.assemble("context budget", async ({ assemble }) => {
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
   await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
-  const next = await session.nextRequest();
-  expect(next.loadout.rules).toInclude("app/src/main/kotlin/payments/AGENTS.md");
-  expect(next).toAgreeWithResolver();
+  const step = await session.next();
+  expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
+  expect(step).toAgreeWithResolver();
 });
 ```
 
-`session.model.calls(tool, input)` отвечает на последний запрос харнесса вызовом инструмента. `Read` с `path` и `Skill` работают на любом харнессе: ctxray переводит их в собственный инструмент харнесса. `session.model.says(text)` отвечает текстом. `session.nextRequest()` ждёт следующий запрос, а `session.firstRequest()` возвращает первый.
+`session.model.calls(tool, input)` отвечает на последний запрос харнесса вызовом инструмента. `Read` с `path` и `Skill` работают на любом харнессе: ctxray переводит их в собственный инструмент харнесса. `session.model.says(text)` отвечает текстом. `session.next()` ждёт следующий запрос, а `session.first()` возвращает первый.
 
-В запросе есть `loadout` (захваченный Loadout на этот момент), `added` (правила и скиллы, которые принёс этот запрос) и `predicted` (что ожидает L3 для той же папки и уже прочитанных файлов). С запросом работают два матчера:
+Каждый шаг — такой же Loadout, как у `assemble()`, плюс три поля: `added` (правила и скиллы, которые принёс этот шаг), `predicted` (что ожидает L3 для той же папки и уже прочитанных файлов) и `raw` (запрос, как его отправил харнесс).
 
-- `toLoadRule(rule)` проверяет, что правило в контексте на этом запросе. С `.not` — что этот запрос правило не принёс, поэтому правило, загруженное раньше, не роняет следующее чтение.
-- `toAgreeWithResolver()` проверяет, что харнесс загрузил те правила и скиллы проекта, которые предсказывает L3. Если нет, ctxray сообщает о дрейфе резолвера: харнесс изменил поведение, и адаптер ctxray для него пора обновить.
+- `expect(step).loads(x)` проверяет, что x в контексте на этом шаге.
+- `expect(step.added).loads(x)` проверяет, что x принёс этот шаг. С `.not` правило, загруженное раньше, не роняет следующее чтение.
+- `expect(step).toAgreeWithResolver()` проверяет, что харнесс загрузил те правила и скиллы проекта, которые предсказывает L3. Если нет, ctxray сообщает о дрейфе резолвера: харнесс изменил поведение, и адаптер ctxray для него пора обновить.
 
 `session.events()` возвращает собственный поток событий харнесса, например `stream-json` у Claude Code. `startSession({ cwd, prompt })` открывает в том же тесте ещё одну сессию. Когда тело теста завершается, ctxray закрывает все сессии. Если харнесс вышел с ошибкой или попытался выйти в интернет в обход ctxray, тест падает.
 
@@ -175,24 +275,25 @@ test.resolve.each([
   { file: "app/src/main/kotlin/payments/Charge.kt", rule: ".claude/rules/payments.md" },
   { file: "app/src/main/kotlin/web/Page.kt", rule: ".claude/rules/kotlin.md" },
 ])("{rule} loads for {file}", { requires: ["pathRules"] }, async ({ file, rule, resolve }) => {
-  expect((await resolve({ files: [file] })).rules).toInclude(rule);
+  expect(await resolve({ files: [file] })).loads(rule);
 });
 ```
 
-### Правила, которые ctxray найдёт сам
+### Наборы: rules() и skills()
 
-Список путей к правилам устаревает в тот же день, когда кто-то добавляет новое правило. `discover.rules()` выбирает правила и скиллы по тому, что они собой представляют:
+Список путей к правилам устаревает в тот же день, когда кто-то добавляет новое правило. `rules()` выбирает правила и файлы инструкций по тому, что они собой представляют, а `skills()` делает то же для скиллов:
 
-| Селектор | Выбирает |
+| Поле | Выбирает |
 |---|---|
-| `owner` | Правила, чей владелец в `CODEOWNERS` совпадает, например `"@acme/payments"`, или список владельцев. ctxray ищет `.github/CODEOWNERS`, `.gitlab/CODEOWNERS`, `CODEOWNERS` и `docs/CODEOWNERS` |
-| `under` | Правила внутри папки или под глобом, относительно корня проекта |
+| `owner` | То, чей владелец в `CODEOWNERS` совпадает, или список владельцев. Строка `/.claude/rules/payments.md @your-org/payments` в `CODEOWNERS` значит, что `rules({ owner: "@your-org/payments" })` выберет это правило. ctxray ищет `.github/CODEOWNERS`, `.gitlab/CODEOWNERS`, `CODEOWNERS` и `docs/CODEOWNERS` |
+| `under` | То, что лежит внутри папки или под глобом, относительно корня проекта |
 | `activation` | `always`, `path`, `intent` или `manual`, либо их список |
+| `except` | Исключает путь, имя скилла или глоб, либо их список: `skills({ except: "refunds" })` |
 
 `.where()` сужает выборку дальше. Выборка вычисляется внутри каждого теста, потому что набор правил зависит от харнесса. Пустая выборка роняет тест: иначе опечатка в селекторе прошла бы как тест, который ничего не проверяет.
 
 ```ts
-const payments = discover.rules({ owner: "@acme/payments" });
+const payments = rules({ owner: "@acme/payments" });
 
 suite("payments rules", { fixture: "../payments" }, () => {
   test.resolve.each(payments.where({ activation: "path" }))(
@@ -200,24 +301,23 @@ suite("payments rules", { fixture: "../payments" }, () => {
     { requires: ["pathRules"] },
     async ({ rule, resolve }) => {
       for (const file of rule.matchingFiles({ sample: 3 })) {
-        expect((await resolve({ files: [file] })).rules).toInclude(rule);
+        expect(await resolve({ files: [file] })).loads(rule.path);
       }
       const other = rule.nonMatchingFile();
-      if (other) expect((await resolve({ files: [other] })).rules).not.toInclude(rule);
+      if (other) expect(await resolve({ files: [other] })).not.loads(rule.path);
     },
   );
 });
 ```
 
-`.each` по набору правил даёт каждому тесту `rule`. `rule.matchingFiles({ sample: 3 })` возвращает три файла проекта, к которым правило относится, равномерно по списку, а `rule.nonMatchingFile()` — один, к которому не относится. `toInclude` принимает правило, набор правил, путь или список путей.
+`.each` по `rules()` даёт каждому тесту `rule`, по `skills()` — `skill`. `rule.matchingFiles({ sample: 3 })` возвращает три файла проекта, к которым правило относится, равномерно по списку, а `rule.nonMatchingFile()` — один, к которому не относится.
 
-Та же выборка работает в L4 и L5. `root` набора — папка, где лежат его правила, удобное место для старта агента:
+Те же наборы работают в L4 и L5. `root` набора — папка, где лежат его правила, удобное место для старта агента:
 
 ```ts
 test.assemble("always rules present in payments zone", async ({ assemble }) => {
   const always = payments.where({ activation: "always" });
-  const l = await assemble({ cwd: always.root });
-  expect(l.rules).toInclude(always);
+  expect(await assemble({ cwd: always.root })).loads(always);
 });
 ```
 
@@ -230,13 +330,13 @@ test.activate(
   "refund prompt → refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 5, requires: ["skills"] },
   ({ runs }) => {
-    expect(runs).skill("refunds").toActivate({ min: 0.5 });
-    expect(runs).skill("payouts").not.toActivate({ max: 0.5 });
+    expect(runs).loads(skill("refunds"), { min: 0.5 });
+    expect(runs).not.loads(skill("payouts"), { max: 0.5 });
   },
 );
 ```
 
-Каждый сэмпл — целая сессия: харнесс получает промпт и работает, пока не остановится или не упрётся в лимит `turns`, после которого ctxray отвечает вместо модели. Затем тело теста видит все прогоны. `expect(runs).skill(name)`, `.rule(path)` и `.anyOf(set)` считают прогоны, в которых загрузился скилл, правило или что-то из набора.
+Каждый сэмпл — целая сессия: харнесс получает промпт и работает, пока не остановится или не упрётся в лимит `turns`, после которого ctxray отвечает вместо модели. Затем тело теста видит все прогоны. `expect(runs).loads(x)` считает прогоны, в которых проверка выполнилась, а `.not.loads(x)` — прогоны, которые её нарушили, то есть загрузили хоть что-то из x. Порог идёт вторым аргументом.
 
 L6 нужна модель. С бэкендом `mock`, который стоит по умолчанию, тест показывает «нужен --backend replay или real» и пропускается. Оба бэкенда описаны в разделе [Бэкенды и кассеты](#бэкенды-и-кассеты).
 
@@ -246,19 +346,19 @@ L6 нужна модель. С бэкендом `mock`, который стои�
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-ru-dark.svg"><img alt="Четыре результата на шкале от 0 до 1. 16 из 16 проходит min 0,8: нижняя граница интервала 0,81. 14 из 16 не определён: доля 0,88 выше 0,8, но нижняя граница 0,64. 9 из 16 падает: доля 0,56 ниже 0,8. 0 из 16 проходит max 0,2: верхняя граница 0,19. Безупречному результату нужно 4 прогона для 0,5, 16 для 0,8, 35 для 0,9 и 73 для 0,95." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-ru-light.svg"></picture>
 
-- `toActivate({ min })` проходит, когда нижняя граница интервала достигает `min`.
-- `.not.toActivate({ max })` проходит, когда верхняя граница не выше `max`.
+- `loads(x, { min })` проходит, когда нижняя граница интервала достигает `min`.
+- `.not.loads(x, { max })` проходит, когда верхняя граница не выше `max`.
 - Тест падает, когда сама доля по неверную сторону порога.
 - Иначе сэмплов пока мало, и тест получает статус **не определён** (inconclusive). ctxray называет, сколько сэмплов всего решили бы вопрос, если доля сохранится.
 
 ```text
-skill(refunds) загружался с долей 1.00 [0.72–1.00, ДИ 95 %]: сэмплов пока мало, чтобы судить
-  Сколько всего сэмплов нужно  skill(refunds): 35
+loads(skill(refunds)) выполнилось в доле прогонов 1.00 [0.72–1.00, ДИ 95 %]: сэмплов пока мало, чтобы судить
+  Сколько всего сэмплов нужно  loads(skill(refunds)): 35
 ```
 
-Без порога `toActivate()` означает `{ min: 0.8 }`, а `.not.toActivate()` — `{ max: 0.2 }`. Без `samples` тест делает столько прогонов, сколько нужно, чтобы их доказать: 16 на каждую группу промптов, то есть на одиночный `prompt`, на список `positive` и на список `negative`. ctxray делит прогоны группы между её промптами с округлением вверх, так что два позитивных промпта прогоняются по 8 раз. Явный `samples` важнее и считается на каждый промпт.
+Без порога `loads(x)` на прогонах означает `{ min: 0.8 }`, а `.not.loads(x)` — `{ max: 0.2 }`. Без `samples` тест делает столько прогонов, сколько нужно, чтобы их доказать: 16 на каждую группу промптов, то есть на одиночный `prompt`, на список `positive` и на список `negative`. ctxray делит прогоны группы между её промптами с округлением вверх, так что два позитивных промпта прогоняются по 8 раз. Явный `samples` важнее и считается на каждый промпт.
 
-Прежде чем выбрать порог строже, посчитайте прогоны. Даже когда скилл загрузился в каждом прогоне, нижняя граница достигает 0,5 за 4 прогона, 0,8 за 16, 0,9 за 35 и 0,95 за 73. Раздел [`activate`](Configuration-RU#activate) в конфиге задаёт пороги и число прогонов для всего проекта. Поднимите в нём `min` до 0,9 — и число прогонов по умолчанию само вырастет до 35. Порог, который вы передали в `toActivate({ … })`, по-прежнему важнее конфига.
+Прежде чем выбрать порог строже, посчитайте прогоны. Даже когда скилл загрузился в каждом прогоне, нижняя граница достигает 0,5 за 4 прогона, 0,8 за 16, 0,9 за 35 и 0,95 за 73. Раздел [`activate`](Configuration-RU#activate) в конфиге задаёт пороги и число прогонов для всего проекта. Поднимите в нём `min` до 0,9 — и число прогонов по умолчанию само вырастет до 35. Порог, который вы передали в `loads(x, { … })`, по-прежнему важнее конфига.
 
 Неопределённый тест прогон не роняет. Сломавшиеся сессии (харнесс упал, кассета кончилась) ничего не говорят о модели, поэтому ctxray их не считает. Если сломались все, ошибка первой становится ошибкой теста.
 
@@ -277,9 +377,9 @@ export default {
 `corpus()` загружает файл относительно файла теста ещё до запуска тестов. `runs.positive` и `runs.negative` содержат прогоны каждого списка. Каждый список получает свои 16 прогонов, поэтому ниже два позитивных промпта прогоняются по 8 раз, а негативный — 16:
 
 ```ts
-import { corpus, discover, expect, suite, test } from "@mairwunnx/ctxray";
+import { anyOf, corpus, expect, nothing, skills, suite, test } from "@mairwunnx/ctxray";
 
-const payments = discover.rules({ owner: "@acme/payments" });
+const payments = skills({ owner: "@acme/payments", activation: "intent" });
 const prompts = corpus("./prompts/payments.ts");
 
 suite("payments rules", { fixture: "../payments" }, () => {
@@ -287,12 +387,8 @@ suite("payments rules", { fixture: "../payments" }, () => {
     "payments intents activate payments skills",
     { positive: prompts.positive, negative: prompts.negative },
     ({ runs }) => {
-      expect(runs.positive)
-        .anyOf(payments.where({ activation: "intent" }))
-        .toActivate();
-      expect(runs.negative)
-        .anyOf(payments.where({ activation: "intent" }))
-        .not.toActivate();
+      expect(runs.positive).loads(anyOf(payments));
+      expect(runs.negative).loads(nothing());
     },
   );
 });
@@ -327,7 +423,7 @@ test.scenario(
   "a partial refund goes through the refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 3, min: 0.6, requires: ["skills"] },
   ({ run }) => {
-    expect(run.skills).toInclude("refunds");
+    expect(run).loads(skill("refunds"));
     expect(run.changed).not.toInclude("app/build.gradle.kts");
     // Инструменты у каждого харнесса свои: Claude Code читает через Read, Codex через exec_command.
     expect.on("claude-code", () => expect(run.tools).toInclude("Read"));
@@ -380,8 +476,9 @@ ctxray test --backend replay
           "requires": ["pathRules"],
           "files": ["app/src/main/kotlin/payments/Charge.kt"],
           "expect": {
-            "rules": { "include": [".claude/rules/kotlin.md"], "exclude": [".claude/rules/web.md"] },
-            "tokens": { "total": { "lessThan": 25000 } }
+            "loads": { "include": [".claude/rules/kotlin.md"], "exclude": [".claude/rules/web.md"] },
+            "lists": { "include": ["refunds"] },
+            "tokens": { "total": { "lessThan": 25000 }, "of": { "rules": { "atMost": 4000 } } }
           }
         },
         {
@@ -391,7 +488,7 @@ ctxray test --backend replay
           "steps": [
             {
               "read": "app/src/main/kotlin/payments/Charge.kt",
-              "expect": { "rules": { "include": ["app/src/main/kotlin/payments/AGENTS.md"] }, "agreeWithResolver": true }
+              "expect": { "loads": { "include": ["app/src/main/kotlin/payments/AGENTS.md"] }, "agreeWithResolver": true }
             }
           ]
         },
@@ -399,7 +496,7 @@ ctxray test --backend replay
           "name": "refund prompt → refunds skill",
           "layer": "L6",
           "corpus": "./prompts/intents.json",
-          "expect": [{ "skill": "refunds", "min": 0.8, "runs": "positive" }]
+          "expect": [{ "only": ["refunds"], "min": 0.8, "runs": "positive" }, { "nothing": true, "runs": "negative" }]
         }
       ]
     }
@@ -407,7 +504,7 @@ ctxray test --backend replay
 }
 ```
 
-Каждый тест указывает свой `layer`. Списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, `commands`, `tokens` и `snapshot`. Шаг L5 делает одно действие — `read`, `call` или `say` — и может через `expect` проверить следующий запрос. Ожидание L6 называет `skill`, `rule` или `anyOf` с `min` или `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools`, `skills` и `rules`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
+Каждый тест указывает свой `layer`. `loads` и `lists` — те же проверки DSL в виде данных: `include` (каждый), `exclude` (ни один), `only`, `anyOf` и `nothing: true`, а id значат то же, что строка в DSL. Остальные списки принимают `include`, `exclude` и `equal`, числа — `lessThan`, `atMost`, `moreThan` и `atLeast`. L3 и L4 ожидают `loads`, `lists`, `commands`, `tokens` (`total` и `of` — часть контекста или запись, как их принимает `tokens()`) и `snapshot`. Шаг L5 делает одно действие — `read`, `call` или `say` — и может через `expect` проверить следующий запрос. Ожидание L6 — по одной проверке `loads` на ключ, с `min` или, для `exclude`, `max`, а `runs` выбирает `all`, `positive` или `negative`. L7 ожидает `changed`, `tools` и `loads`. Полная схема лежит в ассете релиза `tests.schema.json`, и редактор по ней подсказывает.
 
 ## Запуск тестов
 
@@ -444,11 +541,13 @@ ctxray test --watch                      # заново после каждог�
 | `test.<kind>.each(items)` | `(name, options?, body)` по разу на объект или на правило из набора |
 | `expect(value)` | Матчеры, см. ниже |
 | `expect.on(harnesses, body)` | Выполняет `body` только на этих харнессах: один id или список. Возвращает результат `body`, так что асинхронный нужно `await` |
-| `discover.rules(selector?)` | Набор правил, который вычисляется внутри каждого теста |
+| `rule(path)`, `skill(name)`, `mcp(server)` | Одно правило, скилл или MCP-сервер для проверки. `mcp(server).tool(name)` называет один из его инструментов |
+| `rules(selector?)`, `skills(selector?)` | Набор правил или скиллов, который вычисляется внутри каждого теста |
+| `only(x)`, `anyOf(x)`, `nothing()` | x и ничего больше по требованию, хотя бы один из x, ничего по требованию |
 | `corpus(path)` | Промпты из модуля или JSON-файла относительно файла теста |
 | `defineConfig(config)` | Типы для `ctxray.config.ts`, см. [Configuration](Configuration-RU) |
 
-Типы: `TestOptions`, `SuiteOptions`, `Rule`, `RuleSet`, `RuleSelector`, `ResolvedLoadout`, `ResolveRequest`.
+Типы: `TestOptions`, `SuiteOptions`, `Item` (он же `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
 ### Виды тестов
 
@@ -460,7 +559,7 @@ ctxray test --watch                      # заново после каждог�
 | `test.activate` | L6 | `runs` | 300 с на сэмпл |
 | `test.scenario` | L7 | `run` | 300 с на сэмпл |
 
-Каждое тело получает ещё `harness`, а внутри `.each` — поля элемента или `rule`.
+Каждое тело получает ещё `harness`, а внутри `.each` — поля элемента, `rule` или `skill`.
 
 ### TestOptions
 
@@ -481,7 +580,7 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 
 ### Loadout
 
-| Поле | L3 `resolve()` | L4 `assemble()`, L5 `request.loadout` |
+| Поле | L3 `resolve()` | L4 `assemble()`, L5 `session.next()` |
 |---|:-:|:-:|
 | `harness` | ✓ | ✓ |
 | `cwd`, `files` | ✓ | |
@@ -492,43 +591,43 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 | `mcp.servers` | ✓ | ✓ |
 | `mcp.tools` (id `server/tool`) | | ✓ |
 | `duplicates` | | ✓ |
-| `tokens.known` | ✓ | |
-| `tokens.total`, `tokens.byMcpServer(name)`, `tokens.framing` | | ✓ |
-| `tokens.byComponent`, `tokens.exact`, `tokens.method` | ✓ | ✓ |
+| `tokens(x?)`, `tokens.exact`, `tokens.method` | ✓ | ✓ |
+| `tokens(mcp(…))`, `tokens.framing` | | ✓ |
+| `added`, `predicted`, `raw` | | L5 |
 
-Каждый список — массив с методом `.get(id)`, который ищет запись по пути или имени. У правила есть `path`, `activation`, `reason` и `tokens`, у скилла — `name`, `path`, `builtin` и `tokens`. L3 не знает системного промпта, инструментов и схем MCP, поэтому `tokens.known` учитывает только правила, скиллы и команды. Собственный плагин ctxray в захваченные списки не попадает.
+Каждый список — массив с методом `.get(id)`, который ищет запись по пути или имени. У правила есть `path`, `activation`, `reason` и `tokens`, у скилла — `name`, `path`, `builtin` и `tokens`. L3 не знает системного промпта, инструментов и схем MCP, поэтому его `tokens()` учитывает только правила, скиллы и команды. Собственный плагин ctxray в захваченные списки не попадает.
 
 ### Сессия (L5)
 
 | Член | Делает |
 |---|---|
-| `firstRequest()` | Первый запрос сессии |
-| `nextRequest()` | Запрос, который следует за последним ответом |
+| `first()` | Первый шаг сессии |
+| `next()` | Шаг, который следует за последним ответом |
 | `model.calls(tool, input?)` | Отвечает вызовом инструмента. `Read` с `path` и `Skill` работают на любом харнессе |
 | `model.says(text)` | Отвечает текстом |
 | `events()` | Собственные события харнесса, например `stream-json` у Claude Code и `--json` у Codex |
 | `end()` | Завершает сессию. ctxray всё равно вызовет его после тела теста |
 
-У запроса есть `index`, `loadout`, `added.rules`, `added.skills`, `predicted`, `raw` и `snapshot`.
+Шаг — это Loadout с `index`, `added` (`added.rules`, `added.skills`), `predicted`, `raw` и `snapshot`.
 
 ### Прогоны (L6, L7)
 
 `runs` — массив прогонов с `runs.positive` и `runs.negative`. У прогона есть `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, от первого к последнему), `changed`, `turns`, `cut`, `loadout`, `added` (что подключилось после первого запроса) и `error`, если сломалась сама сессия.
 
-### Rule и RuleSelector
+### Наборы и элементы
 
 | Член | Значит |
 |---|---|
-| `RuleSelector.owner` | Владелец из `CODEOWNERS` или их список |
-| `RuleSelector.under` | Папка или глоб относительно корня проекта |
-| `RuleSelector.activation` | `always`, `path`, `intent`, `manual` или их список |
-| `RuleSet.where(selector)` | Более узкий набор |
-| `RuleSet.rules` | Выбранные правила, внутри теста |
-| `RuleSet.root` | Папка из `under` или общая папка правил |
-| `Rule.path`, `Rule.dir` | Файл и папка, к которой он относится |
-| `Rule.activation`, `Rule.globs` | Как правило загружается, и его глобы |
-| `Rule.matchingFiles({ sample? })` | Файлы проекта, к которым оно относится, равномерно по списку |
-| `Rule.nonMatchingFile()` | Один файл проекта, к которому оно не относится, или `undefined` |
+| `ItemSelector.owner` | Владелец из `CODEOWNERS` или их список |
+| `ItemSelector.under` | Папка или глоб относительно корня проекта |
+| `ItemSelector.activation` | `always`, `path`, `intent`, `manual` или их список |
+| `ItemSelector.except` | Путь, имя скилла или глоб, которые нужно исключить, либо их список |
+| `ItemSet.where(selector)` | Более узкий набор |
+| `ItemSet.root` | Папка из `under` или общая папка элементов |
+| `Item.kind`, `Item.path`, `Item.name`, `Item.dir` | `rule` или `skill`, файл, имя скилла и папка, к которой он относится |
+| `Item.activation`, `Item.globs` | Как он загружается, и его глобы |
+| `Item.matchingFiles({ sample? })` | Файлы проекта, к которым он относится, равномерно по списку |
+| `Item.nonMatchingFile()` | Один файл проекта, к которому он не относится, или `undefined` |
 
 Инструкции без глобов считаются `always`, с глобами — `path`. Скиллы, которые харнесс показывает модели, считаются `intent`, остальные — `manual`.
 
@@ -543,16 +642,15 @@ L6 и L7 нужен хотя бы один из `prompt`, `positive` и `negativ
 | `toBeGreaterThan(n)`, `toBeGreaterThanOrEqual(n)` | число | |
 | `toHaveLength(n)` | что-то с `length` | |
 | `toMatch(text или RegExp)` | строку | Подстроку или совпадение |
-| `toInclude(ids)` | список | Есть каждый id: путь, имя, правило, набор правил или список. С `.not` — нет ни одного |
-| `toMatchLoadoutSnapshot()` | Loadout | Совпадает с сохранённым снапшотом. Без `.not` |
-| `toLoadRule(rule)` | запрос L5 | Правило в контексте. С `.not` — этот запрос его не принёс |
-| `toAgreeWithResolver()` | запрос L5 | Харнесс загрузил то, что предсказывает L3. Без `.not` |
-| `skill(name).toActivate({ min })` | прогоны | Нижняя граница интервала достигает `min`, по умолчанию 0,8 или `activate.min` из конфига |
-| `rule(path).toActivate({ min })` | прогоны | То же для правила |
-| `anyOf(set).toActivate({ min })` | прогоны | То же для любого из набора правил или списка путей и имён |
-| `….not.toActivate({ max })` | прогоны | Верхняя граница не выше `max`, по умолчанию 0,2 или `activate.max` из конфига |
+| `loads(x)` | Loadout, шаг, `step.added`, прогон | x дошёл до модели, см. [Что спрашивает тест](#что-спрашивает-тест-loads-lists-tokens). С `.not` — ни один из x |
+| `lists(x)` | то же | Модель видит скиллы из x по описанию |
+| `loads(x, { min })` | прогоны | Нижняя граница доли прогонов, где проверка выполнилась, достигает `min`, по умолчанию 0,8 или `activate.min` из конфига |
+| `.not.loads(x, { max })` | прогоны | Верхняя граница доли прогонов, загрузивших хоть что-то из x, не выше `max`, по умолчанию 0,2 или `activate.max` из конфига |
+| `toInclude(ids)` | список | Есть каждый id — путь или имя. С `.not` — нет ни одного |
+| `toMatchLoadoutSnapshot()` | Loadout или шаг | Совпадает с сохранённым снапшотом. Без `.not` |
+| `toAgreeWithResolver()` | шаг | Харнесс загрузил то, что предсказывает L3. Без `.not` |
 
-У матчеров есть форма с `.not`, если таблица не говорит иного. Матчеры активации ставят `.not` перед `toActivate`.
+У матчеров есть форма с `.not`, если таблица не говорит иного.
 
 ### Файлы рядом с тестами
 

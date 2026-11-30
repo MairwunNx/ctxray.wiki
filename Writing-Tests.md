@@ -11,7 +11,7 @@ ctxray picks up every file named `*.ctxray.ts` in the repository. `.js`, `.mjs`,
 A test file imports its API from `@mairwunnx/ctxray`:
 
 ```ts
-import { corpus, discover, expect, suite, test } from "@mairwunnx/ctxray";
+import { corpus, expect, mcp, nothing, only, rule, rules, skill, skills, suite, test } from "@mairwunnx/ctxray";
 ```
 
 ctxray serves this module to the file itself, so a test runs with no `node_modules` at all. The npm package only gives your editor the types:
@@ -29,21 +29,21 @@ When the installed package and the `ctxray` executable differ in version, the ru
 L3 predicts what a harness loads from the project's files alone. It launches nothing and answers in milliseconds. The test below comes from ctxray's own fixtures: payment rules must load when the agent works on payment code.
 
 ```ts
-import { expect, suite, test } from "@mairwunnx/ctxray";
+import { expect, rule, suite, test } from "@mairwunnx/ctxray";
 
 suite("payments", { fixture: "../payments" }, () => {
   test.resolve("payments rules attach to payment sources", { requires: ["pathRules"] }, async ({ resolve }) => {
-    const l = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
-    expect(l.rules).toInclude([".claude/rules/kotlin.md", ".claude/rules/payments.md"]);
-    expect(l.rules).not.toInclude(".claude/rules/web.md");
-    expect(l.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
+    const loadout = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
+    expect(loadout).loads([".claude/rules/kotlin.md", rule(".claude/rules/payments.md")]);
+    expect(loadout).not.loads(".claude/rules/web.md");
+    expect(loadout.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
   });
 });
 ```
 
 `suite` groups tests under a name. Its `fixture` names the project the tests look at, relative to the test file. Without it, the tests look at the repository itself, and nested suites inherit their parent's fixture.
 
-`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. It returns the loadout the harness would build: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, `commands`, and `tokens`. Every list also finds an entry by path or name: `l.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
+`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
 
 Codex has no rules that load by path, so `requires: ["pathRules"]` skips it instead of failing it. Run the layer:
 
@@ -62,8 +62,8 @@ ctxray test --layer L3
 When an expectation fails, ctxray shows what it expected and what it found:
 
 ```text
- ✗ claude-code › demo › web rule stays out
-     expect(received).toInclude(expected)
+ ✗ claude-code › demo › web rule loads
+     expect(received).loads(".claude/rules/web.md")
      Missing   .claude/rules/web.md
      Received  CLAUDE.md, AGENTS.md, .claude/rules/style.md, app/CLAUDE.md, app/AGENTS.md, …
 ```
@@ -74,10 +74,10 @@ Harnesses read different files. Claude Code takes `CLAUDE.md`, Codex takes `AGEN
 
 ```ts
 test.resolve("instructions of the app load in app", async ({ resolve }) => {
-  const l = await resolve({ cwd: "app" });
-  expect(l.rules).toInclude("app/AGENTS.md");
-  expect.on("codex", () => expect(l.rules).toInclude("AGENTS.md"));
-  expect.on("claude-code", () => expect(l.rules).toInclude(["CLAUDE.md", "app/CLAUDE.md"]));
+  const loadout = await resolve({ cwd: "app" });
+  expect(loadout).loads("app/AGENTS.md");
+  expect.on("codex", () => expect(loadout).loads("AGENTS.md"));
+  expect.on("claude-code", () => expect(loadout).loads(["CLAUDE.md", "app/CLAUDE.md"]));
 });
 ```
 
@@ -89,20 +89,121 @@ const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "
 suite("loadout", () => {
   test.resolve("the root rules file loads for every file", async ({ harness, resolve }) => {
     const loadout = await resolve({ files: ["README.md"] });
-    expect(loadout.rules).toInclude(rootRules[harness]);
+    expect(loadout).loads(rule(rootRules[harness] ?? "AGENTS.md"));
   });
 });
 ```
 
 [Harnesses](Harnesses) lists which files each harness reads and which capabilities it has.
 
+## What a test asks: loads, lists, tokens
+
+Every layer hands your test a loadout, and every test asks it the same three things:
+
+- `expect(loadout).loads(x)`: x reached the model. A rule is in context, a skill's body loaded, an MCP server is connected, or on L6 and L7, the agent called one of its tools.
+- `expect(loadout).lists(skill)`: the model sees the skill's description and can pick it. Its body loads only when the model does.
+- `loadout.tokens(x)`: what x costs. Without x, the whole context.
+
+The loadout comes from `resolve()` on L3, `assemble()` on L4, and `session.next()` on L5, where `step.added` holds only what that step brought in. On L6 `expect(runs)` counts the runs where the check held, and on L7 `expect(run)` checks one run. `.not` turns each check around.
+
+| x | Means |
+|---|---|
+| `rule(".claude/rules/payments.md")` | One rule or instruction file, by its path from the project root |
+| `skill("refunds")` | One skill, by its name |
+| `mcp("jira")`, `mcp("jira").tool("create_issue")` | An MCP server, or one of its tools |
+| `"refunds"`, `"AGENTS.md"`, `"**/payments/*.md"` | A string: a path, a skill or MCP server name, a project file, or a glob. When a skill and an MCP server share the name, the test fails and asks you to pick `skill()` or `mcp()` |
+| `rules({ … })`, `skills({ … })` | A set, picked by owner, folder, or activation, as [Sets](#sets-rules-and-skills) shows |
+| `[a, b]` | Every one of them. With `.not`, none of them |
+| `only(x)` | x, and nothing else that loads on demand: rules by path or intent and skill bodies. Rules that always load don't count |
+| `anyOf(x)` | At least one of them |
+| `nothing()` | Nothing that loads on demand |
+
+`tokens()` takes the same x and adds the parts of the context: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"`, and `"tools"`. A list or a set gives the sum. L3 knows no system prompt, built-in tools, or MCP schemas, so on L3 `tokens()` counts rules, skills, and commands, and `tokens(mcp("jira"))` asks for a loadout of L4 or L5. `tokens.exact` is `true` only when the provider counted the tokens.
+
+Each example below says what it checks and when you need it.
+
+```ts
+// L3 – the payments rule loads for a payments file, the web rule doesn't.
+// When: you wrote a path rule and want it to reach the right code only.
+const loadout = await resolve({ files: ["app/src/main/kotlin/payments/Charge.kt"] });
+expect(loadout).loads(rule(".claude/rules/payments.md"));
+expect(loadout).not.loads(rule(".claude/rules/web.md"));
+
+// L3 – every rule of the payments team loads for payment code.
+// When: there are many rules, and a list of paths would go stale.
+expect(loadout).loads(rules({ owner: "@acme/payments", activation: "path" }));
+
+// L3 – the model sees the refunds skill by its description, but its body waits until picked.
+// When: a skill should cost a line in the listing, not its whole text.
+expect(loadout).lists(skill("refunds"));
+expect(loadout).not.loads(skill("refunds"));
+
+// L3 – the rules stay under 4,000 tokens.
+// When: you keep the instructions short as the project grows.
+expect(loadout.tokens("rules")).toBeLessThan(4_000);
+```
+
+```ts
+// L4 – a session starts without skill bodies or path rules, and jira costs under 3,000 tokens.
+// When: you watch how much context is gone before the first word.
+const loadout = await assemble();
+expect(loadout).loads(nothing());
+expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
+```
+
+```ts
+// L5 – reading the payments file brought in its instructions and the payments rule.
+// When: you check that the real harness does what L3 predicts.
+await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
+const step = await session.next();
+expect(step.added).loads(["app/src/main/kotlin/payments/AGENTS.md", rule(".claude/rules/payments.md")]);
+
+// L5 – loading the refunds skill brought in that skill and nothing else.
+// When: a skill shouldn't drag other skills or files along.
+await session.model.calls("Skill", { name: "refunds" });
+expect((await session.next()).added).loads(only(skill("refunds")));
+
+// L5 – reading the README didn't bring the payments rule.
+// When: a rule shouldn't reach files outside its zone in a live session.
+await session.model.calls("Read", { path: "README.md" });
+expect((await session.next()).added).not.loads(rule(".claude/rules/payments.md"));
+```
+
+```ts
+// L6 – refund prompts pick refunds, and only refunds, in at least 80% of the runs.
+// When: similar skills compete for the same prompts.
+expect(runs.positive).loads(only(skill("refunds")));
+
+// L6 – unrelated prompts load nothing on demand.
+// When: a skill is greedy and fires on everything.
+expect(runs.negative).loads(nothing());
+
+// L6 – nothing but refunds loads, whether refunds does or not.
+// When: only the absence of the rest matters.
+expect(runs).not.loads(skills({ except: "refunds" }));
+
+// L6 – refunds instead of payouts.
+expect(runs.positive).loads(skill("refunds"));
+expect(runs.positive).not.loads(skill("payouts"), { max: 0.2 });
+
+// L6 – prompts about issues reach the jira MCP server.
+// When: you check that the model finds the server's tools.
+expect(runs.positive).loads(mcp("jira"));
+```
+
+```ts
+// L7 – the task went through the refunds skill and only through it.
+// When: a scenario should follow the skill, not go around it.
+expect(run).loads(only(skill("refunds")));
+```
+
 ## Snapshots
 
 A snapshot holds a whole loadout, so any change to it shows up in review. `toMatchLoadoutSnapshot()` compares the loadout with the stored one:
 
 ```ts
-const l = await resolve({ cwd: "app" });
-expect(l).toMatchLoadoutSnapshot();
+const loadout = await resolve({ cwd: "app" });
+expect(loadout).toMatchLoadoutSnapshot();
 ```
 
 The first run fails with “Snapshot … isn't written yet”, because a test run never writes your files by itself. Write the snapshots on purpose and commit them:
@@ -130,17 +231,15 @@ L4 launches the real harness against ctxray's mock model and takes its first req
 
 ```ts
 test.assemble("context budget", async ({ assemble }) => {
-  const l = await assemble({ cwd: "app" });
-  expect(l.tokens.total).toBeLessThan(25_000);
-  expect(l.tokens.byMcpServer("jira")).toBeLessThan(3_000);
-  expect(l.mcp.servers).toEqual(["github", "jira"]);
-  expect(l).toMatchLoadoutSnapshot();
+  const loadout = await assemble({ cwd: "app" });
+  expect(loadout.tokens()).toBeLessThan(25_000);
+  expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
+  expect(loadout).loads([mcp("github"), mcp("jira")]);
+  expect(loadout).toMatchLoadoutSnapshot();
 });
 ```
 
-`assemble()` returns the captured loadout. On top of what L3 shows, it has `system` (the sections of the system prompt), `mcp.tools`, `duplicates`, the harness `version` and `model`, and `tokens.total`. `tokens.byMcpServer(name)` gives what one server costs once its tools load. `tokens.exact` is `true` only when a provider counted the tokens. Otherwise they're a local estimate, and the report marks them ≈.
-
-`toEqual` compares an entry list with a list of ids in order, so `["github", "jira"]` reads as the server names.
+`assemble()` returns the captured loadout. On top of what L3 shows, it has `system` (the sections of the system prompt), `mcp.tools`, `duplicates`, and the harness `version` and `model`. `tokens()` counts the whole request, and `tokens(mcp("jira"))` what one server costs once its tools load. `tokens.exact` is `true` only when a provider counted the tokens. Otherwise they're a local estimate, and the report marks them ≈.
 
 You don't need a test to hold the starting context to a limit. Each `ctxray test` with L4 in its layers launches every harness once and checks the starting context against the `maxTokens` of your [policies](Policies).
 
@@ -151,18 +250,19 @@ In L5 your test plays the model. It tells the harness to read a file, waits for 
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
   await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
-  const next = await session.nextRequest();
-  expect(next.loadout.rules).toInclude("app/src/main/kotlin/payments/AGENTS.md");
-  expect(next).toAgreeWithResolver();
+  const step = await session.next();
+  expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
+  expect(step).toAgreeWithResolver();
 });
 ```
 
-`session.model.calls(tool, input)` answers the harness's latest request with a tool call. `Read` with a `path` and `Skill` work on every harness: ctxray turns them into the harness's own tool. `session.model.says(text)` answers with text. `session.nextRequest()` waits for the request that follows, and `session.firstRequest()` returns the first one.
+`session.model.calls(tool, input)` answers the harness's latest request with a tool call. `Read` with a `path` and `Skill` work on every harness: ctxray turns them into the harness's own tool. `session.model.says(text)` answers with text. `session.next()` waits for the request that follows, and `session.first()` returns the first one.
 
-A request holds `loadout` (the captured loadout at that point), `added` (the rules and skills this request brought in), and `predicted` (what L3 expects for the same folder and the files read so far). Two matchers work on it:
+Each step is a loadout like the one `assemble()` returns, with three more fields: `added` (the rules and skills this step brought in), `predicted` (what L3 expects for the same folder and the files read so far), and `raw` (the request as the harness sent it).
 
-- `toLoadRule(rule)` checks that the rule is in context at this request. With `.not`, it checks that this request didn't bring the rule in, so a rule an earlier read loaded doesn't fail a later read.
-- `toAgreeWithResolver()` checks that the harness loaded the rules and project skills L3 predicts. When they differ, ctxray reports resolver drift: the harness changed its behaviour, and ctxray's adapter for it needs an update.
+- `expect(step).loads(x)` checks that x is in context at this step.
+- `expect(step.added).loads(x)` checks that this step brought x in. With `.not`, a rule an earlier read loaded doesn't fail a later read.
+- `expect(step).toAgreeWithResolver()` checks that the harness loaded the rules and project skills L3 predicts. When they differ, ctxray reports resolver drift: the harness changed its behaviour, and ctxray's adapter for it needs an update.
 
 `session.events()` returns the harness's own event stream, such as Claude Code's `stream-json`. `startSession({ cwd, prompt })` opens one more session in the same test. ctxray ends every session when the test body returns. A harness that exits with an error, or that tries to reach the internet past ctxray, fails the test.
 
@@ -175,24 +275,25 @@ test.resolve.each([
   { file: "app/src/main/kotlin/payments/Charge.kt", rule: ".claude/rules/payments.md" },
   { file: "app/src/main/kotlin/web/Page.kt", rule: ".claude/rules/kotlin.md" },
 ])("{rule} loads for {file}", { requires: ["pathRules"] }, async ({ file, rule, resolve }) => {
-  expect((await resolve({ files: [file] })).rules).toInclude(rule);
+  expect(await resolve({ files: [file] })).loads(rule);
 });
 ```
 
-### Rules ctxray finds for you
+### Sets: rules() and skills()
 
-A list of rule paths goes stale the day someone adds a rule. `discover.rules()` selects rules and skills by what they are instead:
+A list of rule paths goes stale the day someone adds a rule. `rules()` selects rules and instruction files by what they are instead, and `skills()` does the same for skills:
 
-| Selector | Picks |
+| Field | Picks |
 |---|---|
-| `owner` | Rules whose owner in `CODEOWNERS` matches, like `"@acme/payments"`, or a list of owners. ctxray looks in `.github/CODEOWNERS`, `.gitlab/CODEOWNERS`, `CODEOWNERS`, and `docs/CODEOWNERS` |
-| `under` | Rules inside a folder or matching a glob, relative to the project root |
+| `owner` | Those whose owner in `CODEOWNERS` matches, or a list of owners. A line `/.claude/rules/payments.md @your-org/payments` in `CODEOWNERS` makes `rules({ owner: "@your-org/payments" })` pick that rule. ctxray looks in `.github/CODEOWNERS`, `.gitlab/CODEOWNERS`, `CODEOWNERS`, and `docs/CODEOWNERS` |
+| `under` | Those inside a folder or matching a glob, relative to the project root |
 | `activation` | `always`, `path`, `intent`, or `manual`, or a list of them |
+| `except` | Leaves out a path, a skill's name, or a glob, or a list of them: `skills({ except: "refunds" })` |
 
 `.where()` narrows a selection further. The selection resolves inside each test, because which rules exist depends on the harness. A selection that matches nothing fails the test: a typo in a selector would otherwise pass as a test that checks nothing.
 
 ```ts
-const payments = discover.rules({ owner: "@acme/payments" });
+const payments = rules({ owner: "@acme/payments" });
 
 suite("payments rules", { fixture: "../payments" }, () => {
   test.resolve.each(payments.where({ activation: "path" }))(
@@ -200,24 +301,23 @@ suite("payments rules", { fixture: "../payments" }, () => {
     { requires: ["pathRules"] },
     async ({ rule, resolve }) => {
       for (const file of rule.matchingFiles({ sample: 3 })) {
-        expect((await resolve({ files: [file] })).rules).toInclude(rule);
+        expect(await resolve({ files: [file] })).loads(rule.path);
       }
       const other = rule.nonMatchingFile();
-      if (other) expect((await resolve({ files: [other] })).rules).not.toInclude(rule);
+      if (other) expect(await resolve({ files: [other] })).not.loads(rule.path);
     },
   );
 });
 ```
 
-`.each` over a rule set gives each test a `rule`. `rule.matchingFiles({ sample: 3 })` returns three project files the rule applies to, spread evenly over the list, and `rule.nonMatchingFile()` returns one it doesn't. `toInclude` takes the rule, a rule set, a path, or a list of paths.
+`.each` over `rules()` gives each test a `rule`, over `skills()` a `skill`. `rule.matchingFiles({ sample: 3 })` returns three project files the rule applies to, spread evenly over the list, and `rule.nonMatchingFile()` returns one it doesn't.
 
-The same selection works in L4 and L5. A rule set's `root` is the folder its rules live in, a good place to start the agent:
+The same sets work in L4 and L5. A set's `root` is the folder its rules live in, a good place to start the agent:
 
 ```ts
 test.assemble("always rules present in payments zone", async ({ assemble }) => {
   const always = payments.where({ activation: "always" });
-  const l = await assemble({ cwd: always.root });
-  expect(l.rules).toInclude(always);
+  expect(await assemble({ cwd: always.root })).loads(always);
 });
 ```
 
@@ -230,13 +330,13 @@ test.activate(
   "refund prompt → refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 5, requires: ["skills"] },
   ({ runs }) => {
-    expect(runs).skill("refunds").toActivate({ min: 0.5 });
-    expect(runs).skill("payouts").not.toActivate({ max: 0.5 });
+    expect(runs).loads(skill("refunds"), { min: 0.5 });
+    expect(runs).not.loads(skill("payouts"), { max: 0.5 });
   },
 );
 ```
 
-Each sample is a whole session: the harness gets the prompt and works until it stops, or until it reaches the `turns` limit and ctxray answers in the model's place. Then the body sees every run. `expect(runs).skill(name)`, `.rule(path)`, and `.anyOf(set)` count the runs that loaded the skill, the rule, or any of a set.
+Each sample is a whole session: the harness gets the prompt and works until it stops, or until it reaches the `turns` limit and ctxray answers in the model's place. Then the body sees every run. `expect(runs).loads(x)` counts the runs where the check held, and `.not.loads(x)` the runs that broke it: one that loaded any of x. A threshold goes second.
 
 L6 needs a model. With the default `mock` backend, the test shows “needs --backend replay or real” and skips. [Backends and cassettes](#backends-and-cassettes) explains both.
 
@@ -246,19 +346,19 @@ Ten runs out of ten don't prove a 90% rate. ctxray puts a 95% Wilson interval ar
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-dark.svg"><img alt="Four results on a scale from 0 to 1. 16 of 16 passes min 0.8, because the interval’s lower bound is 0.81. 14 of 16 is inconclusive: the rate 0.88 is above 0.8, but the lower bound is 0.64. 9 of 16 fails, because the rate 0.56 is below 0.8. 0 of 16 passes max 0.2, because the upper bound is 0.19. A perfect run needs 4 runs for 0.5, 16 for 0.8, 35 for 0.9, and 73 for 0.95." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-verdicts-light.svg"></picture>
 
-- `toActivate({ min })` passes when the interval's lower bound reaches `min`.
-- `.not.toActivate({ max })` passes when its upper bound stays at or under `max`.
+- `loads(x, { min })` passes when the interval's lower bound reaches `min`.
+- `.not.loads(x, { max })` passes when its upper bound stays at or under `max`.
 - The test fails when the rate itself is on the wrong side of the threshold.
 - Otherwise the samples can't tell yet, and the test is **inconclusive**. ctxray names how many samples in all would settle it if the rate held.
 
 ```text
-skill(refunds) loaded at a rate of 1.00 [0.72–1.00, 95% CI]: too few samples to tell
-  Samples in all to tell  skill(refunds): 35
+loads(skill(refunds)) held in a share of 1.00 of the runs [0.72–1.00, 95% CI]: too few samples to tell
+  Samples in all to tell  loads(skill(refunds)): 35
 ```
 
-Without a threshold, `toActivate()` means `{ min: 0.8 }` and `.not.toActivate()` means `{ max: 0.2 }`. Without `samples`, the test makes enough runs to prove them: 16 for each group of prompts, which is the single `prompt`, the `positive` list, and the `negative` list. ctxray splits a group's runs between its prompts and rounds up, so two positive prompts run 8 times each. An explicit `samples` wins and counts per prompt.
+Without a threshold, `loads(x)` on runs means `{ min: 0.8 }` and `.not.loads(x)` means `{ max: 0.2 }`. Without `samples`, the test makes enough runs to prove them: 16 for each group of prompts, which is the single `prompt`, the `positive` list, and the `negative` list. ctxray splits a group's runs between its prompts and rounds up, so two positive prompts run 8 times each. An explicit `samples` wins and counts per prompt.
 
-Count the runs before you pick a stricter threshold. Even when every run loads the skill, the lower bound reaches 0.5 at 4 runs, 0.8 at 16, 0.9 at 35, and 0.95 at 73. The [`activate`](Configuration#activate) section of the config sets the thresholds and the run count for the whole project. Raise its `min` to 0.9, and the default count grows to 35 by itself. A threshold you pass to `toActivate({ … })` still beats the config.
+Count the runs before you pick a stricter threshold. Even when every run loads the skill, the lower bound reaches 0.5 at 4 runs, 0.8 at 16, 0.9 at 35, and 0.95 at 73. The [`activate`](Configuration#activate) section of the config sets the thresholds and the run count for the whole project. Raise its `min` to 0.9, and the default count grows to 35 by itself. A threshold you pass to `loads(x, { … })` still beats the config.
 
 An inconclusive test doesn't fail the run. Sessions that broke (the harness crashed, a cassette ran out) say nothing about the model, so ctxray leaves them out of the count. When every one of them broke, the first failure becomes the test's.
 
@@ -277,9 +377,9 @@ export default {
 `corpus()` loads the file, relative to the test file, before any test runs. `runs.positive` and `runs.negative` hold the runs of each list. Each list gets its own 16 runs, so below the two positive prompts run 8 times each and the negative one 16 times:
 
 ```ts
-import { corpus, discover, expect, suite, test } from "@mairwunnx/ctxray";
+import { anyOf, corpus, expect, nothing, skills, suite, test } from "@mairwunnx/ctxray";
 
-const payments = discover.rules({ owner: "@acme/payments" });
+const payments = skills({ owner: "@acme/payments", activation: "intent" });
 const prompts = corpus("./prompts/payments.ts");
 
 suite("payments rules", { fixture: "../payments" }, () => {
@@ -287,12 +387,8 @@ suite("payments rules", { fixture: "../payments" }, () => {
     "payments intents activate payments skills",
     { positive: prompts.positive, negative: prompts.negative },
     ({ runs }) => {
-      expect(runs.positive)
-        .anyOf(payments.where({ activation: "intent" }))
-        .toActivate();
-      expect(runs.negative)
-        .anyOf(payments.where({ activation: "intent" }))
-        .not.toActivate();
+      expect(runs.positive).loads(anyOf(payments));
+      expect(runs.negative).loads(nothing());
     },
   );
 });
@@ -327,7 +423,7 @@ test.scenario(
   "a partial refund goes through the refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 3, min: 0.6, requires: ["skills"] },
   ({ run }) => {
-    expect(run.skills).toInclude("refunds");
+    expect(run).loads(skill("refunds"));
     expect(run.changed).not.toInclude("app/build.gradle.kts");
     // Tool names are the harness's own: Claude Code reads with Read, Codex with exec_command.
     expect.on("claude-code", () => expect(run.tools).toInclude("Read"));
@@ -380,8 +476,9 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
           "requires": ["pathRules"],
           "files": ["app/src/main/kotlin/payments/Charge.kt"],
           "expect": {
-            "rules": { "include": [".claude/rules/kotlin.md"], "exclude": [".claude/rules/web.md"] },
-            "tokens": { "total": { "lessThan": 25000 } }
+            "loads": { "include": [".claude/rules/kotlin.md"], "exclude": [".claude/rules/web.md"] },
+            "lists": { "include": ["refunds"] },
+            "tokens": { "total": { "lessThan": 25000 }, "of": { "rules": { "atMost": 4000 } } }
           }
         },
         {
@@ -391,7 +488,7 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
           "steps": [
             {
               "read": "app/src/main/kotlin/payments/Charge.kt",
-              "expect": { "rules": { "include": ["app/src/main/kotlin/payments/AGENTS.md"] }, "agreeWithResolver": true }
+              "expect": { "loads": { "include": ["app/src/main/kotlin/payments/AGENTS.md"] }, "agreeWithResolver": true }
             }
           ]
         },
@@ -399,7 +496,7 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
           "name": "refund prompt → refunds skill",
           "layer": "L6",
           "corpus": "./prompts/intents.json",
-          "expect": [{ "skill": "refunds", "min": 0.8, "runs": "positive" }]
+          "expect": [{ "only": ["refunds"], "min": 0.8, "runs": "positive" }, { "nothing": true, "runs": "negative" }]
         }
       ]
     }
@@ -407,7 +504,7 @@ Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tes
 }
 ```
 
-Each test names its `layer`. Lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, `commands`, `tokens`, and `snapshot`. An L5 step does one `read`, `call`, or `say` and may `expect` what the next request holds. An L6 expectation names a `skill`, `rule`, or `anyOf` with `min` or `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, `skills`, and `rules`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
+Each test names its `layer`. `loads` and `lists` are the DSL's checks as data: `include` (every one), `exclude` (none), `only`, `anyOf`, and `nothing: true`, with ids that mean what a string means in the DSL. Other lists take `include`, `exclude`, and `equal`. Numbers take `lessThan`, `atMost`, `moreThan`, and `atLeast`. L3 and L4 expect `loads`, `lists`, `commands`, `tokens` (`total`, and `of` for a part of the context or an entry, as `tokens()` takes it), and `snapshot`. An L5 step does one `read`, `call`, or `say` and may `expect` what the next request holds. An L6 expectation is one `loads` check per key, with `min` or, for `exclude`, `max`, and `runs` picks `all`, `positive`, or `negative`. L7 expects `changed`, `tools`, and `loads`. The `tests.schema.json` release asset holds the full schema, so your editor completes it.
 
 ## Running tests
 
@@ -444,11 +541,13 @@ Every cell ends with a status:
 | `test.<kind>.each(items)` | `(name, options?, body)` once per object, or once per rule of a rule set |
 | `expect(value)` | Matchers, below |
 | `expect.on(harnesses, body)` | Runs `body` only on these harnesses: one id or a list. Returns what `body` returns, so `await` it when it's async |
-| `discover.rules(selector?)` | A rule set, selected inside each test |
+| `rule(path)`, `skill(name)`, `mcp(server)` | One rule, skill, or MCP server to check. `mcp(server).tool(name)` names one of its tools |
+| `rules(selector?)`, `skills(selector?)` | A set of rules or skills, selected inside each test |
+| `only(x)`, `anyOf(x)`, `nothing()` | x and nothing else on demand, at least one of x, nothing on demand |
 | `corpus(path)` | Prompts from a module or a JSON file, relative to the test file |
 | `defineConfig(config)` | Types for `ctxray.config.ts`, see [Configuration](Configuration) |
 
-Types: `TestOptions`, `SuiteOptions`, `Rule`, `RuleSet`, `RuleSelector`, `ResolvedLoadout`, `ResolveRequest`.
+Types: `TestOptions`, `SuiteOptions`, `Item` (also `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
 ### Test kinds
 
@@ -481,7 +580,7 @@ L6 and L7 need at least one of `prompt`, `positive`, and `negative`.
 
 ### Loadouts
 
-| Field | L3 `resolve()` | L4 `assemble()`, L5 `request.loadout` |
+| Field | L3 `resolve()` | L4 `assemble()`, L5 `session.next()` |
 |---|:-:|:-:|
 | `harness` | ✓ | ✓ |
 | `cwd`, `files` | ✓ | |
@@ -492,43 +591,43 @@ L6 and L7 need at least one of `prompt`, `positive`, and `negative`.
 | `mcp.servers` | ✓ | ✓ |
 | `mcp.tools` (id `server/tool`) | | ✓ |
 | `duplicates` | | ✓ |
-| `tokens.known` | ✓ | |
-| `tokens.total`, `tokens.byMcpServer(name)`, `tokens.framing` | | ✓ |
-| `tokens.byComponent`, `tokens.exact`, `tokens.method` | ✓ | ✓ |
+| `tokens(x?)`, `tokens.exact`, `tokens.method` | ✓ | ✓ |
+| `tokens(mcp(…))`, `tokens.framing` | | ✓ |
+| `added`, `predicted`, `raw` | | L5 |
 
-Every list is an array with `.get(id)`, which finds an entry by path or name. A rule has `path`, `activation`, `reason`, and `tokens`. A skill has `name`, `path`, `builtin`, and `tokens`. L3 doesn't know the system prompt, the tools, or the MCP schemas, so `tokens.known` counts only rules, skills, and commands. ctxray's own plugin stays out of every captured list.
+Every list is an array with `.get(id)`, which finds an entry by path or name. A rule has `path`, `activation`, `reason`, and `tokens`. A skill has `name`, `path`, `builtin`, and `tokens`. L3 doesn't know the system prompt, the tools, or the MCP schemas, so its `tokens()` counts only rules, skills, and commands. ctxray's own plugin stays out of every captured list.
 
 ### Session (L5)
 
 | Member | Does |
 |---|---|
-| `firstRequest()` | The first request of the session |
-| `nextRequest()` | The request that follows the latest answer |
+| `first()` | The first step of the session |
+| `next()` | The step that follows the latest answer |
 | `model.calls(tool, input?)` | Answers with a tool call. `Read` with `path` and `Skill` work on every harness |
 | `model.says(text)` | Answers with text |
 | `events()` | The harness's own events, like Claude Code's `stream-json` and Codex's `--json` |
 | `end()` | Ends the session. ctxray calls it after the body anyway |
 
-A request has `index`, `loadout`, `added.rules`, `added.skills`, `predicted`, `raw`, and `snapshot`.
+A step is a loadout with `index`, `added` (`added.rules`, `added.skills`), `predicted`, `raw`, and `snapshot`.
 
 ### Runs (L6, L7)
 
 `runs` is an array of runs with `runs.positive` and `runs.negative`. A run has `prompt`, `sample`, `skills`, `rules`, `tools` (`{ name, input }`, oldest first), `changed`, `turns`, `cut`, `loadout`, `added` (what joined after the first request), and `error` when the session itself failed.
 
-### Rule and RuleSelector
+### Sets and items
 
 | Member | Means |
 |---|---|
-| `RuleSelector.owner` | A `CODEOWNERS` owner or a list of them |
-| `RuleSelector.under` | A folder or a glob, relative to the project root |
-| `RuleSelector.activation` | `always`, `path`, `intent`, `manual`, or a list |
-| `RuleSet.where(selector)` | A narrower set |
-| `RuleSet.rules` | The selected rules, inside a test |
-| `RuleSet.root` | The `under` folder, or the common folder of the rules |
-| `Rule.path`, `Rule.dir` | The file, and the folder it applies to |
-| `Rule.activation`, `Rule.globs` | How it loads, and its globs |
-| `Rule.matchingFiles({ sample? })` | Project files it applies to, spread evenly |
-| `Rule.nonMatchingFile()` | One project file it doesn't apply to, or `undefined` |
+| `ItemSelector.owner` | A `CODEOWNERS` owner or a list of them |
+| `ItemSelector.under` | A folder or a glob, relative to the project root |
+| `ItemSelector.activation` | `always`, `path`, `intent`, `manual`, or a list |
+| `ItemSelector.except` | A path, a skill's name, or a glob to leave out, or a list of them |
+| `ItemSet.where(selector)` | A narrower set |
+| `ItemSet.root` | The `under` folder, or the common folder of the items |
+| `Item.kind`, `Item.path`, `Item.name`, `Item.dir` | `rule` or `skill`, the file, a skill's name, and the folder it applies to |
+| `Item.activation`, `Item.globs` | How it loads, and its globs |
+| `Item.matchingFiles({ sample? })` | Project files it applies to, spread evenly |
+| `Item.nonMatchingFile()` | One project file it doesn't apply to, or `undefined` |
 
 Instructions without globs count as `always`, with globs as `path`. Skills the harness lists count as `intent`, the others as `manual`.
 
@@ -543,16 +642,15 @@ Instructions without globs count as `always`, with globs as `path`. Skills the h
 | `toBeGreaterThan(n)`, `toBeGreaterThanOrEqual(n)` | a number | |
 | `toHaveLength(n)` | anything with `length` | |
 | `toMatch(text or RegExp)` | a string | A substring or a match |
-| `toInclude(ids)` | a list | Holds every id: a path, a name, a rule, a rule set, or a list. `.not`: holds none of them |
-| `toMatchLoadoutSnapshot()` | a loadout | Equals the stored snapshot. No `.not` |
-| `toLoadRule(rule)` | an L5 request | The rule is in context. `.not`: this request didn't bring it in |
-| `toAgreeWithResolver()` | an L5 request | The harness loaded what L3 predicts. No `.not` |
-| `skill(name).toActivate({ min })` | runs | The interval's lower bound reaches `min`, by default 0.8 or the config's `activate.min` |
-| `rule(path).toActivate({ min })` | runs | The same for a rule |
-| `anyOf(set).toActivate({ min })` | runs | The same for any of a rule set or a list of paths and names |
-| `….not.toActivate({ max })` | runs | The upper bound stays at or under `max`, by default 0.2 or the config's `activate.max` |
+| `loads(x)` | a loadout, a step, `step.added`, a run | x reached the model, see [What a test asks](#what-a-test-asks-loads-lists-tokens). `.not`: none of x did |
+| `lists(x)` | the same | The model sees the skills of x by description |
+| `loads(x, { min })` | runs | The interval's lower bound of the share of runs where the check held reaches `min`, by default 0.8 or the config's `activate.min` |
+| `.not.loads(x, { max })` | runs | The upper bound of the share of runs that loaded any of x stays at or under `max`, by default 0.2 or the config's `activate.max` |
+| `toInclude(ids)` | a list | Holds every id, a path or a name. `.not`: holds none of them |
+| `toMatchLoadoutSnapshot()` | a loadout or a step | Equals the stored snapshot. No `.not` |
+| `toAgreeWithResolver()` | a step | The harness loaded what L3 predicts. No `.not` |
 
-Matchers have a `.not` form unless the table says otherwise. The activation matchers put it before `toActivate`.
+Matchers have a `.not` form unless the table says otherwise.
 
 ### Files next to your tests
 

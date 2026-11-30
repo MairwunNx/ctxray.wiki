@@ -268,7 +268,7 @@ export default defineConfig({
 `ctxray/loadout.ctxray.ts` проверяет, что каждый харнесс загружает свой корневой файл правил:
 
 ```ts
-import { expect, suite, test } from "@mairwunnx/ctxray";
+import { expect, rule, suite, test } from "@mairwunnx/ctxray";
 
 // The root rules file each harness reads.
 const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "AGENTS.md" };
@@ -276,7 +276,7 @@ const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "
 suite("loadout", () => {
   test.resolve("the root rules file loads for every file", async ({ harness, resolve }) => {
     const loadout = await resolve({ files: ["README.md"] });
-    expect(loadout.rules).toInclude(rootRules[harness]);
+    expect(loadout).loads(rule(rootRules[harness] ?? "AGENTS.md"));
   });
 });
 ```

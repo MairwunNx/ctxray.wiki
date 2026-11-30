@@ -78,7 +78,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 ### Скилл `write-tests`
 
-Когда вы просите Claude протестировать ваш `CLAUDE.md`, правила, скиллы или настройку MCP, загружается скилл `write-tests`. Он объясняет Claude API тестов от L3 до L7, матчеры, снапшоты, `discover` и `corpus` и учит выбирать самый низкий слой, который доказывает нужное. [Writing Tests](Writing-Tests-RU) — тот же материал для людей.
+Когда вы просите Claude протестировать ваш `CLAUDE.md`, правила, скиллы или настройку MCP, загружается скилл `write-tests`. Он объясняет Claude API тестов от L3 до L7, `loads`, `lists` и `tokens`, селекторы, снапшоты и `corpus` и учит выбирать самый низкий слой, который доказывает нужное. [Writing Tests](Writing-Tests-RU) — тот же материал для людей.
 
 <img alt="В ответ на просьбу написать тест Claude загружает скилл write-tests, пишет tests/checkout.ctxray.ts, запускает его и объясняет дыру, которую нашёл упавший тест." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-write-tests-ru.png">
 

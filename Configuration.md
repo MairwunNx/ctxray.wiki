@@ -177,9 +177,9 @@ export default defineConfig({
 
 ### activate
 
-The defaults of L6 Activate for every test in the project. `min` is the share of runs a skill or rule must load in for `toActivate()`, 0.8 by default. `max` is the share it may load in at most for `.not.toActivate()`, 0.2 by default. `runs` is how many runs a test without `samples` gives each group of prompts.
+The defaults of L6 Activate for every test in the project. `min` is the share of runs a skill or rule must load in for `loads()` on L6 runs, 0.8 by default. `max` is the share it may load in at most for `.not.loads()`, 0.2 by default. `runs` is how many runs a test without `samples` gives each group of prompts.
 
-Without `runs`, ctxray takes the fewest runs that can prove both thresholds: 16 for the defaults, 35 once `min` is 0.9. Fewer would leave even a model that never misses inconclusive. A threshold a test passes to `toActivate({ … })`, and the test's own `samples`, still win. [Writing Tests](Writing-Tests#the-confidence-interval) explains the interval behind these numbers.
+Without `runs`, ctxray takes the fewest runs that can prove both thresholds: 16 for the defaults, 35 once `min` is 0.9. Fewer would leave even a model that never misses inconclusive. A threshold a test passes to `loads(x, { … })`, and the test's own `samples`, still win. [Writing Tests](Writing-Tests#the-confidence-interval) explains the interval behind these numbers.
 
 ```ts
 export default defineConfig({

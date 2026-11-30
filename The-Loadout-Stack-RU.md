@@ -65,10 +65,10 @@ L3 предсказывает Loadout по файлам: какие правил
 
 ```ts
 test.resolve("payments rules attach to payment sources", { requires: ["pathRules"] }, async ({ resolve }) => {
-  const l = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
-  expect(l.rules).toInclude([".claude/rules/kotlin.md", ".claude/rules/payments.md"]);
-  expect(l.rules).not.toInclude(".claude/rules/web.md");
-  expect(l.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
+  const loadout = await resolve({ cwd: "app", files: ["app/src/main/kotlin/payments/Charge.kt"] });
+  expect(loadout).loads([".claude/rules/kotlin.md", ".claude/rules/payments.md"]);
+  expect(loadout).not.loads(".claude/rules/web.md");
+  expect(loadout.rules.get(".claude/rules/payments.md").reason).toBe("glob:**/payments/**/*.kt");
 });
 ```
 
@@ -80,11 +80,11 @@ L4 запускает настоящий харнесс на копии прое
 
 ```ts
 test.assemble("context budget", async ({ assemble }) => {
-  const l = await assemble({ cwd: "app" });
-  expect(l.tokens.total).toBeLessThan(25_000);
-  expect(l.tokens.byMcpServer("jira")).toBeLessThan(3_000);
-  expect(l.mcp.servers).toEqual(["github", "jira"]);
-  expect(l).toMatchLoadoutSnapshot();
+  const loadout = await assemble({ cwd: "app" });
+  expect(loadout.tokens()).toBeLessThan(25_000);
+  expect(loadout.tokens(mcp("jira"))).toBeLessThan(3_000);
+  expect(loadout).loads([mcp("github"), mcp("jira")]);
+  expect(loadout).toMatchLoadoutSnapshot();
 });
 ```
 
@@ -104,9 +104,9 @@ L5 ведёт сессию ход за ходом. Ваш тест играет 
 ```ts
 test.wire("nested instructions load on read", { requires: ["pathRules"] }, async ({ session }) => {
   await session.model.calls("Read", { path: "app/src/main/kotlin/payments/Charge.kt" });
-  const next = await session.nextRequest();
-  expect(next.loadout.rules).toInclude("app/src/main/kotlin/payments/AGENTS.md");
-  expect(next).toAgreeWithResolver();
+  const step = await session.next();
+  expect(step.added).loads("app/src/main/kotlin/payments/AGENTS.md");
+  expect(step).toAgreeWithResolver();
 });
 ```
 
@@ -121,8 +121,8 @@ test.activate(
   "refund prompt → refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 5, requires: ["skills"] },
   ({ runs }) => {
-    expect(runs).skill("refunds").toActivate({ min: 0.5 });
-    expect(runs).skill("payouts").not.toActivate({ max: 0.5 });
+    expect(runs).loads(skill("refunds"), { min: 0.5 });
+    expect(runs).not.loads(skill("payouts"), { max: 0.5 });
   },
 );
 ```
@@ -138,7 +138,7 @@ test.scenario(
   "a refund goes through the refunds skill",
   { prompt: "Make a partial refund of 40 EUR for order 123.", samples: 3, min: 0.6, requires: ["skills"] },
   ({ run }) => {
-    expect(run.skills).toInclude("refunds");
+    expect(run).loads(skill("refunds"));
     expect(run.changed).not.toInclude(".github/CODEOWNERS");
   },
 );

@@ -333,7 +333,7 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Finds:** Two skills of different names whose descriptions share 70% or more of their words, counted for descriptions of five words or more. The model sees both in the listing and may pick the wrong one. Skills of one name in two folders are `duplicate-skill`'s business.
 
-**Fix:** Make each description say what sets the skill apart, or merge the two skills. To check that the model now picks the right one, write an L6 test with the prompts each skill should take, as [Writing Tests](Writing-Tests) shows: `expect(runs).skill("deploy-web").toActivate()` and `expect(runs).skill("deploy-api").not.toActivate()`.
+**Fix:** Make each description say what sets the skill apart, or merge the two skills. To check that the model now picks the right one, write an L6 test with the prompts each skill should take, as [Writing Tests](Writing-Tests) shows: `expect(runs).loads(only(skill("deploy-web")))`.
 
 ## html-comment
 
