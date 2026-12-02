@@ -185,14 +185,14 @@ Memory and time grow with the files ctxray lists and the globs it matches. Every
 
 | What runs | 70,000 files, 360 rules | Android project, 90,000 files |
 |---|---|---|
-| `inspect` | 640 MB, 2.9 s | 1.0 GB, 7.8 s |
-| `test` L1–L3 with a test that resolves every file | 1.9 GB, 19 s | 2.7 GB, 29 s |
-| `test` L4–L5, one harness | 310–760 MB, 67–79 s | 1.3 GB, 134–158 s |
-| `diff` | 600 MB, 11 s | 1.3 GB, 27 s |
-| `fix` | 470 MB, 2.5 s | 1.4 GB, 45 s |
-| `fix --ai` with a recorded answer | 950 MB, 106 s | 2.2 GB, 259 s |
+| `inspect` | 620 MB, 2.7 s | 1.0 GB, 7.2 s |
+| `test` L1–L3 with a test that resolves every file | 2.0 GB, 18 s | 2.6 GB, 29 s |
+| `test` L4–L5, one harness | 310–760 MB, 38–50 s | 1.2–1.3 GB, 81–106 s |
+| `diff` | 740 MB, 11 s | 1.2 GB, 24 s |
+| `fix` | 490 MB, 2.6 s | 1.5 GB, 45 s |
+| `fix --ai` with a recorded answer | 780 MB, 67 s | 2.3 GB, 174 s |
 
-Most of the time in L4–L5 and `fix --ai` goes into the copy of the project each session works in. [`cache.globs`](Configuration#cache) trades memory for speed: `0` keeps every glob answer, which runs faster on a large repository and takes more memory.
+Each session works in its own copy of the project. On macOS ctxray clones it in about a second, on Linux `cp --reflink=auto` shares blocks on Btrfs and XFS and copies every file elsewhere. [`cache.globs`](Configuration#cache) trades memory for speed: `0` keeps every glob answer, which runs faster on a large repository and takes more memory.
 
 The executable takes 130 MB on disk. The numbers are peak memory per process on Linux arm64 in Docker, the minimums come from `docker run --memory`. macOS comes out within a few dozen megabytes of them. The large repositories were measured on macOS with an Apple M4 Max. Windows isn't measured yet.
 
