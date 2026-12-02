@@ -1,10 +1,81 @@
 [English version](CI-Integration)
 
-Место ctxray — в CI: тогда каждый merge request показывает, грузят ли ИИ-харнессы нужные правила, не вырос ли контекст и не нарушена ли политика. Здесь описаны GitHub Actions, GitLab CI и любой другой CI, который умеет запускать контейнер или shell-скрипт.
+Место ctxray — в CI: тогда каждый merge request показывает, грузят ли ИИ-харнессы нужные правила, не вырос ли контекст и не нарушена ли политика. Здесь описаны GitHub Actions, GitLab CI, Bitbucket Pipelines, Jenkins и любой другой CI, который умеет запускать контейнер или shell-скрипт.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-dark.svg"><img alt="Каждый push запускает ctxray test, слои L1–L5 на mock-модели. Pull request проигрывает записанные ответы для L6 и L7 и сравнивает контекст с базовой веткой. Ответы записываются один раз на настоящей модели и коммитятся. Еженедельная задача гоняет L6 на настоящей модели с бюджетом. Каждая задача пишет отчёты и сводку." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-light.svg"></picture>
 
 Перед началом закоммитьте два файла: конфиг и `ctxray.lock`. Lock-файл закрепляет сборки харнессов, которые запускает CI, и без него в CI падает каждый тест начиная с L4 (почему — на странице [Harnesses](Harnesses-RU#ctxraylock)).
+
+## ctxray в вашем CI
+
+Каждый кусок ниже вставляется в файл, который у вас уже есть. Закоммитьте вместе с ним `ctxray.lock`, и следующий push запустит проверки.
+
+### Свой workflow GitHub
+
+Добавьте задачу в `jobs:` своего workflow:
+
+```yaml
+  ctxray:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: MairwunNx/ctxray-action@v0
+```
+
+Задача запускает `ctxray test` рядом с вашими задачами и роняет прогон, если проверка не прошла.
+
+### Свой .gitlab-ci.yml со своими stages и rules
+
+```yaml
+include:
+  - remote: https://github.com/MairwunNx/ctxray/releases/latest/download/ctxray.gitlab-ci.yml
+
+ctxray:
+  extends: .ctxray
+  stage: test # одна из ваших stages
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+```
+
+Задача встаёт в вашу stage, запускается в merge request и на основной ветке и показывает каждую упавшую проверку в merge request.
+
+### Jenkins
+
+Добавьте stage в `stages { }` своего Jenkinsfile:
+
+```groovy
+stage('ctxray') {
+  steps {
+    sh 'curl -fsSL https://github.com/MairwunNx/ctxray/releases/latest/download/install.sh | sh'
+    sh '"$HOME/.local/bin/ctxray" test --ci --layer L1-L3'
+  }
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: '.ctxray/report/junit.xml'
+      archiveArtifacts artifacts: '.ctxray/report/**', allowEmptyArchive: true
+    }
+  }
+}
+```
+
+Stage ставит ctxray на агент, проверяет слои L1–L3, которые не запускают харнесс, и отдаёт результаты Jenkins: `--ci` нужен, потому что Jenkins не задаёт `CI`.
+
+### Bitbucket Pipelines
+
+Добавьте шаг в pipeline своего `bitbucket-pipelines.yml`:
+
+```yaml
+    - step:
+        name: ctxray
+        image: ghcr.io/mairwunnx/ctxray:runtime
+        script:
+          - ctxray test --report-dir test-results/ctxray
+        artifacts:
+          - test-results/ctxray/**
+```
+
+Шаг запускает `ctxray test` в образе ctxray, а Bitbucket показывает каждую упавшую проверку из JUnit-отчёта в `test-results/`.
 
 ## GitHub Actions
 
@@ -140,8 +211,8 @@ jobs:
 С `fix: true` action после прогона запускает [`ctxray fix`](Commands-RU#fix) и отдаёт исправленное. В основную ветку напрямую не уходит ничего:
 
 - **Pull request** получает правки текста как suggestions в одном ревью, на строках, которые он добавляет, а сводку — текстом ревью. Suggestion, которая уже стоит на своей строке, второй раз не публикуется. Перенос файла или смену кодировки suggestion не покажет, поэтому патч уходит в артефакт `ctxray-fix`.
-- **С `fix-commit: true`** pull request вместо этого получает правки коммитом в свою ветку. Выкачайте эту ветку через `ref: ${{ github.head_ref }}`: merge-коммит, который GitHub выкачивает по умолчанию, в неё не вернуть.
-- **Push в основную ветку** получает pull request из ветки `ctxray/fix`. Следующий push обновляет тот же pull request.
+- **С `fix-commit: true`** pull request вместо этого получает правки коммитом в свою ветку. Выкачайте эту ветку через `ref: ${{ github.head_ref }}`: merge-коммит, который GitHub выкачивает по умолчанию, в неё не вернуть. На коммит, который запушил токен задачи, GitHub сам workflow не запускает: pull request покажет **Approve workflows to run**.
+- **Push в основную ветку** получает pull request из ветки `ctxray/fix`. Следующий push обновляет тот же pull request. Токен откроет его, только если в настройках Actions репозитория или организации включено **Allow GitHub Actions to create and approve pull requests**.
 - **Токен без прав на запись**, например у форка, оставляет патч в артефакте `ctxray-fix`.
 
 ```yaml
@@ -250,6 +321,37 @@ ctxray-activation:
     CTXRAY_ARGS: --layer L6 --backend real --budget 5
 ```
 
+## Bitbucket Pipelines
+
+В каждом релизе есть шаблон `ctxray.bitbucket-pipelines.yml`. Подключить файл со стороны Bitbucket не умеет, поэтому скопируйте его `definitions` в свой `bitbucket-pipelines.yml` и сошлитесь на шаги из своих pipelines:
+
+```yaml
+pipelines:
+  default:
+    - step: *ctxray
+  pull-requests:
+    "**":
+      - step: *ctxray-fix
+  branches:
+    main:
+      - step: *ctxray-fix
+```
+
+Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в runtime-образе, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`.
+
+### Исправления от ctxray fix
+
+Шаг `ctxray-fix` запускает [`ctxray fix`](Commands-RU#fix). Дайте ему access token репозитория с правами `pullrequest:write` и `repository:write` в защищённой переменной `CTXRAY_FIX_TOKEN`:
+
+- **Pull request** получает комментарий с исправленным текстом на каждой добавленной им строке, которую меняет правка, а сводку — отдельным комментарием. API Bitbucket не умеет публиковать suggestion, который ревью применяет одной кнопкой, поэтому текст копируют вручную. Следующий pipeline обновляет сводку и пропускает комментарии, которые уже стоят.
+- **С `CTXRAY_FIX_COMMIT: "true"`** pull request вместо этого получает правки коммитом в свою ветку. Bitbucket вливает целевую ветку в клон pull request, поэтому шаг сначала возвращается к собственному коммиту pull request.
+- **Основная ветка** получает pull request из ветки `ctxray/fix`. Следующий pipeline его обновляет. В саму основную ветку не уходит ничего.
+- **Без `CTXRAY_FIX_TOKEN`** патч остаётся в артефактах шага: `ctxray-fix.patch` и `ctxray-fix.json`.
+- **С `CTXRAY_FIX_AI: "true"`** ИИ-харнесс берёт и то, где нужен смысл текста, через [`ctxray fix --ai`](Autofix-RU). Положите ключ в защищённую переменную с именем из `autofix.apiKeyEnv`. Модель запускается один раз за шаг.
+- **`CTXRAY_FIX_ARGS`** передаёт `ctxray fix` ещё аргументы, например `--harness codex`.
+
+Для pull request из форка Bitbucket pipelines не запускает, поэтому форк исправлений не получает.
+
 ## Любой другой CI
 
 Везде работают два способа: Docker-образы или `install.sh`.
@@ -270,7 +372,7 @@ ctxray test
 2. Сохраняйте `.ctxray/report/` как артефакт, а `.ctxray/report/junit.xml` отдайте в просмотр тестов вашего CI.
 3. Убедитесь, что CI задаёт `CI`, или передайте `--ci` ([ниже](#что-меняется-в-ci)).
 
-**Исправления.** `ctxray fix --json` печатает результат по [схеме `fix`](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json): находки, изменённые файлы, `suggestions` — диапазоны строк и их новый текст — и `summary` в Markdown. С `--dry-run --base <rev>` suggestions остаются только на строках, которые изменение добавляет относительно этой ревизии, — их примет ревью. Патч — это `git diff` после `ctxray fix`. Для Bitbucket и остальных готовой задачи пока нет: публикуйте suggestions через API своей платформы и дайте ей отдельный токен, как `CTXRAY_FIX_TOKEN` в GitLab.
+**Исправления.** `ctxray fix --json` печатает результат по [схеме `fix`](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json): находки, изменённые файлы, `suggestions` — диапазоны строк и их новый текст — и `summary` в Markdown. С `--dry-run --base <rev>` suggestions остаются только на строках, которые изменение добавляет относительно этой ревизии, — их примет ревью. Патч — это `git diff` после `ctxray fix`. Для Jenkins и остальных готовой задачи пока нет: публикуйте suggestions через API своей платформы и дайте ей отдельный токен, как `CTXRAY_FIX_TOKEN` в GitLab.
 
 ## Что меняется в CI
 
