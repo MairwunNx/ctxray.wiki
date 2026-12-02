@@ -158,13 +158,12 @@ The release also carries `ctxray.cdx.json`, a CycloneDX SBOM of the dependencies
 
 ## System requirements
 
-ctxray runs on macOS, Linux, and Windows, on x64 and arm64. It needs **1 GB of memory**, enough for every layer and every harness with room to spare. The tightest that still works is 768 MB, or 512 MB without Gemini CLI.
+ctxray runs on macOS, Linux, and Windows, on x64 and arm64. A project of usual size needs **1 GB of memory**, enough for every layer and every harness with room to spare. The tightest that still works is 768 MB, or 512 MB without Gemini CLI. A repository of 70,000 files or more wants up to 3 GB, as [the table for large repositories](#large-repositories) shows.
 
 | What runs | Memory | Time |
 |---|---|---|
 | `inspect` and `test` L1–L3 for Claude Code, a small project | 110 MB | 0.1 s |
 | The same for all five harnesses | 380 MB | 0.4 s |
-| All five harnesses on a monorepo of 87,000 files | 620 MB | 5 s |
 
 Gemini CLI costs the most: ctxray counts its tokens with the Gemma vocabulary, and loading it takes about 300 MB. The other harnesses count with o200k, which fits in a few megabytes.
 
@@ -180,7 +179,22 @@ L4–L7 launch the harness itself, and its memory adds to ctxray's own:
 
 ctxray runs one session at a time. An L6 or L7 test with [`concurrency`](Configuration#concurrency) above 1 runs several side by side, and each extra one adds a session from the table: `concurrency: 4` with OpenCode wants about 2.5 GB.
 
-The executable takes 130 MB on disk. The numbers are peak memory per process on Linux arm64 in Docker, the minimums come from `docker run --memory`. macOS comes out within a few dozen megabytes of them. Windows isn't measured yet.
+### Large repositories
+
+Memory and time grow with the files ctxray lists and the globs it matches. Every row covers all five harnesses, except L4–L5, which runs one:
+
+| What runs | 70,000 files, 360 rules | Android project, 90,000 files |
+|---|---|---|
+| `inspect` | 640 MB, 2.9 s | 1.0 GB, 7.8 s |
+| `test` L1–L3 with a test that resolves every file | 1.9 GB, 19 s | 2.7 GB, 29 s |
+| `test` L4–L5, one harness | 310–760 MB, 67–79 s | 1.3 GB, 134–158 s |
+| `diff` | 600 MB, 11 s | 1.3 GB, 27 s |
+| `fix` | 470 MB, 2.5 s | 1.4 GB, 45 s |
+| `fix --ai` with a recorded answer | 950 MB, 106 s | 2.2 GB, 259 s |
+
+Most of the time in L4–L5 and `fix --ai` goes into the copy of the project each session works in. [`cache.globs`](Configuration#cache) trades memory for speed: `0` keeps every glob answer, which runs faster on a large repository and takes more memory.
+
+The executable takes 130 MB on disk. The numbers are peak memory per process on Linux arm64 in Docker, the minimums come from `docker run --memory`. macOS comes out within a few dozen megabytes of them. The large repositories were measured on macOS with an Apple M4 Max. Windows isn't measured yet.
 
 ## Your first session
 
