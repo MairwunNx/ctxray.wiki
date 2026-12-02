@@ -218,7 +218,7 @@ To find the fixtures, `types` loads your test files the way `ctxray test` does. 
 
 Compares what L3 predicts at the project root on another revision with the working tree. It shows rules by path, listed skills by name, and MCP servers and commands by their presence.
 
-With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. Every report from 0.1.1 on keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. A report of 0.1.0 holds no loadout, so `diff` says so and exits with 2.
+With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. Every report from 0.99.0 on keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. A report of 0.1.0 holds no loadout, so `diff` says so and exits with 2.
 
 Besides the terminal view, `diff` writes `diff.json` for scripts and `diff.html` for people into the report folder, next to a test run's `report.json`.
 
