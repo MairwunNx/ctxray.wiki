@@ -55,7 +55,9 @@ Each run overwrites the files, and `allure` empties `allure-results/` first. `ct
 
 `index.html` is one self-contained file: styles, script, data, and messages are inside it. Open it from disk, attach it to a pipeline as an artifact, or mail it. It needs no server and no network.
 
-The report has tabs: Overview, Tests, Context, and, when the run has them, Activation (the statistics of L6 and L7), Coverage, and Diff (with `--base`). A link like `index.html#context` opens a tab directly, and the hash names are `overview`, `tests`, `context`, `evals`, `coverage`, `diff`. Your choice of tab, harness, theme, and language stays in the browser's local storage.
+The report opens on its Summary: what failed, each with its cause in one line, then a line per harness and the skipped checks. A click on a failure opens its details. The other screens are Tests (the matrix of tests and harnesses, problems first), Loadout (what one harness got into its context and why, with the rules and skills no test looked at marked), Compare (what each harness gets, side by side, and the change against `--base`), and, when the run has rates, Activation (the statistics of L6 and L7). Every count in the report is of checks: a check is one test on one harness.
+
+A link like `index.html#context` opens a screen directly. The hash names are `overview`, `tests`, `context`, `diff`, and `evals`, and the old `coverage` opens the loadout. Your choice of screen, harness, theme, and language stays in the browser's local storage.
 
 ### Report languages
 
