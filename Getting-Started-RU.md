@@ -95,21 +95,18 @@ apk add libstdc++ libgcc
 
 ### Docker
 
-На `ghcr.io/mairwunnx/ctxray` лежат два образа, для `linux/amd64` и `linux/arm64`:
+Один образ на `ghcr.io/mairwunnx/ctxray`, для `linux/amd64` и `linux/arm64`, запускает любую команду и любой слой. В нём ctxray, git, Node и ripgrep. Его теги — `latest` и `<version>`. Старые теги `runtime` и `<version>-runtime` ведут на тот же образ.
 
-| Тег | Что внутри | Для чего |
-|---|---|---|
-| `latest`, `<version>` | только исполняемый файл, на distroless | `ctxray inspect` и слои L1–L3 |
-| `runtime`, `<version>-runtime` | плюс git и Node | слои L4 и выше, которые запускают харнессы |
-
-Смонтируйте проект в `/work`, рабочую папку образов:
+Смонтируйте проект в `/work`, рабочую папку образа:
 
 ```sh
 docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray inspect
-docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray:runtime test
+docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
 ```
 
-Сами харнессы в образах не лежат никогда: ctxray ставит те, что закреплены в вашем `ctxray.lock`. Как собрать с ними свой образ для CI, описано на странице [CI Integration](CI-Integration-RU).
+**Codex нужен `--security-opt seccomp=unconfined`.** Codex запускает каждую команду в собственной песочнице на bubblewrap, а ей нужен user namespace. Стандартный профиль seccomp в Docker его запрещает, поэтому без этой опции ни одна команда Codex не выполняется, и его тесты L5–L7 падают на исправных скиллах. ctxray называет отказ песочницы под таким тестом, а `ctxray doctor`, запущенный в контейнере, проверяет это заранее. Остальным харнессам опция не нужна. Песочницей вокруг прогона остаётся сам контейнер.
+
+Сами харнессы в образе не лежат никогда: ctxray ставит те, что закреплены в вашем `ctxray.lock`. Как собрать с ними свой образ для CI, описано на странице [CI Integration](CI-Integration-RU).
 
 ### Архивы релиза и машины без интернета
 

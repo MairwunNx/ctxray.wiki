@@ -500,6 +500,8 @@ ctxray test --backend replay
 
 A replay runs the harness for real and answers each turn from the tape. When the harness goes another way than it did while recording, the run fails with a cassette miss, which usually means the harness or your files changed. Record again with `--backend real --record`.
 
+A recording also keeps a fingerprint of the files the harness can load: rules and their imports, each skill's whole folder, commands, and MCP configs. When one of them changes, the test fails before the harness starts and names the files, so a cassette never passes on answers to an older text. A cassette recorded before ctxray kept fingerprints still plays, and the run's summary counts it.
+
 A real run reads the provider key from `CTXRAY_UPSTREAM_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`, and stops spending at the budget. [Configuration](Configuration) covers `upstream`, `budget`, `prices`, and named backends, and [Enterprise](Enterprise) covers gateways.
 
 ## Declarative tests

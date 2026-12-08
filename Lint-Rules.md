@@ -282,7 +282,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** error
 
-**Finds:** A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value.
+**Finds:** A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value. A password in a URL to this machine or to a compose service, like `postgres://postgres:postgres@localhost:5432/db`, shows how to run the tests and stays quiet. Traces and reports still hide it.
 
 **Fix:** Remove the secret from the file and revoke it: it may already sit in the git history. Let the agent read it from an environment variable instead.
 
@@ -459,3 +459,13 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 **Finds:** A file some harnesses of the run read and others don't, with nothing they read saying the same.
 
 **Fix:** Give every harness of the run the same instructions, for example AGENTS.md for all and a CLAUDE.md that imports it with `@AGENTS.md`. When the difference is on purpose, set `ignoreHarnessDifferences: true`.
+
+A plugin gives Claude Code skills ctxray doesn't see: it installs into `~/.claude`, outside the project. When Claude Code gets the `capsa*` skills from a plugin and the other harnesses from `.agents/skills`, quiet the difference for those skills only:
+
+```ts
+lint: {
+  overrides: [{ include: [".agents/skills/capsa*/**"], harnesses: ["claude-code"], rules: { "harness-differences": "off" } }],
+},
+```
+
+The finding about a skills folder counts each skill on its own, so the other skills of the folder still raise it.

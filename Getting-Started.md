@@ -95,21 +95,18 @@ On macOS under Rosetta, the script installs the native Apple silicon build, whic
 
 ### Docker
 
-Two images live on `ghcr.io/mairwunnx/ctxray`, for `linux/amd64` and `linux/arm64`:
+One image on `ghcr.io/mairwunnx/ctxray`, for `linux/amd64` and `linux/arm64`, runs every command and every layer. It holds ctxray, git, Node, and ripgrep. Its tags are `latest` and `<version>`. The older `runtime` and `<version>-runtime` tags point at the same image.
 
-| Tag | What's inside | For |
-|---|---|---|
-| `latest`, `<version>` | the executable alone, on distroless | `ctxray inspect` and layers L1–L3 |
-| `runtime`, `<version>-runtime` | plus git and Node | layers L4 and up, which launch harnesses |
-
-Mount your project at `/work`, the images' working folder:
+Mount your project at `/work`, the image's working folder:
 
 ```sh
 docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray inspect
-docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray:runtime test
+docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
 ```
 
-The images never carry the harnesses themselves: ctxray installs the ones your `ctxray.lock` pins. To bake them into your own CI image, see [CI Integration](CI-Integration).
+**Codex needs `--security-opt seccomp=unconfined`.** Codex runs each command in a sandbox of its own, built on bubblewrap, and that sandbox needs a user namespace. Docker's default seccomp profile forbids one, so without the option no command of Codex runs, and its L5 to L7 tests fail on skills that are fine. ctxray names the sandbox's refusal under such a test, and `ctxray doctor` run in the container checks for it up front. The other harnesses don't need the option. The container itself stays the sandbox around the run.
+
+The image never carries the harnesses themselves: ctxray installs the ones your `ctxray.lock` pins. To bake them into your own CI image, see [CI Integration](CI-Integration).
 
 ### Release archives and offline machines
 

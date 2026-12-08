@@ -68,7 +68,7 @@ Stage ставит ctxray на агент, проверяет слои L1–L3, 
 ```yaml
     - step:
         name: ctxray
-        image: ghcr.io/mairwunnx/ctxray:runtime
+        image: ghcr.io/mairwunnx/ctxray
         script:
           - ctxray test --report-dir test-results/ctxray
         artifacts:
@@ -263,11 +263,11 @@ ctxray:
 
 ### Что делает шаблон
 
-Job `.ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе `ghcr.io/mairwunnx/ctxray:<version>-runtime`, где есть ctxray, git и Node. Он сохраняет `.ctxray/report/` как артефакт, даже если job упал, и отдаёт `junit.xml` в GitLab как JUnit-отчёт. GitLab показывает каждый упавший тест в сводке тестов merge request.
+Job `.ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе `ghcr.io/mairwunnx/ctxray:<version>`, где есть ctxray, git, Node и ripgrep. Он сохраняет `.ctxray/report/` как артефакт, даже если job упал, и отдаёт `junit.xml` в GitLab как JUnit-отчёт. GitLab показывает каждый упавший тест в сводке тестов merge request.
 
 | Переменная | По умолчанию | Что делает |
 |---|---|---|
-| `CTXRAY_IMAGE` | `ghcr.io/mairwunnx/ctxray:<version>-runtime` | Образ, в котором идёт job. Укажите зеркало в своём реестре или образ с харнессами внутри |
+| `CTXRAY_IMAGE` | `ghcr.io/mairwunnx/ctxray:<version>` | Образ, в котором идёт job. Укажите зеркало в своём реестре или образ с харнессами внутри |
 | `CTXRAY_ARGS` | пусто | Дополнительные аргументы `ctxray test`, например `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | Кеш харнессов. GitLab кеширует только внутри папки проекта |
 
@@ -356,7 +356,7 @@ pipelines:
 
 Везде работают два способа: Docker-образы или `install.sh`.
 
-**Образ.** Запускайте job в `ghcr.io/mairwunnx/ctxray:<version>-runtime` для L4 и выше или в `ghcr.io/mairwunnx/ctxray:<version>`, если нужны только L1–L3. Entrypoint образа — `ctxray`, поэтому сбросьте его там, где CI выполняет скрипт внутри контейнера. Теги перечислены в [Getting Started](Getting-Started-RU#docker).
+**Образ.** Запускайте job в `ghcr.io/mairwunnx/ctxray:<version>`: он запускает все слои. Entrypoint образа — `ctxray`, поэтому сбросьте его там, где CI выполняет скрипт внутри контейнера. Теги перечислены в [Getting Started](Getting-Started-RU#docker).
 
 **Скрипт.** Закрепите версию, чтобы каждый запуск ставил одну и ту же сборку:
 
@@ -413,7 +413,7 @@ Action делает именно это, когда `cache` равен `true`. �
 docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 ```
 
-Файл начинается с `ghcr.io/mairwunnx/ctxray:<version>-runtime`, копирует `ctxray.config.ts` и `ctxray.lock` и запускает `ctxray harness install --frozen` в `/opt/ctxray/harnesses`, которую указывает в `CTXRAY_CACHE_DIRS`. Если ваш конфиг — файл `.jsonc` или расширяет другие файлы, поправьте строку `COPY`. Харнессы приходят из вашего реестра по вашим лицензиям: собственные образы ctxray их никогда не содержат.
+Файл начинается с `ghcr.io/mairwunnx/ctxray:<version>`, копирует `ctxray.config.ts` и `ctxray.lock` и запускает `ctxray harness install --frozen` в `/opt/ctxray/harnesses`, которую указывает в `CTXRAY_CACHE_DIRS`. Если ваш конфиг — файл `.jsonc` или расширяет другие файлы, поправьте строку `COPY`. Харнессы приходят из вашего реестра по вашим лицензиям: собственные образы ctxray их никогда не содержат.
 
 Пересобирайте образ при каждом изменении `ctxray.lock`. Затем направьте на него CI: `CTXRAY_IMAGE` в GitLab, `container:` в GitHub, образ job в остальных.
 

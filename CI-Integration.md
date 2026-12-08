@@ -68,7 +68,7 @@ Add the step to a pipeline of your `bitbucket-pipelines.yml`:
 ```yaml
     - step:
         name: ctxray
-        image: ghcr.io/mairwunnx/ctxray:runtime
+        image: ghcr.io/mairwunnx/ctxray
         script:
           - ctxray test --report-dir test-results/ctxray
         artifacts:
@@ -263,11 +263,11 @@ ctxray:
 
 ### What the template does
 
-The `.ctxray` job runs `ctxray test $CTXRAY_ARGS` in the image `ghcr.io/mairwunnx/ctxray:<version>-runtime`, which holds ctxray, git, and Node. It keeps `.ctxray/report/` as an artifact, even when the job fails, and hands `junit.xml` to GitLab as a JUnit report. GitLab then shows each failed test in the merge request's test summary.
+The `.ctxray` job runs `ctxray test $CTXRAY_ARGS` in the image `ghcr.io/mairwunnx/ctxray:<version>`, which holds ctxray, git, Node, and ripgrep. It keeps `.ctxray/report/` as an artifact, even when the job fails, and hands `junit.xml` to GitLab as a JUnit report. GitLab then shows each failed test in the merge request's test summary.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CTXRAY_IMAGE` | `ghcr.io/mairwunnx/ctxray:<version>-runtime` | The image the job runs in. Point it at your registry's mirror, or at an image with the harnesses inside |
+| `CTXRAY_IMAGE` | `ghcr.io/mairwunnx/ctxray:<version>` | The image the job runs in. Point it at your registry's mirror, or at an image with the harnesses inside |
 | `CTXRAY_ARGS` | empty | Extra arguments to `ctxray test`, like `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | The harness cache. GitLab caches only inside the project's folder |
 
@@ -356,7 +356,7 @@ Bitbucket doesn't start pull request pipelines for a pull request from a fork, s
 
 Two ways work everywhere: the Docker images, or `install.sh`.
 
-**The image.** Run the job in `ghcr.io/mairwunnx/ctxray:<version>-runtime` for L4 and up, or in `ghcr.io/mairwunnx/ctxray:<version>` for L1–L3 alone. The image's entrypoint is `ctxray`, so reset it where your CI runs a script inside the container. [Getting Started](Getting-Started#docker) lists the tags.
+**The image.** Run the job in `ghcr.io/mairwunnx/ctxray:<version>`: it runs every layer. The image's entrypoint is `ctxray`, so reset it where your CI runs a script inside the container. [Getting Started](Getting-Started#docker) lists the tags.
 
 **The script.** Pin the version, so every run installs the same build:
 
@@ -413,7 +413,7 @@ A runner that may not reach npm, or a pipeline that shouldn't wait for downloads
 docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 ```
 
-The file starts from `ghcr.io/mairwunnx/ctxray:<version>-runtime`, copies `ctxray.config.ts` and `ctxray.lock`, and runs `ctxray harness install --frozen` into `/opt/ctxray/harnesses`, which it names in `CTXRAY_CACHE_DIRS`. If your config is a `.jsonc` file or extends other files, change the `COPY` line to match. The harnesses come from your registry under your licences: ctxray's own images never carry them.
+The file starts from `ghcr.io/mairwunnx/ctxray:<version>`, copies `ctxray.config.ts` and `ctxray.lock`, and runs `ctxray harness install --frozen` into `/opt/ctxray/harnesses`, which it names in `CTXRAY_CACHE_DIRS`. If your config is a `.jsonc` file or extends other files, change the `COPY` line to match. The harnesses come from your registry under your licences: ctxray's own images never carry them.
 
 Rebuild the image whenever `ctxray.lock` changes. Then point CI at it: `CTXRAY_IMAGE` on GitLab, `container:` on GitHub, the job image elsewhere.
 
