@@ -103,7 +103,7 @@ Codex has no path rules, so `Charge.kt` adds nothing: both `AGENTS.md` files loa
 
 Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes and says what the fix does. It works like `biome check --write`: it edits your working tree, and with `--dry-run` it shows the diff and writes nothing. No model and no network take part.
 
-Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
+Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. A policy is the exception: when a fix gives a harness the files the others read, like `GEMINI.md` → `CLAUDE.md`, and the harness then breaks a budget like `rules-budget`, the fix stays, and the report names the harness and the policy. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
 
 | Option | Meaning |
 |---|---|
