@@ -196,7 +196,13 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Fixed by [`ctxray fix --ai`](Autofix):** merges the two texts into one that keeps every requirement of both, when the skills do the same job.
 
-**Finds:** Two skills with one name and different text that one harness reads together: in one folder, or in two skill roots of the same project, like `.claude/skills/deploy` and `.agents/skills/deploy`, which Cursor CLI and OpenCode both read. Depending on the harness, the model gets one of them or both under one name, and the two drift apart on the next edit. A symlink from one root to the other, or a copy with the same text, counts as one skill.
+**Finds:** Two skills with different text that one harness takes for one, and says what that harness does with them:
+
+- **One hides the other.** Claude Code lists the skill nearer the folder the agent starts in. Gemini CLI takes `.agents/skills` over `.gemini/skills`, and in one folder the first by path. Cursor CLI keeps one skill per folder under `skills/`, from `.cursor`, then `.claude`, `.codex`, `.grok`, and `.agents`, whatever their `name` says.
+- **Both show under one name.** Codex lists every copy. So does Cursor CLI for two folders that give one `name`. The model can't tell them apart.
+- **Chance picks one.** OpenCode reads every SKILL.md at once and keeps the one read last.
+
+The two texts also drift apart on the next edit. A symlink from one root to the other, or a copy with the same text, counts as one skill.
 
 **Fix:** Keep one copy and link the other root to it: `ln -s ../../.agents/skills/deploy .claude/skills/deploy`. Or rename one of the skills when they really do different things.
 
@@ -208,7 +214,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Fixed by [`ctxray fix --ai`](Autofix):** lets CLAUDE.md or GEMINI.md import the other file where the harness reads imports.
 
-**Finds:** Two instruction files with the same text, which the model reads twice.
+**Finds:** Two instruction files with the same text, which the model reads twice. A symlink and its target are one file, except for Cursor CLI's `.mdc` rules: Cursor CLI loads a link and its target both, and the finding names the link.
 
 **Fix:** Keep the text in one file. When two harnesses need it, let CLAUDE.md import AGENTS.md with `@AGENTS.md` instead of a copy.
 

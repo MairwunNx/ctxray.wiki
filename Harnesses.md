@@ -143,7 +143,7 @@ ctxray emulates OpenCode 1.19.
 
 **Below the start folder.** Each folder between the start folder and a touched file adds its first context file, as `path`.
 
-**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, in subfolders too, from the start folder up to the root. A deeper skill hides a skill of the same name above it. `name` and a `description` string are required: `description: ""` passes, a bare `description:` doesn't.
+**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, in subfolders too, from the start folder up to the root. Of skills that share a name, OpenCode lists one, and chance picks which: it reads every SKILL.md at once, and the read that ends last wins. ctxray lists every copy, marked “one of them, picked by chance”, and L4 accepts any of them. `name` and a `description` string are required: `description: ""` passes, a bare `description:` doesn't.
 
 **Commands.** `.opencode/command/` or `.opencode/commands/` (`**/*.md`), plus `command` entries in the config (`template`, `description`). OpenCode expands them itself and never lists them.
 
