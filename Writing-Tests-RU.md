@@ -84,7 +84,7 @@ test.resolve("instructions of the app load in app", async ({ resolve }) => {
 Тело теста получает и `harness` — id харнесса, на котором оно выполняется. `ctxray init` так выбирает корневой файл каждого харнесса:
 
 ```ts
-const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "AGENTS.md" };
+const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "AGENTS.md", "gemini-cli": "GEMINI.md" };
 
 suite("loadout", () => {
   test.resolve("the root rules file loads for every file", async ({ harness, resolve }) => {

@@ -460,6 +460,8 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 
 **Fix:** Give every harness of the run the same instructions, for example AGENTS.md for all and a CLAUDE.md that imports it with `@AGENTS.md`. When the difference is on purpose, set `ignoreHarnessDifferences: true`.
 
+**Fixed by `ctxray fix`:** gives a harness that misses a file a symlink to it under the name the harness reads, like `GEMINI.md` → `CLAUDE.md`, and gives it the skills it misses through a link from a skills folder it reads, like `.agents/skills` → `../.claude/skills`. In a repository the link goes straight into git's index. When a file with text of its own already holds that name, you decide which text stays, and the finding stays too. Rules in one harness's own format, like `.claude/rules`, stay as they are.
+
 A plugin gives Claude Code skills ctxray doesn't see: it installs into `~/.claude`, outside the project. When Claude Code gets the `capsa*` skills from a plugin and the other harnesses from `.agents/skills`, quiet the difference for those skills only:
 
 ```ts

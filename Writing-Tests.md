@@ -84,7 +84,7 @@ test.resolve("instructions of the app load in app", async ({ resolve }) => {
 The body also gets `harness`, the id of the harness it runs on. `ctxray init` uses it to pick each harness's root file:
 
 ```ts
-const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "AGENTS.md" };
+const rootRules: Record<string, string> = { "claude-code": "CLAUDE.md", codex: "AGENTS.md", "gemini-cli": "GEMINI.md" };
 
 suite("loadout", () => {
   test.resolve("the root rules file loads for every file", async ({ harness, resolve }) => {
