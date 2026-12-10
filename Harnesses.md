@@ -212,7 +212,7 @@ L4 and up launch the harness (see [The Loadout Stack](The-Loadout-Stack)). ctxra
 2. Each session gets its own folder with `work`, `home`, `tmp`, `bin`, and `logs`. The harness sees `HOME`, `TMPDIR`, and the `XDG_*` folders there, `TERM=dumb`, `LANG=en_US.UTF-8`, and `TZ=UTC`. A `security` shim in `bin` keeps it away from the macOS keychain.
 3. An egress guard sits in `HTTPS_PROXY`, `HTTP_PROXY`, and `ALL_PROXY`. It refuses and records every connection, so model traffic can only reach ctxray's proxy.
 4. On macOS, `sandbox-exec` denies writes outside the run folder. Other systems have no sandbox: run L4 and up in a container, as CI does.
-5. Stdio MCP servers are wrapped in ctxray's shim, and HTTP servers go through the proxy. Both keep a log of what the server said, so ctxray counts each tool's schema.
+5. Stdio MCP servers are wrapped in ctxray's shim, and HTTP servers go through the proxy. Both keep a log of what the server said, so ctxray counts each tool's schema. The entry keeps its shape on the way: a server the harness refuses, like one with a number in `args` for Cursor CLI, is missing from the run too, and a server whose `args` aren't a list starts as you wrote it, without the shim.
 
 ### Your user-level files
 
