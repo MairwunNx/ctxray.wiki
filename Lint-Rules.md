@@ -128,7 +128,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** error
 
-**Finds:** An MCP server with neither `command` nor `url`.
+**Finds:** An MCP server with neither `command` nor `url`. In `.cursor/mcp.json` such a server costs more than itself: Cursor CLI then loads no server from the file (see [mcp-config](#mcp-config)).
 
 **Fix:** Give the server a `command` to start it over stdio, or a `url` to reach it over HTTP.
 
@@ -378,6 +378,16 @@ Claude Code, Gemini CLI, and OpenCode start such a server, but they rename it to
 Claude Code reads the server in a permission rule like `mcp__a__b__find` only up to the first `__`. For a server that reaches the model as `a__b` or `e_`, the rule `mcp__a__b` doesn't allow its tools, and a deny for `mcp__a` blocks them. A rule that names the whole tool still works.
 
 **Fix:** Rename the server, and the places that name it, to Latin letters, digits, `_`, and `-`, so that no two servers differ only in `-`, `.`, or `_`. Keep `__` out of a Claude Code server's name, and don't end it with `_`.
+
+## mcp-config
+
+**Default:** error
+
+**Finds:** An entry of an MCP config the harness drops without a word. Cursor CLI checks the whole `.cursor/mcp.json` against its schema, and when one server breaks it, Cursor CLI loads no server from the file, the good ones included. A server breaks it with a `type` other than `stdio`, `http`, or `sse`, with `args` or `enabledTools` that aren't a list of strings, with a value in `env` or `headers` that isn't a string, with `executionTarget` other than `box` or `desktop`, with `skills` other than `approve`, `auto`, or `disabled`, or with `placement` other than `server` or `client`. Keys Cursor CLI doesn't know don't matter.
+
+Claude Code skips a server in `.mcp.json` with a `type` it doesn't know, like `local`, and a server with a `url` but no `type`: it takes that one for a stdio server and finds no `command`. Servers under `servers` instead of `mcpServers` don't load at all. In a `-p` run, as in CI, nothing says so.
+
+**Fix:** Write the field the way the message says: `"args": ["server.js", "8080"]` instead of a number, `"type": "http"` next to a `url` for Claude Code, and `mcpServers` as the key that holds the servers.
 
 ## encoding
 
