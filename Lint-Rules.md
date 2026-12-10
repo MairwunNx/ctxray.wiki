@@ -367,6 +367,14 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fix:** Fix the path, add `cwd` when the script lives in a subfolder, or commit the missing file. For a program started directly, `chmod +x` it and commit.
 
+## mcp-name
+
+**Default:** error when Codex won't start the server, warning when two names meet
+
+**Finds:** An MCP server in `[mcp_servers]` of `.codex/config.toml` whose name Codex rejects or renames. Codex starts a server only when its name holds Latin letters, digits, and `_ - . : @ /`. A server like `my docs`, `my+docs`, or `dök` never starts, and only Codex's log says why. The model calls a server by its name with every character outside `[a-zA-Z0-9_]` turned into `_`: `my-docs` becomes `mcp__my_docs`. When two servers meet at the same name, like `my-docs` and `my_docs`, Codex adds a hash to each, `mcp__my_docs_21d62fbaf217`, and a prompt that names `mcp__my_docs` reaches neither. A server with `enabled = false` stays out.
+
+**Fix:** Rename the server, and the places that name it, to Latin letters, digits, `_`, and `-`, so that no two servers differ only in `-`, `.`, or `_`.
+
 ## encoding
 
 **Default:** error
