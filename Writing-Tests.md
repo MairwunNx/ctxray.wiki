@@ -240,7 +240,7 @@ An L3 snapshot keeps each rule with its activation, reason, and tokens, each ski
      Changed  tokens › rules  115 → 132
 ```
 
-An L4 or L5 snapshot keeps names only: system prompt sections, rules, skills, MCP servers with their tools, and commands. Captured token counts move with the date and the paths in the request, the names don't.
+An L4 or L5 snapshot keeps names only: system prompt sections, rules, skills, MCP servers with their tools, and commands. Captured token counts move with the date and the paths in the request, the names don't. OpenCode lists one of several skills with the same name, and chance picks which. For such a skill the snapshot keeps every copy, so another pick still matches, and a path outside them doesn't.
 
 ## L4: the context a session starts with
 
