@@ -369,11 +369,15 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 ## mcp-name
 
-**Default:** error when Codex won't start the server, warning when two names meet
+**Default:** error when Codex won't start the server, warning when two names meet or a Claude Code permission rule can't name the server
 
 **Finds:** An MCP server in `[mcp_servers]` of `.codex/config.toml` whose name Codex rejects or renames. Codex starts a server only when its name holds Latin letters, digits, and `_ - . : @ /`. A server like `my docs`, `my+docs`, or `dök` never starts, and only Codex's log says why. The model calls a server by its name with every character outside `[a-zA-Z0-9_]` turned into `_`: `my-docs` becomes `mcp__my_docs`. When two servers meet at the same name, like `my-docs` and `my_docs`, Codex adds a hash to each, `mcp__my_docs_21d62fbaf217`, and a prompt that names `mcp__my_docs` reaches neither. A server with `enabled = false` stays out.
 
-**Fix:** Rename the server, and the places that name it, to Latin letters, digits, `_`, and `-`, so that no two servers differ only in `-`, `.`, or `_`.
+Claude Code, Gemini CLI, and OpenCode start such a server, but they rename it too. Claude Code and OpenCode turn every character outside `[a-zA-Z0-9_-]` into `_`, Gemini CLI every character outside `[a-zA-Z0-9_.:-]`. So `my.docs` and `my_docs` give the model their tools under one prefix: `mcp__my_docs__` in Claude Code, `my_docs_` in OpenCode. Gemini CLI adds `mcp_` only to a name that doesn't start with it, so `docs` and `mcp_docs` meet there as well. Of two tools with the same name the model gets one, and which server's changes from run to run. The other tools of both servers stay. ctxray compares the servers of one file: `.mcp.json`, `.gemini/settings.json`, or `opencode.json`.
+
+Claude Code reads the server in a permission rule like `mcp__a__b__find` only up to the first `__`. For a server that reaches the model as `a__b` or `e_`, the rule `mcp__a__b` doesn't allow its tools, and a deny for `mcp__a` blocks them. A rule that names the whole tool still works.
+
+**Fix:** Rename the server, and the places that name it, to Latin letters, digits, `_`, and `-`, so that no two servers differ only in `-`, `.`, or `_`. Keep `__` out of a Claude Code server's name, and don't end it with `_`.
 
 ## encoding
 
