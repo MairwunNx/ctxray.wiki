@@ -110,7 +110,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Fixed by [`ctxray fix --ai`](Autofix):** fixes the syntax and keeps every key and value.
 
-**Finds:** A JSON config its harness won't load. ctxray reads the file the way the harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments only, and Claude Code plain JSON. An empty `.mcp.json`, `.cursor/mcp.json`, or `opencode.json` means no servers, as it does to the harness, and an empty `.gemini/settings.json` stops Gemini CLI.
+**Finds:** A JSON config its harness won't load. ctxray reads the file the way the harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments only, and Claude Code plain JSON. An empty `.mcp.json`, `.cursor/mcp.json`, or `opencode.json` means no servers, as it does to the harness, Gemini CLI stops with code 52 on a `.gemini/settings.json` with a trailing comma, an empty one, or a broken one, and the message says it won't start.
 
 **Fix:** Fix the syntax at the position the message names, or write the file the way its harness reads it. Until then the harness can't read the file.
 
