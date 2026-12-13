@@ -140,7 +140,9 @@ Authorization: ⟦redacted:secret-field⟧
 token = ⟦redacted:github-token⟧
 ```
 
-ctxray runs three sets of patterns, in this order.
+In L4 and up, the values of your variables that MCP entries name go first, whatever they look like, as `⟦redacted:env⟧`. [Harnesses](Harnesses#how-a-capture-runs) says which variables those are. A value shorter than 8 characters stays: hiding `1` or `dev` everywhere would cut words apart.
+
+Then ctxray runs three sets of patterns, in this order.
 
 **Built-in patterns.** The more specific ones run first:
 
