@@ -104,6 +104,8 @@ ctxray also runs one L4 check of its own for every harness it can launch, the st
     └─ codex        ✓ ≈ 8,232 tokens
 ```
 
+Claude Code, Gemini CLI, and OpenCode turn some server names into one prefix: `my docs`, `my@docs`, and `my_docs` all reach the model as `my_docs`. When two such servers have a tool of the same name, the harness sends only one of them, and which one changes from run to run. The other never reaches the model. L4 marks it in the loadout with `shadowedBy`, which names the tool the model gets instead, and counts it as 0 tokens. The console summary, the Markdown report, and the HTML report show it as “never reaches the model”. L1's `mcp-name` check warns about such names before any run.
+
 L4 needs the harness on your `PATH` or pinned in `ctxray.lock`, and git. [Capture Modes](Capture-Modes) explains how ctxray launches it without touching your files or your home folder.
 
 ## L5 Wire
