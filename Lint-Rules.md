@@ -130,7 +130,9 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Finds:** An MCP server with neither `command` nor `url`. In `.cursor/mcp.json` such a server costs more than itself: Cursor CLI then loads no server from the file (see [mcp-config](#mcp-config)).
 
-**Fix:** Give the server a `command` to start it over stdio, or a `url` to reach it over HTTP.
+OpenCode asks for more: `"type": "local"` with `command` as a list of strings, or `"type": "remote"` with a `url`. On any other entry, like one without `type`, with `"type": "stdio"`, or with `command` as one string, OpenCode won't start at all and exits with code 1.
+
+**Fix:** Give the server a `command` to start it over stdio, or a `url` to reach it over HTTP. For OpenCode, write `"type": "local", "command": ["npx", "server"]` or `"type": "remote", "url": "https://…"`.
 
 ## empty-file
 
@@ -383,11 +385,13 @@ Claude Code reads the server in a permission rule like `mcp__a__b__find` only up
 
 **Default:** error
 
-**Finds:** An entry of an MCP config the harness drops without a word. Cursor CLI checks the whole `.cursor/mcp.json` against its schema, and when one server breaks it, Cursor CLI loads no server from the file, the good ones included. A server breaks it with a `type` other than `stdio`, `http`, or `sse`, with `args` or `enabledTools` that aren't a list of strings, with a value in `env` or `headers` that isn't a string, with `executionTarget` other than `box` or `desktop`, with `skills` other than `approve`, `auto`, or `disabled`, or with `placement` other than `server` or `client`. Keys Cursor CLI doesn't know don't matter.
+**Finds:** An entry of an MCP config the harness drops without a word, or one it won't start with. Cursor CLI checks the whole `.cursor/mcp.json` against its schema, and when one server breaks it, Cursor CLI loads no server from the file, the good ones included. A server breaks it with a `type` other than `stdio`, `http`, or `sse`, with `args` or `enabledTools` that aren't a list of strings, with a value in `env` or `headers` that isn't a string, with `executionTarget` other than `box` or `desktop`, with `skills` other than `approve`, `auto`, or `disabled`, or with `placement` other than `server` or `client`. Keys Cursor CLI doesn't know don't matter.
 
 Claude Code skips a server in `.mcp.json` with a `type` it doesn't know, like `local`, and a server with a `url` but no `type`: it takes that one for a stdio server and finds no `command`. Servers under `servers` instead of `mcpServers` don't load at all. In a `-p` run, as in CI, nothing says so.
 
-**Fix:** Write the field the way the message says: `"args": ["server.js", "8080"]` instead of a number, `"type": "http"` next to a `url` for Claude Code, and `mcpServers` as the key that holds the servers.
+OpenCode checks the rest of an entry too, and one broken field keeps it from starting: `enabled` other than `true` or `false`, a `cwd` that isn't a string, a value in `environment` or `headers` that isn't a string, a `timeout` that isn't a whole number above zero, or an `oauth` that is neither `false` nor an object of strings with a `callbackPort` from 1 to 65535. Keys it doesn't know, like `env` or `args`, it ignores. With `"enabled": true` or `false` next to a broken field, OpenCode does start: it takes the entry for a bare switch of a server defined elsewhere, keeps only `enabled`, and starts no server from it.
+
+**Fix:** Write the field the way the message says: `"args": ["server.js", "8080"]` instead of a number, `"timeout": 30000` for OpenCode, `"type": "http"` next to a `url` for Claude Code, and `mcpServers` as the key that holds the servers.
 
 ## encoding
 
