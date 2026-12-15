@@ -6,13 +6,13 @@ ctxray checks your agent setup in seven layers, from cheap to expensive. Each la
 
 | Layer | Question | Cost | Box | Who writes it |
 |---|---|---|---|---|
-| L1 Lint | Do the files parse, link, and reach every harness? | reads files | ⬜ white | ctxray runs it by itself |
-| L2 Policy | Does the setup follow your organisation's rules? | reads files | ⬜ white | ctxray, from the `policies` of your config |
-| L3 Resolve | Which rules and skills load for this folder and these files? | reads files | ⬜ white | you, with `test.resolve` |
-| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | 🔲 grey | you, with `test.assemble`, and ctxray's own starting-context check |
-| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | 🔲 grey | you, with `test.wire` |
-| L6 Activate | Does the model pick the right skill or rule for a prompt? | asks a model | ⬛ black | you, with `test.activate` |
-| L7 Scenario | Does a whole task go the way it should? | asks a model | ⬛ black | you, with `test.scenario` |
+| L1 Lint | Do the files parse, link, and reach every harness? | reads files | white | ctxray runs it by itself |
+| L2 Policy | Does the setup follow your organisation's rules? | reads files | white | ctxray, from the `policies` of your config |
+| L3 Resolve | Which rules and skills load for this folder and these files? | reads files | white | you, with `test.resolve` |
+| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | grey | you, with `test.assemble`, and ctxray's own starting-context check |
+| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | grey | you, with `test.wire` |
+| L6 Activate | Does the model pick the right skill or rule for a prompt? | asks a model | black | you, with `test.activate` |
+| L7 Scenario | Does a whole task go the way it should? | asks a model | black | you, with `test.scenario` |
 
 The layers go from white box to black box:
 

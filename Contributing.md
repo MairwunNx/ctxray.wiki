@@ -1,6 +1,6 @@
 [Русская версия](Contributing-RU)
 
-Thanks for helping with ctxray. This page gets you from a fresh clone to a pull request: the setup, the checks, the rules the code follows, and how to add a harness. [Architecture](Architecture) explains how the code fits together.
+This page gets you from a fresh clone to a pull request: the setup, the checks, the rules the code follows, and how to add a harness. [Architecture](Architecture) explains how the code fits together.
 
 ## Setup
 

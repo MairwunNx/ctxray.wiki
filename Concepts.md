@@ -1,6 +1,6 @@
 [Русская версия](Concepts-RU)
 
-A handful of ideas run through every command and test. Learn them once and the rest of the wiki reads faster.
+Every command and test uses the ideas on this page: the Loadout, activation, the harness, tokens and ≈, and the model backends.
 
 ## The Loadout
 

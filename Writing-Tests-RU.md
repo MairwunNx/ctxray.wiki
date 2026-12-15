@@ -600,11 +600,11 @@ ctxray test --watch                      # заново после каждог�
 
 | Вид | Слой | Ящик | Тело получает | Таймаут по умолчанию |
 |---|---|---|---|---|
-| `test.resolve` | L3 | ⬜ белый | `resolve({ cwd?, files?, except?, sample? })` или `resolve(files)` | 30 с |
-| `test.assemble` | L4 | 🔲 серый | `assemble({ cwd?, prompt? })` | 120 с |
-| `test.wire` | L5 | 🔲 серый | `session`, `startSession({ cwd?, prompt? })` | 120 с |
-| `test.activate` | L6 | ⬛ чёрный | `runs` | 300 с на сэмпл |
-| `test.scenario` | L7 | ⬛ чёрный | `run` | 300 с на сэмпл |
+| `test.resolve` | L3 | белый | `resolve({ cwd?, files?, except?, sample? })` или `resolve(files)` | 30 с |
+| `test.assemble` | L4 | серый | `assemble({ cwd?, prompt? })` | 120 с |
+| `test.wire` | L5 | серый | `session`, `startSession({ cwd?, prompt? })` | 120 с |
+| `test.activate` | L6 | чёрный | `runs` | 300 с на сэмпл |
+| `test.scenario` | L7 | чёрный | `run` | 300 с на сэмпл |
 
 Каждое тело получает ещё `harness`, а внутри `.each` — поля элемента, `rule` или `skill`.
 

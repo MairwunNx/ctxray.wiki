@@ -1,6 +1,6 @@
 [Русская версия](CI-Integration-RU)
 
-ctxray belongs in CI: every merge request then shows whether the agents still load the right rules, whether the context grew, and whether a policy broke. This page covers GitHub Actions, GitLab CI, Bitbucket Pipelines, Jenkins, and any other CI that runs a container or a shell script.
+In CI, ctxray shows on every merge request whether the agents still load the right rules, whether the context grew, and whether a policy broke. This page covers GitHub Actions, GitLab CI, Bitbucket Pipelines, Jenkins, and any other CI that runs a container or a shell script.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-dark.svg"><img alt="Every push runs ctxray test, layers L1 to L5 on the mock model. A pull request replays recorded answers for L6 and L7 and compares the context with the base branch. You record the answers once with a real model and commit them. A weekly job runs L6 against the real model with a budget. Every job writes reports and a job summary." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-light.svg"></picture>
 
