@@ -122,6 +122,8 @@ Only the owner releases, or an agent the owner asks. `CHANGELOG.md` gets a secti
 
 A real release creates the GitHub release with signed checksums and build attestations, publishes the npm packages and the images, and updates the Homebrew tap, the Scoop bucket, and the action's repository with its tags `v<version>` and `v0`.
 
+npm takes the packages without a token, through trusted publishing: each of the nine packages lists `release.yml` and `next.yml` of `MairwunNx/ctxray` as its trusted publishers on npmjs.com. A new platform package can't list them before it exists, so the owner publishes its first version by hand with a token and adds the two publishers after that.
+
 Between releases, once the `NEXT_CHANNEL` variable is on, every push to `master` ships to the `next` channel: npm's `next` dist-tag and the image `:edge`. The version is the patch after the newest release tag with the run number, like `0.1.1-next.42`, so it sorts above the release it follows:
 
 ```sh
