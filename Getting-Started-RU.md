@@ -305,19 +305,24 @@ ctxray test
 
  проверки ctxray
    L1 lint      файлы проекта
-                claude-code ✓ 1 предупреждение   codex ✓ 7 предупреждений
+                claude-code  ✓ 1 предупреждение
+                codex        ✓ 7 предупреждений
    L4 assemble  стартовый контекст
-                claude-code ✓ ≈ 17 030 токенов   codex ○ в PATH нет codex
+                claude-code  ✓ ≈ 17 030 токенов
+                codex        ○ в PATH нет codex
 
  loadout
    L3 resolve   the root rules file loads for every file
-                claude-code ✓   codex ✓
+                claude-code  ✓
+                codex        ✓
 
  ⚠ claude-code › L1 lint › файлы проекта
      .claude/rules/web.md  Ни один файл репозитория не подходит под frontend/**/*.tsx, правило никогда не загрузится  dead-rule
  …
 
- Слои    L1 ✓ 2   L3 ✓ 2   L4 ✓ 1
+ Слои    L1 lint      ✓ пройдено: 2/2
+         L3 resolve   ✓ пройдено: 2/2
+         L4 assemble  ✓ пройдено: 1/2 · пропущено: 1
  Итого   пройдено: 5 · пропущено: 1  ·  1,5 с
 ```
 
@@ -342,7 +347,8 @@ ctxray harness add claude-code codex
 
 ```text
    L4 assemble  стартовый контекст
-                claude-code ✓ ≈ 17 030 токенов   codex ✓ ≈ 8 227 токенов
+                claude-code  ✓ ≈ 17 030 токенов
+                codex        ✓ ≈ 8 227 токенов
 ```
 
 Закоммитьте конфиг, лок-файл и тесты:

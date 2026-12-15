@@ -56,7 +56,8 @@ ctxray test --layer L3
 
  payments  payments
    L3 resolve  payments rules attach to payment sources
-               claude-code ✓   codex ○ needs pathRules
+               claude-code  ✓
+               codex        ○ needs pathRules
 ```
 
 When an expectation fails, ctxray shows what it expected and what it found:

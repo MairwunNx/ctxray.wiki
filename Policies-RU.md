@@ -36,11 +36,14 @@ ctxray проверяет каждую политику на каждом хар
 ```text
  проверки ctxray
    L2 policy  context-budget
-              claude-code ✓   codex ✓
+              claude-code  ✓
+              codex        ✓
    L2 policy  no-public-mcp
-              claude-code ✗   codex ✗
+              claude-code  ✗
+              codex        ✗
    L2 policy  agents-md
-              claude-code ✓ 1 предупреждение   codex ✓ 1 предупреждение
+              claude-code  ✓ 1 предупреждение
+              codex        ✓ 1 предупреждение
 
  ✗ claude-code › L2 policy › no-public-mcp
      MCP-сервер «jira» запрещён

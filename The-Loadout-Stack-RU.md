@@ -29,7 +29,8 @@ L1 проверяет каждый файл, который читает каж�
 ```text
  проверки ctxray
    L1 lint      файлы проекта
-                claude-code ✓ 1 предупреждение   codex ✓
+                claude-code  ✓ 1 предупреждение
+                codex        ✓
 
  ⚠ claude-code › L1 lint › файлы проекта
      .claude/rules/web.md  Ни один файл репозитория не подходит под frontend/**/*.tsx, правило никогда не загрузится  dead-rule
@@ -55,9 +56,11 @@ export default defineConfig({
 
 ```text
    L2 policy    no-jira
-                claude-code ✗   codex ✗
+                claude-code  ✗
+                codex        ✗
    L2 policy    lean-rules
-                claude-code ✓   codex ✓
+                claude-code  ✓
+                codex        ✓
 
  ✗ claude-code › L2 policy › no-jira
      MCP-сервер «jira» запрещён
@@ -98,7 +101,8 @@ test.assemble("context budget", async ({ assemble }) => {
 
 ```text
    L4 assemble  стартовый контекст
-                claude-code ✓ ≈ 17 009 токенов   codex ✓ ≈ 8 227 токенов
+                claude-code  ✓ ≈ 17 009 токенов
+                codex        ✓ ≈ 8 227 токенов
 ```
 
 Для L4 нужен git и харнесс в `PATH` или закреплённый в `ctxray.lock`. Как ctxray запускает его, не трогая ваши файлы и домашнюю папку, рассказывает страница [Режимы захвата](Capture-Modes-RU).
@@ -168,7 +172,7 @@ L6 и L7 нужна модель, которая отвечает сама. На
 
 ```text
    L6 activate  refund prompt → refunds skill
-                claude-code ○ нужен --backend replay или real   codex ○ нужен --backend replay или real
+                все харнессы  ○ нужен --backend replay или real
 ```
 
 L4 и L5 всегда работают с mock-моделью, какой бы бэкенд вы ни выбрали. Ещё тест может быть пропущен как неподдерживаемый, если у харнесса нет того, что тест указал в `requires`, или как недоступный, если ctxray не может запустить харнесс на этой машине. Бэкенды описаны на странице [Concepts](Concepts-RU#бэкенды-модели), а какие слои где запускать — на странице [CI Integration](CI-Integration-RU).

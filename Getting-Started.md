@@ -305,19 +305,24 @@ ctxray test
 
  ctxray checks
    L1 lint      project files
-                claude-code ✓ 1 warning   codex ✓ 7 warnings
+                claude-code  ✓ 1 warning
+                codex        ✓ 7 warnings
    L4 assemble  starting context
-                claude-code ✓ ≈ 17,043 tokens   codex ○ no codex on PATH
+                claude-code  ✓ ≈ 17,043 tokens
+                codex        ○ no codex on PATH
 
  loadout
    L3 resolve   the root rules file loads for every file
-                claude-code ✓   codex ✓
+                claude-code  ✓
+                codex        ✓
 
  ⚠ claude-code › L1 lint › project files
      .claude/rules/web.md  No file in the repository matches frontend/**/*.tsx, so the rule never loads  dead-rule
  …
 
- Layers   L1 ✓ 2   L3 ✓ 2   L4 ✓ 1
+ Layers   L1 lint      ✓ 2/2 passed
+          L3 resolve   ✓ 2/2 passed
+          L4 assemble  ✓ 1/2 passed · 1 skipped
  Total    5 passed · 1 skipped  ·  1.5 s
 ```
 
@@ -342,7 +347,8 @@ ctxray harness add claude-code codex
 
 ```text
    L4 assemble  starting context
-                claude-code ✓ ≈ 17,021 tokens   codex ✓ ≈ 8,227 tokens
+                claude-code  ✓ ≈ 17,021 tokens
+                codex        ✓ ≈ 8,227 tokens
 ```
 
 Commit the config, the lockfile, and the tests:
