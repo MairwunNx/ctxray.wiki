@@ -35,14 +35,14 @@ ctxray checks each policy on every harness it covers and reports it under the po
 
 ```text
  ctxray checks
-   L2 policy  context-budget
-              every harness  ✓
-   L2 policy  no-public-mcp
-              claude-code    ✗
-              codex          ✗
-   L2 policy  agents-md
-              claude-code    ✓ 1 warning
-              codex          ✓ 1 warning
+ ├─ L2 policy   context-budget
+ │  └─ every harness  ✓
+ ├─ L2 policy   no-public-mcp
+ │  ├─ claude-code    ✗
+ │  └─ codex          ✗
+ └─ L2 policy   agents-md
+    ├─ claude-code    ✓ 1 warning
+    └─ codex          ✓ 1 warning
 
  ✗ claude-code › L2 policy › no-public-mcp
      MCP server “jira” isn't allowed

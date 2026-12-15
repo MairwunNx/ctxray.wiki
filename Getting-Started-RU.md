@@ -304,16 +304,16 @@ ctxray test
  ctxray 0.1.0  ·  2 харнесса  ·  бэкенд: mock
 
  проверки ctxray
-   L1 lint      файлы проекта
-                claude-code   ✓ 1 предупреждение
-                codex         ✓ 7 предупреждений
-   L4 assemble  стартовый контекст
-                claude-code   ✓ ≈ 17 030 токенов
-                codex         ○ в PATH нет codex
+ ├─ L1 lint       файлы проекта
+ │  ├─ claude-code   ✓ 1 предупреждение
+ │  └─ codex         ✓ 7 предупреждений
+ └─ L4 assemble   стартовый контекст
+    ├─ claude-code   ✓ ≈ 17 030 токенов
+    └─ codex         ○ в PATH нет codex
 
  loadout
-   L3 resolve   the root rules file loads for every file
-                все харнессы  ✓
+ └─ L3 resolve    the root rules file loads for every file
+    └─ все харнессы  ✓
 
  ⚠ claude-code › L1 lint › файлы проекта
      .claude/rules/web.md  Ни один файл репозитория не подходит под frontend/**/*.tsx, правило никогда не загрузится  dead-rule
@@ -345,9 +345,9 @@ ctxray harness add claude-code codex
 `ctxray.lock` хранит точную версию каждого харнесса и контрольную сумму его сборки для каждой платформы. Закреплённый харнесс ctxray ставит в свой кеш при первом использовании, так что на вашей машине и в CI работают одни и те же сборки. Запустите `ctxray test` ещё раз, и Codex тоже пройдёт L4:
 
 ```text
-   L4 assemble  стартовый контекст
-                claude-code  ✓ ≈ 17 030 токенов
-                codex        ✓ ≈ 8 227 токенов
+ └─ L4 assemble   стартовый контекст
+    ├─ claude-code  ✓ ≈ 17 030 токенов
+    └─ codex        ✓ ≈ 8 227 токенов
 ```
 
 Закоммитьте конфиг, лок-файл и тесты:

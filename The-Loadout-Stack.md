@@ -28,9 +28,9 @@ L1 checks every file each harness reads: frontmatter that doesn't parse, an `@im
 
 ```text
  ctxray checks
-   L1 lint      project files
-                claude-code  ✓ 1 warning
-                codex        ✓
+ └─ L1 lint   project files
+    ├─ claude-code  ✓ 1 warning
+    └─ codex        ✓
 
  ⚠ claude-code › L1 lint › project files
      .claude/rules/web.md  No file in the repository matches frontend/**/*.tsx, so the rule never loads  dead-rule
@@ -55,11 +55,11 @@ export default defineConfig({
 ```
 
 ```text
-   L2 policy    no-jira
-                claude-code    ✗
-                codex          ✗
-   L2 policy    lean-rules
-                every harness  ✓
+ ├─ L2 policy   no-jira
+ │  ├─ claude-code    ✗
+ │  └─ codex          ✗
+ └─ L2 policy   lean-rules
+    └─ every harness  ✓
 
  ✗ claude-code › L2 policy › no-jira
      MCP server “jira” isn't allowed
@@ -99,9 +99,9 @@ test.assemble("context budget", async ({ assemble }) => {
 ctxray also runs one L4 check of its own for every harness it can launch, the starting context, so you see the real total even without a test:
 
 ```text
-   L4 assemble  starting context
-                claude-code  ✓ ≈ 17,043 tokens
-                codex        ✓ ≈ 8,232 tokens
+ └─ L4 assemble   starting context
+    ├─ claude-code  ✓ ≈ 17,043 tokens
+    └─ codex        ✓ ≈ 8,232 tokens
 ```
 
 L4 needs the harness on your `PATH` or pinned in `ctxray.lock`, and git. [Capture Modes](Capture-Modes) explains how ctxray launches it without touching your files or your home folder.
@@ -170,8 +170,8 @@ ctxray test --layer 4-5
 L6 and L7 need a model that answers by itself. On the `mock` backend, the default, ctxray skips them and says what they need:
 
 ```text
-   L6 activate  refund prompt → refunds skill
-                every harness  ○ needs --backend replay or real
+ └─ L6 activate   refund prompt → refunds skill
+    └─ every harness  ○ needs --backend replay or real
 ```
 
 L4 and L5 always run against the mock model, whatever backend you pick. A test can also be skipped as unsupported, when the harness lacks something the test `requires`, or unavailable, when ctxray can't launch the harness here. [Concepts](Concepts#model-backends) describes the backends, and [CI Integration](CI-Integration) which layers to run where.

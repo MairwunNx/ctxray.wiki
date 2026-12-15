@@ -55,9 +55,9 @@ ctxray test --layer L3
  ctxray 0.1.0  ·  2 harnesses  ·  backend: mock
 
  payments  payments
-   L3 resolve  payments rules attach to payment sources
-               claude-code  ✓
-               codex        ○ needs pathRules
+ └─ L3 resolve   payments rules attach to payment sources
+    ├─ claude-code  ✓
+    └─ codex        ○ needs pathRules
 ```
 
 When an expectation fails, ctxray shows what it expected and what it found:

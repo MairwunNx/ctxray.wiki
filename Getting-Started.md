@@ -304,16 +304,16 @@ ctxray test
  ctxray 0.1.0  ·  2 harnesses  ·  backend: mock
 
  ctxray checks
-   L1 lint      project files
-                claude-code    ✓ 1 warning
-                codex          ✓ 7 warnings
-   L4 assemble  starting context
-                claude-code    ✓ ≈ 17,043 tokens
-                codex          ○ no codex on PATH
+ ├─ L1 lint       project files
+ │  ├─ claude-code    ✓ 1 warning
+ │  └─ codex          ✓ 7 warnings
+ └─ L4 assemble   starting context
+    ├─ claude-code    ✓ ≈ 17,043 tokens
+    └─ codex          ○ no codex on PATH
 
  loadout
-   L3 resolve   the root rules file loads for every file
-                every harness  ✓
+ └─ L3 resolve    the root rules file loads for every file
+    └─ every harness  ✓
 
  ⚠ claude-code › L1 lint › project files
      .claude/rules/web.md  No file in the repository matches frontend/**/*.tsx, so the rule never loads  dead-rule
@@ -345,9 +345,9 @@ ctxray harness add claude-code codex
 `ctxray.lock` records the exact version of each harness and the checksum of its build for every platform. ctxray installs a pinned harness into its own cache on first use, so your machine and CI run the same builds. Run `ctxray test` again and Codex passes L4 too:
 
 ```text
-   L4 assemble  starting context
-                claude-code  ✓ ≈ 17,021 tokens
-                codex        ✓ ≈ 8,227 tokens
+ └─ L4 assemble   starting context
+    ├─ claude-code  ✓ ≈ 17,021 tokens
+    └─ codex        ✓ ≈ 8,227 tokens
 ```
 
 Commit the config, the lockfile, and the tests:
