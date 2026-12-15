@@ -305,16 +305,15 @@ ctxray test
 
  ctxray checks
    L1 lint      project files
-                claude-code  ✓ 1 warning
-                codex        ✓ 7 warnings
+                claude-code    ✓ 1 warning
+                codex          ✓ 7 warnings
    L4 assemble  starting context
-                claude-code  ✓ ≈ 17,043 tokens
-                codex        ○ no codex on PATH
+                claude-code    ✓ ≈ 17,043 tokens
+                codex          ○ no codex on PATH
 
  loadout
    L3 resolve   the root rules file loads for every file
-                claude-code  ✓
-                codex        ✓
+                every harness  ✓
 
  ⚠ claude-code › L1 lint › project files
      .claude/rules/web.md  No file in the repository matches frontend/**/*.tsx, so the rule never loads  dead-rule

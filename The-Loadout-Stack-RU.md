@@ -56,11 +56,10 @@ export default defineConfig({
 
 ```text
    L2 policy    no-jira
-                claude-code  ✗
-                codex        ✗
+                claude-code   ✗
+                codex         ✗
    L2 policy    lean-rules
-                claude-code  ✓
-                codex        ✓
+                все харнессы  ✓
 
  ✗ claude-code › L2 policy › no-jira
      MCP-сервер «jira» запрещён
