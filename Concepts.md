@@ -99,6 +99,8 @@ For exact numbers, let the provider count. Set `exactTokens: true` in the config
 
 Exact counts lose the ≈ and add `framing`: the tokens no component owns, like the conversation and the tool-use preamble. ctxray caches them in `tokens.db` in its cache folder, so the same text is never counted twice. Chat Completions has no count endpoint, so Cursor CLI and OpenCode's default provider stay estimates. An offline run never asks for exact counts. [Configuration](Configuration) and [Enterprise](Enterprise) cover the upstream and the keys.
 
+A deferred MCP server gets two exact numbers. The request names its tools only, and their schemas load once the model asks for them: `byMcpServer` holds what the server costs then, as a local count does, and `byMcpServerListed` what it costs in the request itself. Only the second adds to the `mcp` row and the total. For Codex, ctxray counts the schemas Codex itself sends on L4's probe.
+
 Reading files can't tell what the system prompt, the built-in tools, or the MCP tool schemas cost. `inspect` shows them as “after a run”: ctxray counts them once it launches the harness, from L4 up.
 
 ## Model backends
