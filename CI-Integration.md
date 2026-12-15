@@ -86,7 +86,7 @@ The action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-actio
 - uses: MairwunNx/ctxray-action@v0
 ```
 
-`@v0` follows the newest 0.x release. Pin an exact tag, like `@v0.1.0`, when you want CI to change only on your say.
+The action installs the ctxray of its own version: `@v0.99.2` installs ctxray 0.99.2. A major tag like `@v0` follows the newest release of that major version, and a pre-release never moves it. Pin an exact tag when you want CI to change only on your say, or set `version` to install another ctxray than the action's own.
 
 ### Inputs
 
@@ -101,6 +101,8 @@ The action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-actio
 The action splits `args` on spaces, so a single argument can't hold a space. Pass such values through the config or an environment variable instead.
 
 The action runs on Linux, macOS, and Windows runners, on x64 and arm64. It installs through `install.sh` (or `install.ps1` on Windows) into the runner's temporary folder and adds it to `PATH`, so later steps can call `ctxray` too.
+
+From 1.0.0 on, these change only with a new major version: the inputs and their defaults, `ctxray` on `PATH` for the later steps, the step failing when ctxray fails, the `ctxray-fix` artifact, and the `ctxray/fix` branch. A minor version may add an input.
 
 ### Tests on every push
 
@@ -214,6 +216,8 @@ With `fix: true` the action runs [`ctxray fix`](Commands#fix) after the run and 
 - **With `fix-commit: true`**, a pull request gets the fixes as a commit to its own branch instead. Check out that branch with `ref: ${{ github.head_ref }}`: the merge commit GitHub checks out by default can't go back to it. GitHub doesn't start workflows for a commit the job's token pushes on its own: the pull request shows **Approve workflows to run**.
 - **A push to the default branch** gets a pull request from the branch `ctxray/fix`. The next push updates the same pull request. The token opens it only with **Allow GitHub Actions to create and approve pull requests** on in the repository's or organisation's Actions settings.
 - **A token that can't write**, like a fork's, leaves the patch in the `ctxray-fix` artifact.
+
+In a matrix, each job names its artifact `ctxray-fix-<job>-<index>`, so the jobs' patches don't clash. The action keeps the patch and the harness cache after a failed run too.
 
 ```yaml
 permissions:
