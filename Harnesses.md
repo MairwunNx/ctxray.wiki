@@ -63,7 +63,7 @@ ctxray emulates Claude Code 2.1.
 - Files in the chain load `always`, reason `cwd`.
 - A folder below the start folder that holds a file the agent works with adds its files as `path`, reason `nested:<file>`.
 - A rule with `paths:` in its frontmatter loads as `path`, reason `glob:<glob>`, when a working file matches. The globs are relative to the rule's folder.
-- Claude Code reads only `paths` in a rule's frontmatter. Any other field, such as Cursor's `globs`, gets the warning `lint.ruleField`.
+- Claude Code reads only `paths` in a rule's frontmatter. Any other field, such as Cursor's `globs`, gets the warning [rule-field](Lint-Rules#rule-field).
 
 **Skills.** `.claude/skills/<folder>/SKILL.md`, in any folder the agent can reach. The skill's name is its **folder**: a different `name` in the frontmatter gets a warning. The description is `description` (or the first line of the body) plus `when_to_use`, cut at 1536 characters. `disable-model-invocation: true` keeps the skill out of the listing. `paths:` lists it only when a working file matches. Claude Code looks exactly one folder down: `.claude/skills/payments/refunds/SKILL.md` never loads. A tab in the frontmatter makes it skip the skill.
 

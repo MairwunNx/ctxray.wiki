@@ -65,11 +65,11 @@ Shows what each harness loads in this repository: rules, skills, commands, and M
 |---|---|
 | `--harness <ids>` | Harnesses, comma-separated, like `claude-code,codex`. The config's harnesses or the default set otherwise |
 | `--files <paths>` | Files the agent works with, comma-separated: rules for them load too |
-
-The agent starts where ctxray runs. To look from another folder, name it with the global `--cwd`.
 | `--json` | Print JSON instead of text |
 | `--ignore-harness-differences` | Don't warn when the harnesses get different instructions or skills |
 | `--config <file>` | Config file to use |
+
+The agent starts where ctxray runs. To look from another folder, name it with the global `--cwd`.
 
 Exit codes: 0, or 2 for an unknown harness or a missing folder. Problems in your files show as warnings and don't fail `inspect`: use `ctxray test` for that.
 
