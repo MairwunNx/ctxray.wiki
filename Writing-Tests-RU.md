@@ -596,6 +596,8 @@ ctxray test --watch                      # заново после каждог�
 
 Типы: `RulePath`, `SkillName` и `McpServerName` (имена, которые записывает `ctxray types`, а без него любая строка), `TestOptions`, `SuiteOptions`, `Item` (он же `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
+С 1.0.0 это меняется только с новой мажорной версией: экспорты и типы выше с их именами и аргументами, а также матчеры ниже. Минорная версия может добавить экспорт, параметр или матчер.
+
 ### Виды тестов
 
 | Вид | Слой | Ящик | Тело получает | Таймаут по умолчанию |

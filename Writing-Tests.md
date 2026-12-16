@@ -596,6 +596,8 @@ Every cell ends with a status:
 
 Types: `RulePath`, `SkillName`, and `McpServerName` (the names `ctxray types` writes, or any string without it), `TestOptions`, `SuiteOptions`, `Item` (also `Rule`), `ItemSet`, `ItemSelector`, `Target`, `Subject`, `ResolvedLoadout`, `ResolveRequest`, `CapturedLoadout`, `Step`, `Added`, `Tokens`, `Run`, `Runs`.
 
+From 1.0.0 on, these change only with a new major version: the exports and types above with their names and arguments, and the matchers below. A minor version may add an export, an option, or a matcher.
+
 ### Test kinds
 
 | Kind | Layer | Box | The body gets | Default timeout |

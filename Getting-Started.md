@@ -26,13 +26,15 @@ The `@mairwunnx/ctxray` package holds a small `ctxray` launcher and the types fo
 | `@mairwunnx/ctxray-darwin-arm64`, `@mairwunnx/ctxray-darwin-x64` | macOS |
 | `@mairwunnx/ctxray-windows-x64`, `@mairwunnx/ctxray-windows-arm64` | Windows |
 
-The launcher runs on Node or Bun and hands over to the executable. If it says npm didn't install a binary for your platform, you probably installed with `--omit=optional`: reinstall without it. If it warns that the launcher and the binary have different versions, reinstall to line them up.
+The launcher runs on Node 18 or newer, or on Bun, and hands over to the executable. If it says npm didn't install a binary for your platform, you probably installed with `--omit=optional`: reinstall without it. If it warns that the launcher and the binary have different versions, reinstall to line them up.
 
 To get the types in `ctxray.config.ts` and your tests, add the package to the project as well. ctxray runs the tests without it.
 
 ```sh
 npm install -D @mairwunnx/ctxray
 ```
+
+From 1.0.0 on, these change only with a new major version: the package `@mairwunnx/ctxray` with its `ctxray` command, the platform packages above with their names, and the editor types the package brings. A minor version may add a platform package.
 
 ### Homebrew
 
