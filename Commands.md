@@ -55,6 +55,8 @@ The numbers stay the same across releases, so scripts and pipelines can branch o
 | 5 | internal | A bug in ctxray. It prints the stack and the link to report it |
 | 130 | interrupted | Ctrl+C or SIGINT |
 
+From 1.0.0 on, these change only with a new major version: the command `ctxray` with its commands and options on this page, the global options above, the exit codes, the config files `ctxray.config.ts`, `ctxray.config.jsonc`, and `ctxray.config.json` and their search up to the repository root, the test files `*.ctxray.ts` and `*.ctxray.jsonc`, `ctxray.lock`, the report folder `.ctxray/report/`, and the [environment variables](Configuration#environment-variables). A minor version may add a command, an option, or a variable.
+
 ## inspect
 
 Shows what each harness loads in this repository: rules, skills, commands, and MCP servers, each with its tokens and the reason it loaded. It only reads files and never launches a harness. [Harnesses](Harnesses) explains how each harness picks its files.

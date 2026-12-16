@@ -93,6 +93,8 @@ The script still installs ctxray without them, and tells you what to add.
 
 On macOS under Rosetta, the script installs the native Apple silicon build, which runs faster.
 
+From 1.0.0 on, these change only with a new major version: the commands `brew install mairwunnx/tap/ctxray` and `scoop install mairwunnx/ctxray` from the bucket `https://github.com/MairwunNx/scoop-bucket`, the scripts `install.sh` and `install.ps1` under `releases/latest/download/` with their variables `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE`, and `CTXRAY_INSTALL_DIR` and their folders `~/.local/bin` and `%LOCALAPPDATA%\Programs\ctxray`, and the release assets `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip`, and `SHA256SUMS`. A minor version may add a platform.
+
 ### Docker
 
 One image on `ghcr.io/mairwunnx/ctxray`, for `linux/amd64` and `linux/arm64`, runs every command and every layer. It holds ctxray, git, Node, and ripgrep. Its tags are `latest` and `<version>`. The older `runtime` and `<version>-runtime` tags point at the same image.

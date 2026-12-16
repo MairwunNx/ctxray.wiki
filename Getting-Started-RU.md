@@ -93,6 +93,8 @@ apk add libstdc++ libgcc
 
 На macOS под Rosetta скрипт ставит родную сборку для Apple silicon: она работает быстрее.
 
+С 1.0.0 это меняется только с новой мажорной версией: команды `brew install mairwunnx/tap/ctxray` и `scoop install mairwunnx/ctxray` из бакета `https://github.com/MairwunNx/scoop-bucket`, скрипты `install.sh` и `install.ps1` по адресу `releases/latest/download/` с их переменными `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE` и `CTXRAY_INSTALL_DIR` и папками `~/.local/bin` и `%LOCALAPPDATA%\Programs\ctxray`, а также файлы релиза `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip` и `SHA256SUMS`. Минорная версия может добавить платформу.
+
 ### Docker
 
 Один образ на `ghcr.io/mairwunnx/ctxray`, для `linux/amd64` и `linux/arm64`, запускает любую команду и любой слой. В нём ctxray, git, Node и ripgrep. Его теги — `latest` и `<version>`. Старые теги `runtime` и `<version>-runtime` ведут на тот же образ.
