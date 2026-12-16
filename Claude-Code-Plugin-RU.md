@@ -24,6 +24,16 @@ codex plugin add ctxray@ctxray
 
 В Codex плагин даёт скиллы `write-tests` и `ctxray-test` и MCP-сервер, который смотрит на Codex. `/ctxray` и строка loadout читают сессию Claude Code, поэтому в Codex их нет. `ctxray-test` Codex запускает, только когда вы зовёте его по имени, как Claude Code запускает `/ctxray-test`, только когда вы его набираете. `codex plugin marketplace upgrade ctxray` загружает последний релиз маркетплейса. После установки или обновления начните новую сессию.
 
+### В Gemini CLI
+
+Gemini CLI ставит расширения, а не плагины, и только из корня репозитория. Поэтому расширение ctxray живёт в [MairwunNx/ctxray-gemini](https://github.com/MairwunNx/ctxray-gemini), и его обновляет каждый релиз:
+
+```sh
+gemini extensions install https://github.com/MairwunNx/ctxray-gemini
+```
+
+Расширение даёт `/ctxray-test`, скилл `write-tests` и MCP-сервер, который смотрит на Gemini CLI. Флаги после `/ctxray-test` уходят в `ctxray test`, например `/ctxray-test --layer L1-L3`. `gemini extensions update ctxray` ставит последний релиз, а `--ref v1.0.0` при установке закрепляет нужный. После установки или обновления начните новую сессию.
+
 ### Без доступа к сети
 
 В каждом релизе плагин лежит отдельным файлом `ctxray-claude-plugin.zip`, и ещё одна копия есть в каждом архиве релиза. Claude Code загружает zip как есть:
@@ -132,6 +142,6 @@ gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --ag
 
 Скилл `ctxray`, на котором работает `/ctxray`, работает только в Claude Code.
 
-В Codex весь плагин ставится из маркетплейса, как показано в разделе [В Codex](#в-codex). MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex без плагина, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)).
+В Codex весь плагин ставится из маркетплейса, как показано в разделе [В Codex](#в-codex), а Gemini CLI получает собственное расширение ([В Gemini CLI](#в-gemini-cli)). MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex без плагина, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)).
 
 Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).

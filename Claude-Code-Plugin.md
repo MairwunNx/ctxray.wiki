@@ -24,6 +24,16 @@ codex plugin add ctxray@ctxray
 
 In Codex the plugin brings the `write-tests` and `ctxray-test` skills and the MCP server, which looks at Codex. `/ctxray` and the loadout row read a Claude Code session, so Codex doesn't get them. Codex runs `ctxray-test` only when you call it by name, as Claude Code runs `/ctxray-test` only when you type it. `codex plugin marketplace upgrade ctxray` fetches the latest release of the marketplace. Start a new session after you install or upgrade.
 
+### In Gemini CLI
+
+Gemini CLI installs extensions, not plugins, and only from the root of a repository. So ctxray's extension lives in [MairwunNx/ctxray-gemini](https://github.com/MairwunNx/ctxray-gemini), and each release updates it:
+
+```sh
+gemini extensions install https://github.com/MairwunNx/ctxray-gemini
+```
+
+The extension brings `/ctxray-test`, the `write-tests` skill, and the MCP server, which looks at Gemini CLI. Flags after `/ctxray-test` go to `ctxray test`, like `/ctxray-test --layer L1-L3`. `gemini extensions update ctxray` brings the latest release, and `--ref v1.0.0` at install pins one. Start a new session after you install or update.
+
 ### Without network access
 
 Each release carries the plugin as `ctxray-claude-plugin.zip`, and every release archive holds a copy too. Claude Code loads the zip as it is:
@@ -132,6 +142,6 @@ Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the 
 
 The `ctxray` skill behind `/ctxray` works only in Claude Code.
 
-In Codex the whole plugin installs from the marketplace, as [In Codex](#in-codex) shows. The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex without the plugin, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)).
+In Codex the whole plugin installs from the marketplace, as [In Codex](#in-codex) shows, and Gemini CLI gets an extension of its own ([In Gemini CLI](#in-gemini-cli)). The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex without the plugin, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)).
 
 What on this page stays stable across releases: [Versioning](Commands#versioning).
