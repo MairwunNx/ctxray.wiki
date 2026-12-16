@@ -67,7 +67,7 @@ ctxray дописывает к этому URL путь харнесса без �
 | `GEMINI_API_KEY` | Gemini | `x-goog-api-key` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Anthropic, если ни один ключ выше не задан | `Authorization: Bearer` с OAuth-бетой |
 
-`CLAUDE_CODE_OAUTH_TOKEN` — это токен, который печатает `claude setup-token`, для команд, у которых Claude Code работает по подписке. Если ключа нет совсем, ctxray его не отправляет, и upstream отвечает 401 своими словами.
+`CLAUDE_CODE_OAUTH_TOKEN` — это токен, который печатает `claude setup-token`, для команд, у которых Claude Code работает по подписке. Он годится только для запросов самого Claude Code: любой другой Anthropic отклоняет с 429. Поэтому `ctxray gen-prompts` нужен ключ, токен подписки там не подходит. Если ключа нет совсем, ctxray его не отправляет, и upstream отвечает 401 своими словами.
 
 ## Прокси
 

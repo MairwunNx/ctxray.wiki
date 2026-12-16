@@ -449,7 +449,7 @@ Asks a model to write prompts for L6 tests from the description of each skill an
 | `--force` | Overwrite files that already exist |
 | `--config <file>` | Config file to use |
 
-It calls the model through your upstream and key, so it doesn't run offline. ctxray warns when a harness under test runs the same model. Exit codes: 0, 1 when some rule or skill failed, 2 for missing options or an existing file without `--force`, 4 offline.
+It calls the model through your upstream and key, so it doesn't run offline. A Claude Code subscription token doesn't do here: [Enterprise](Enterprise#llm-gateways-and-keys) explains why. ctxray warns when a harness under test runs the same model. Exit codes: 0, 1 when some rule or skill failed, 2 for missing options or an existing file without `--force`, 4 offline.
 
 ```sh
 ctxray gen-prompts --from-descriptions --out prompts/skills.json --count 8

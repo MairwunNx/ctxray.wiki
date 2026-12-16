@@ -67,7 +67,7 @@ The harness never holds a real key. ctxray gives it a dummy key, and its proxy s
 | `GEMINI_API_KEY` | Gemini | `x-goog-api-key` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Anthropic, when no key above is set | `Authorization: Bearer` with the OAuth beta |
 
-`CLAUDE_CODE_OAUTH_TOKEN` is the token `claude setup-token` prints, for teams that run Claude Code on a subscription. With no key at all, ctxray sends none, and the upstream answers 401 in its own words.
+`CLAUDE_CODE_OAUTH_TOKEN` is the token `claude setup-token` prints, for teams that run Claude Code on a subscription. It serves only Claude Code's own requests: Anthropic refuses any other with 429. So `ctxray gen-prompts` needs a key, the subscription token doesn't do there. With no key at all, ctxray sends none, and the upstream answers 401 in its own words.
 
 ## Proxies
 
