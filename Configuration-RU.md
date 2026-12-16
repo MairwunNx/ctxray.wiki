@@ -316,7 +316,7 @@ ctxray читает эти переменные. Переключатель сч
 | `tests.schema.json` | [декларативные тесты](Writing-Tests-RU#декларативные-тесты) `*.ctxray.jsonc` |
 | `lockfile.schema.json` | `ctxray.lock` |
 | `report.schema.json` | `.ctxray/report/report.json` |
-| `loadout.schema.json` | снапшот Loadout |
+| `loadout.schema.json` | снапшот loadout |
 | `session.schema.json` | захваченная сессия, ход за ходом |
 | `inspection.schema.json` | `ctxray inspect --json` |
 | `exchange.schema.json` | одна строка файла трассы |

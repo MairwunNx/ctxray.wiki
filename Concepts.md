@@ -1,10 +1,10 @@
 [Русская версия](Concepts-RU)
 
-## The Loadout
+## The loadout
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-dark.svg"><img alt="Your project’s files go through the harness, which adds its own system prompt and tools, and the result is the model’s context: system prompt, built-in tools, rules, skills, MCP servers and tools, commands." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-light.svg"></picture>
 
-The Loadout is everything the agent went into a turn with: what the harness put into the model's context, piece by piece. `ctxray inspect` prints one, your tests check one, and `ctxray diff` compares two. Every Loadout holds:
+The loadout is everything the agent went into a turn with: what the harness put into the model's context, piece by piece. `ctxray inspect` prints one, your tests check one, and `ctxray diff` compares two. Every loadout holds:
 
 | Part | What it is |
 |---|---|
@@ -17,11 +17,11 @@ The Loadout is everything the agent went into a turn with: what the harness put 
 | Tokens | The total, the tokens by component (`system`, `rules`, `skills`, `mcp`, `commands`, `tools`), and the tokens of each MCP server |
 | Provenance | For every chunk, the file it came from, why it loaded, and how ctxray tied the two |
 
-Provenance answers “where did this come from?” for every chunk. Its evidence says how ctxray knows: `static` when it predicted the chunk from files, `canary` when a marker it planted in the file came back in the request, `marker` or `fingerprint` when it recognised the harness's own framing or the text itself. [Capture Modes](Capture-Modes) explains the canaries.
+Provenance answers “where did this come from?” for every chunk. Its evidence says how ctxray knows: `static` when it predicted the chunk from files, `canary` when a marker it planted in the file came back in the request, `marker` or `fingerprint` when it recognized the harness's own framing or the text itself. [Capture Modes](Capture-Modes) explains the canaries.
 
-A Loadout also lists files that reach the model twice: sent again, or holding the same text as another file. Duplicates cost tokens and say nothing new.
+A loadout also lists files that reach the model twice: sent again, or holding the same text as another file. Duplicates cost tokens and say nothing new.
 
-A Loadout depends on where the agent starts and which files it works with. That's why `inspect` takes `--cwd` and `--files`, and why `resolve()` and `assemble()` in a test take the same.
+A loadout depends on where the agent starts and which files it works with. That's why `inspect` takes `--cwd` and `--files`, and why `resolve()` and `assemble()` in a test take the same.
 
 ## Activation
 
@@ -75,7 +75,7 @@ Commands and subagents belong to each harness, so they never count as a differen
 
 ## Tokens
 
-Every Loadout says how many tokens each piece costs, and how it counted them. A count made on your machine is an estimate, and every report marks it with ≈.
+Every loadout says how many tokens each piece costs, and how it counted them. A count made on your machine is an estimate, and every report marks it with ≈.
 
 The tokenizer depends on the harness and the model family behind it:
 
@@ -87,7 +87,7 @@ The tokenizer depends on the harness and the model family behind it:
 
 `ctxray calibrate` measures Claude's factors again with your key, see [Commands](Commands).
 
-For exact numbers, let the provider count. Set `exactTokens: true` in the config or `CTXRAY_EXACT_TOKENS=1`, and every captured Loadout is counted by the provider's own endpoint, through your upstream and your key:
+For exact numbers, let the provider count. Set `exactTokens: true` in the config or `CTXRAY_EXACT_TOKENS=1`, and every captured loadout is counted by the provider's own endpoint, through your upstream and your key:
 
 | Provider | Endpoint | Method in the output |
 |---|---|---|

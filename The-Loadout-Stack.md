@@ -7,17 +7,17 @@ ctxray checks your agent setup in seven layers, from cheap to expensive. Each la
 | Layer | Question | Cost | Box | Who writes it |
 |---|---|---|---|---|
 | L1 Lint | Do the files parse, link, and reach every harness? | reads files | white | ctxray runs it by itself |
-| L2 Policy | Does the setup follow your organisation's rules? | reads files | white | ctxray, from the `policies` of your config |
+| L2 Policy | Does the setup follow your organization's rules? | reads files | white | ctxray, from the `policies` of your config |
 | L3 Resolve | Which rules and skills load for this folder and these files? | reads files | white | you, with `test.resolve` |
-| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | grey | you, with `test.assemble`, and ctxray's own starting-context check |
-| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | grey | you, with `test.wire` |
+| L4 Assemble | What does the harness really send in its first request? | launches the harness with a mock model | gray | you, with `test.assemble`, and ctxray's own starting-context check |
+| L5 Wire | What joins the context as the session goes on? | launches the harness with a mock model | gray | you, with `test.wire` |
 | L6 Activate | Does the model pick the right skill or rule for a prompt? | asks a model | black | you, with `test.activate` |
 | L7 Scenario | Does a whole task go the way it should? | asks a model | black | you, with `test.scenario` |
 
 The layers go from white box to black box:
 
 - **White box, L1–L3.** ctxray reads your agent files and knows what each harness would load, without launching anything. Fast and exact, but it trusts ctxray's model of each harness.
-- **Grey box, L4–L5.** The real harness runs, and your test plays the model. You see what the harness really sends, and L5's `toAgreeWithResolver()` checks the white box against it.
+- **Gray box, L4–L5.** The real harness runs, and your test plays the model. You see what the harness really sends, and L5's `toAgreeWithResolver()` checks the white box against it.
 - **Black box, L6–L7.** A real model works on its own, and ctxray judges only the outcome: what loaded and what the agent did, as a share of runs.
 
 [Writing Tests](Writing-Tests) covers the full test API.
@@ -40,7 +40,7 @@ Errors fail the run, warnings show up without failing it. `--error-on-warnings` 
 
 ## L2 Policy
 
-L2 checks the rules your organisation sets: token limits, MCP servers that must or mustn't be configured, files that must exist. You write them once in the config, and ctxray checks them for every harness without calling a model:
+L2 checks the rules your organization sets: token limits, MCP servers that must or mustn't be configured, files that must exist. You write them once in the config, and ctxray checks them for every harness without calling a model:
 
 ```ts
 import { defineConfig } from "@mairwunnx/ctxray";
@@ -69,7 +69,7 @@ A limit that files can't answer, like the `total` with the system prompt and MCP
 
 ## L3 Resolve
 
-L3 predicts the Loadout from files: which rules and skills load when the agent starts in a folder and works with some files. It needs no prompt and no harness, so it runs in milliseconds for every harness you test.
+L3 predicts the loadout from files: which rules and skills load when the agent starts in a folder and works with some files. It needs no prompt and no harness, so it runs in milliseconds for every harness you test.
 
 ```ts
 test.resolve("payments rules attach to payment sources", { requires: ["pathRules"] }, async ({ resolve }) => {

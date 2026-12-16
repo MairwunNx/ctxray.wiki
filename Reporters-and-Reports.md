@@ -55,7 +55,7 @@ Each run overwrites the files, and `allure` empties `allure-results/` first. `ct
 
 `index.html` is one self-contained file that opens from disk, with no server and no network.
 
-The report opens on its Summary: what failed, each with its cause in one line, then a line per harness and the skipped checks. A click on a failure opens its details. The other screens are Tests (the matrix of tests and harnesses, problems first), Loadout (what one harness got into its context and why, with the rules and skills no test looked at marked), Compare (what each harness gets, side by side, and the change against `--base`), and, when the run has rates, Activation (the statistics of L6 and L7). Every count in the report is of checks: a check is one test on one harness.
+The report opens on its Summary: what failed, each with its cause in one line, then a line per harness and the skipped checks. A click on a failure opens its details. The other screens are Tests (the matrix of tests and harnesses, problems first), loadout (what one harness got into its context and why, with the rules and skills no test looked at marked), Compare (what each harness gets, side by side, and the change against `--base`), and, when the run has rates, Activation (the statistics of L6 and L7). Every count in the report is of checks: a check is one test on one harness.
 
 A link like `index.html#context` opens a screen directly. The hash names are `overview`, `tests`, `context`, `diff`, and `evals`. Your choice of screen, harness, theme, and language stays in the browser's local storage.
 
@@ -114,7 +114,7 @@ A cell is one test on one harness: its `status` (`passed`, `failed`, `skipped`, 
 ## JUnit, Allure, and Markdown
 
 - **JUnit.** One `<testsuite>` per test file, and ctxray's own checks as `ctxray lint`, `ctxray policy`, and `ctxray context`. Each test on each harness is a `<testcase>` named `[L3] <title> › <harness>`. An inconclusive cell becomes `<skipped>`, and a flaky one passes with the number of attempts in `<system-out>`.
-- **Allure.** One result per test and harness, labelled with the file, the suite, the layer, and the harness. `categories.json` groups “Inconclusive statistics” and “Resolver drift”, and `environment.properties` records the ctxray version, the backend, and the harnesses.
+- **Allure.** One result per test and harness, labeled with the file, the suite, the layer, and the harness. `categories.json` groups “Inconclusive statistics” and “Resolver drift”, and `environment.properties` records the ctxray version, the backend, and the harnesses.
 - **Markdown.** A heading with the counts, a table per layer, up to 20 failures, the starting context of each harness with its tokens, the diff against `--base` when there is one, and a link to the HTML report.
 
 ### GitHub job summary

@@ -7,7 +7,7 @@ ctxray — рентген для ИИ-харнессов: он показыва�
 В первый раз читайте по порядку: каждая страница опирается на предыдущую.
 
 1. [Getting Started](Getting-Started-RU): установите ctxray, посмотрите, что загружают ваши агенты, и напишите первый тест.
-2. [Concepts](Concepts-RU): Loadout, способы активации, ИИ-харнесс, токены и ≈, бэкенды модели.
+2. [Concepts](Concepts-RU): loadout, способы активации, ИИ-харнесс, токены и ≈, бэкенды модели.
 3. [The Loadout Stack](The-Loadout-Stack-RU): семь слоёв проверки, от бесплатного линта файлов до настоящей модели.
 4. [Writing Tests](Writing-Tests-RU): API тестов, от одного правила до сотни промптов.
 5. [CI Integration](CI-Integration-RU): GitHub Actions, GitLab и сводка в merge request.

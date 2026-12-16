@@ -54,7 +54,7 @@ Review sends back a change that breaks one of these rules.
 - **The simplest code.** No abstractions “for later”. Explicit beats magic.
 - **Small files.** Aim for about 120 lines, never more than 200. `scripts/check-file-size.ts` fails CI on a longer code file. i18n catalogs and fixtures are exempt.
 - **Biome only.** It lints and formats. No ESLint, no Prettier.
-- **Unit tests** with `bun:test` for logic: resolvers, normalisation, harness config parsing, statistics, redaction, locale resolution, plurals, policies, report lines, matrix expansion. Skip the trivial. Where one behaviour meets many inputs, harnesses and locales above all, write a `test.each` table.
+- **Unit tests** with `bun:test` for logic: resolvers, normalization, harness config parsing, statistics, redaction, locale resolution, plurals, policies, report lines, matrix expansion. Skip the trivial. Where one behavior meets many inputs, harnesses and locales above all, write a `test.each` table.
 - **No telemetry, no network by default.** ctxray talks only to the registry and the upstream the user configured.
 - **Secrets stay out.** Secrets and personal data never reach traces, logs, reports, or snapshots in clear text. Redaction runs before anything is written to disk.
 - **Hands off the user's files.** A test run never touches the user's working tree: fixtures and canaries live in a temporary copy. Harness runs never touch the real home folder either: `~/.claude`, `~/.codex`, `~/.gemini`, `~/.config/opencode`, `~/.cursor`, and the macOS keychain stay as they were.

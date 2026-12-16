@@ -1,6 +1,6 @@
 [Русская версия](Configuration-RU)
 
-ctxray works without a config: it then checks the five default harnesses with the mock model and built-in limits. A config tells it which harnesses you use, which model backend and gateway to reach, and which rules your organisation holds the context to.
+ctxray works without a config: it then checks the five default harnesses with the mock model and built-in limits. A config tells it which harnesses you use, which model backend and gateway to reach, and which rules your organization holds the context to.
 
 ## The config file
 
@@ -209,7 +209,7 @@ L1 warns when the harnesses of a run get different instructions or skills: a rul
 
 ### policies, limits, lint
 
-`policies` holds your organisation's rules for the context, checked in L2 and L4. `limits` sets the size limits of skills, commands, and instruction files, and `lint` sets the level of each L1 check. [Policies](Policies) describes all three.
+`policies` holds your organization's rules for the context, checked in L2 and L4. `limits` sets the size limits of skills, commands, and instruction files, and `lint` sets the level of each L1 check. [Policies](Policies) describes all three.
 
 ### redact
 
@@ -229,7 +229,7 @@ export default defineConfig({
 
 ### autofix
 
-`autofix` sets up [`ctxray fix --ai`](Autofix): the harness that fixes and its model, the gateway and the name of the key's variable, the checks to fix, the budget, the paths it may change, your prompt, and the skills and MCP servers it gets. Paths in it resolve against the config that names them, so an organisation's package can ship its prompt and skills. [Autofix](Autofix#configuration) lists every key.
+`autofix` sets up [`ctxray fix --ai`](Autofix): the harness that fixes and its model, the gateway and the name of the key's variable, the checks to fix, the budget, the paths it may change, your prompt, and the skills and MCP servers it gets. Paths in it resolve against the config that names them, so an organization's package can ship its prompt and skills. [Autofix](Autofix#configuration) lists every key.
 
 ### lang
 
@@ -259,7 +259,7 @@ The configs merge by these rules:
 | `lint.ignore`, `lint.overrides` | They add up, the inherited ones first, so the project's own overrides win |
 | A path in `network.ca` | Stays relative to the config that names it |
 
-A policy must check something after the merge. One without `maxTokens`, `denyMcp`, `requireMcp`, and `requireFiles` stops the run. [Enterprise](Enterprise#one-config-for-the-whole-organisation) shows a shared config published as a package, and [Policies](Policies) shows how a project adjusts an inherited policy.
+A policy must check something after the merge. One without `maxTokens`, `denyMcp`, `requireMcp`, and `requireFiles` stops the run. [Enterprise](Enterprise#one-config-for-the-whole-organization) shows a shared config published as a package, and [Policies](Policies) shows how a project adjusts an inherited policy.
 
 ## Precedence
 
@@ -316,7 +316,7 @@ Each release attaches JSON Schemas for the files you write and the files ctxray 
 | `tests.schema.json` | `*.ctxray.jsonc` [declarative tests](Writing-Tests#declarative-tests) |
 | `lockfile.schema.json` | `ctxray.lock` |
 | `report.schema.json` | `.ctxray/report/report.json` |
-| `loadout.schema.json` | a Loadout snapshot |
+| `loadout.schema.json` | a loadout snapshot |
 | `session.schema.json` | a captured session, turn by turn |
 | `inspection.schema.json` | `ctxray inspect --json` |
 | `exchange.schema.json` | one line of a trace file |

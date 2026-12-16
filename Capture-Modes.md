@@ -2,7 +2,7 @@
 
 ctxray learns what a harness loads in one of three ways. It reads the files, it launches the harness and records its requests, or it records a session you run yourself. Each way sees a different part of the [Loadout](Concepts#the-loadout) and costs a different amount.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-dark.svg"><img alt="static reads your files and predicts the Loadout. capture launches the harness and records its requests. observe shows your own Claude Code session through ctxray’s plugin." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-dark.svg"><img alt="static reads your files and predicts the loadout. capture launches the harness and records its requests. observe shows your own Claude Code session through ctxray’s plugin." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-modes-light.svg"></picture>
 
 ## Which harness supports which mode
 
@@ -45,7 +45,7 @@ ctxray emulates how each harness finds its files: which instruction files it rea
 
 From L4 up, ctxray launches the real harness and records what it sends. It never does that in your working tree or with your real home folder:
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-dark.svg"><img alt="ctxray copies the project, marks each file with a canary, and gives each session its own folder. The harness runs in a sandbox: its model requests go to ctxray’s proxy, MCP servers sit behind ctxray’s shim, and every other connection hits the egress guard. The redacted trace is cut into segments, which become the Loadout your test checks." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-light.svg"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-dark.svg"><img alt="ctxray copies the project, marks each file with a canary, and gives each session its own folder. The harness runs in a sandbox: its model requests go to ctxray’s proxy, MCP servers sit behind ctxray’s shim, and every other connection hits the egress guard. The redacted trace is cut into segments, which become the loadout your test checks." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-light.svg"></picture>
 
 - **A copy of the project.** ctxray copies the repository into a temporary folder with `git clone --shared` and lays your uncommitted changes over it, gitignored instruction files like `CLAUDE.local.md` included.
 - **Canaries.** In the copy, ctxray appends a marker like `⟦ctx:CLAUDE.md⟧` to every instruction, skill, and command file. When the marker comes back in a request, ctxray knows that file reached the model, and its provenance says `canary`. Your own files never get one.

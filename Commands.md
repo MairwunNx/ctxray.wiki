@@ -9,7 +9,7 @@ ctxray <command> [subcommand] [options]
 | Command | What it does |
 |---|---|
 | [`inspect`](#inspect) | Show what each harness loads here and how many tokens it costs |
-| [`fix`](#fix) | Fix what the checks found where only one fix is right, like a byte order mark or a misspelt field |
+| [`fix`](#fix) | Fix what the checks found where only one fix is right, like a byte order mark or a misspelled field |
 | [`test`](#test) | Run the `*.ctxray.ts` tests and ctxray's own checks |
 | [`baseline`](#baseline) | Write the findings of L1 and L2 to `ctxray.baseline.json`: later runs fail only on new ones |
 | [`types`](#types) | Write `ctxray-env.d.ts`: the rules, skills, and MCP servers `rule()`, `skill()`, and `mcp()` accept |
@@ -33,7 +33,7 @@ ctxray <command> [subcommand] [options]
 | `--lang <lang>` | Interface language: `en`, `ru`. [Localization](Localization) has the full order ctxray picks it in |
 | `--ci` | Run as in CI on any machine: plain line output, the CI reporters, and a frozen lockfile. ctxray also turns this on by itself when `CI`, `GITLAB_CI`, or `GITHUB_ACTIONS` is set |
 | `--plain` | Print plain lines instead of the live view |
-| `--no-color` | Turn colours off, same as `--plain` |
+| `--no-color` | Turn colors off, same as `--plain` |
 | `-h`, `--help` | Show help |
 | `-v`, `--version` | Show the version |
 
@@ -116,7 +116,7 @@ $ ctxray inspect --harness codex --cwd app --files src/main/kotlin/payments/Char
 
 ## fix
 
-Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes. It edits your working tree, like `biome check --write`, without a model or the network.
+Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelled field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes. It edits your working tree, like `biome check --write`, without a model or the network.
 
 ctxray first fixes a copy of the project and runs L1 and L2 on it again. It keeps a fix only when its finding is gone and no new one turned up, and the report names the files a dropped fix would have hurt. One exception: a fix that gives a harness the files the others read stays even when it pushes that harness over a token policy, and the report names the policy. A moved file goes through `git mv`, so git keeps its history.
 

@@ -186,7 +186,7 @@ Mirror `SHA256SUMS` along with the archives: the script checks each download aga
 
 The npm packages come through your npm proxy like any other package: `@mairwunnx/ctxray` and the platform package it depends on, such as `@mairwunnx/ctxray-linux-x64`. The images on `ghcr.io/mairwunnx/ctxray` go to your container registry, and `CTXRAY_IMAGE` points the GitLab template at them.
 
-## One config for the whole organisation
+## One config for the whole organization
 
 `extends` builds a project's config on top of others: paths, or npm packages from your registry. Publish token limits, banned MCP servers, the gateway, and the CA file once, as a package:
 

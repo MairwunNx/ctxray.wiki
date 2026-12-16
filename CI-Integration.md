@@ -206,7 +206,7 @@ With `fix: true` the action runs [`ctxray fix`](Commands#fix) after the run and 
 
 - **A pull request** gets the text fixes as suggestions in one review, on the lines it adds, and the summary as the review's text. A suggestion already on its line isn't posted again. A move or an encoding change can't be a suggestion, so the patch goes to the `ctxray-fix` artifact.
 - **With `fix-commit: true`**, a pull request gets the fixes as a commit to its own branch instead. Check out that branch with `ref: ${{ github.head_ref }}`: the merge commit GitHub checks out by default can't go back to it. GitHub doesn't start workflows for a commit the job's token pushes on its own: the pull request shows **Approve workflows to run**.
-- **A push to the default branch** gets a pull request from the branch `ctxray/fix`. The next push updates the same pull request. The token opens it only with **Allow GitHub Actions to create and approve pull requests** on in the repository's or organisation's Actions settings.
+- **A push to the default branch** gets a pull request from the branch `ctxray/fix`. The next push updates the same pull request. The token opens it only with **Allow GitHub Actions to create and approve pull requests** on in the repository's or organization's Actions settings.
 - **A token that can't write**, like a fork's, leaves the patch in the `ctxray-fix` artifact.
 
 In a matrix, each job names its artifact `ctxray-fix-<job>-<index>`, so the jobs' patches don't clash. The action keeps the patch and the harness cache after a failed run too.

@@ -32,7 +32,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** warning
 
-**Fixed by `ctxray fix`:** turns `alwaysApply: "true"` into `true` and a misspelt `paths`, like `path`, into `paths`. Any other field stays for you to decide on.
+**Fixed by `ctxray fix`:** turns `alwaysApply: "true"` into `true` and a misspelled `paths`, like `path`, into `paths`. Any other field stays for you to decide on.
 
 **Finds:** A Claude Code rule field other than `paths`, or a Cursor `alwaysApply` that's a string like `"true"`: both do nothing.
 

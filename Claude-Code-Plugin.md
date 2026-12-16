@@ -26,17 +26,17 @@ claude --plugin-dir ctxray-claude-plugin.zip
 | Piece | Kind | What it does |
 |---|---|---|
 | Loadout row and pane | interface | Show what the context is made of while you work |
-| `/ctxray-loadout` | slash command | Opens the Loadout pane beside the chat |
+| `/ctxray-loadout` | slash command | Opens the loadout pane beside the chat |
 | `/ctxray` | slash command | Shows what this session loaded, piece by piece, with tokens |
 | `/ctxray-test` | slash command | Runs the project's ctxray tests and explains what failed |
 | `write-tests` | skill | Teaches Claude to write and fix `*.ctxray.ts` tests |
 | `ctxray` | MCP server | Gives Claude the tools `inspect`, `run`, and `diff` |
 
-### The Loadout row and pane
+### The loadout row and pane
 
 A row above the prompt shows what the context is made of after each turn: a bar with a color per share, the total, its share of the model's window, and the biggest shares by name. Its `Loadout` button, or `/ctxray-loadout`, opens the pane beside the chat.
 
-<img alt="Claude Code with the ctxray row above the prompt and the Loadout pane on the right: 31k of 1M in the context: built-in tools 25k, system prompt 3.1k, skills 2.2k, MCP tools 279, instruction files 273." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout.png">
+<img alt="Claude Code with the ctxray row above the prompt and the loadout pane on the right: 31k of 1M in the context: built-in tools 25k, system prompt 3.1k, skills 2.2k, MCP tools 279, instruction files 273." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout.png">
 
 The pane has four tabs, and keys 1–4 switch them while the pane has the focus. Esc closes it.
 
@@ -92,7 +92,7 @@ The plugin starts `ctxray mcp --harness claude-code`, an MCP server on stdin and
 
 All inputs except `base` are optional. A call without `harness` looks at Claude Code, the server's own `--harness`.
 
-Each call runs ctxray in the project folder Claude Code works in, without colour, and hands back what it printed, cut at 40,000 characters. A failed test or a broken config marks the call as an error, so Claude knows the check didn't pass. The tool descriptions steer Claude to use `diff` after it edits a rule, a skill, or an MCP config: it sees whether the change grew the context, and by how much.
+Each call runs ctxray in the project folder Claude Code works in, without color, and hands back what it printed, cut at 40,000 characters. A failed test or a broken config marks the call as an error, so Claude knows the check didn't pass. The tool descriptions steer Claude to use `diff` after it edits a rule, a skill, or an MCP config: it sees whether the change grew the context, and by how much.
 
 `ctxray mcp` works with any agent that speaks MCP, not only with Claude Code. Name the harnesses it should look at by default:
 

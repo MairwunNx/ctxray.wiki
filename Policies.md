@@ -1,6 +1,6 @@
 [Русская версия](Policies-RU)
 
-Every `ctxray test` checks two layers without a single test of yours. L1 Lint checks that the agent files parse, link, and stay within size limits. L2 Policy checks the rules your organisation sets for the context: token limits, banned and required MCP servers, files every repository must have. Both read files only and call no model, so they fit every merge request.
+Every `ctxray test` checks two layers without a single test of yours. L1 Lint checks that the agent files parse, link, and stay within size limits. L2 Policy checks the rules your organization sets for the context: token limits, banned and required MCP servers, files every repository must have. Both read files only and call no model, so they fit every merge request.
 
 ## Policies
 
@@ -81,7 +81,7 @@ export default defineConfig({
 });
 ```
 
-A project's policy with an inherited `id` merges into it field by field. Here the project keeps the organisation's `requireFiles` and only lowers the severity. A policy with a new id joins the list. [Enterprise](Enterprise#one-config-for-the-whole-organisation) shows the package side, and [Configuration](Configuration#extends) the full merge rules.
+A project's policy with an inherited `id` merges into it field by field. Here the project keeps the organization's `requireFiles` and only lowers the severity. A policy with a new id joins the list. [Enterprise](Enterprise#one-config-for-the-whole-organization) shows the package side, and [Configuration](Configuration#extends) the full merge rules.
 
 ## L1 Lint
 

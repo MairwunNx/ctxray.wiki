@@ -601,8 +601,8 @@ What on this page stays stable across releases: [Versioning](Commands#versioning
 | Kind | Layer | Box | The body gets | Default timeout |
 |---|---|---|---|---|
 | `test.resolve` | L3 | white | `resolve({ cwd?, files?, except?, sample? })` or `resolve(files)` | 30 s |
-| `test.assemble` | L4 | grey | `assemble({ cwd?, prompt? })` | 120 s |
-| `test.wire` | L5 | grey | `session`, `startSession({ cwd?, prompt? })` | 120 s |
+| `test.assemble` | L4 | gray | `assemble({ cwd?, prompt? })` | 120 s |
+| `test.wire` | L5 | gray | `session`, `startSession({ cwd?, prompt? })` | 120 s |
 | `test.activate` | L6 | black | `runs` | 300 s per sample |
 | `test.scenario` | L7 | black | `run` | 300 s per sample |
 
