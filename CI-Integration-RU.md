@@ -338,10 +338,15 @@ pipelines:
       - step: *ctxray-fix
   branches:
     main:
+      - step: *ctxray
       - step: *ctxray-fix
 ```
 
-Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в runtime-образе, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`.
+Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в runtime-образе, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`. Ветка из `branches` заменяет `default`, поэтому для основной ветки назовите оба шага.
+
+Кеш Bitbucket сохраняет только после прошедшего шага и никогда не перезаписывает: его заполняет первый зелёный прогон, а новый `ctxray.lock` даёт ему новый ключ. До тех пор каждый прогон скачивает харнессы заново. Шаг `ctxray-fix` не скачивает артефакты прежних шагов, поэтому просмотр тестов считает только тесты шага `ctxray`.
+
+На своём runner добавьте шагам `runs-on`, например `runs-on: [self.hosted, linux.arm64]`, и проверьте, что runner может скачать образ.
 
 ### Исправления от ctxray fix
 
@@ -353,8 +358,11 @@ pipelines:
 - **Без `CTXRAY_FIX_TOKEN`** патч остаётся в артефактах шага: `ctxray-fix.patch` и `ctxray-fix.json`.
 - **С `CTXRAY_FIX_AI: "true"`** ИИ-харнесс берёт и то, где нужен смысл текста, через [`ctxray fix --ai`](Autofix-RU). Положите ключ в защищённую переменную с именем из `autofix.apiKeyEnv`. Модель запускается один раз за шаг.
 - **`CTXRAY_FIX_ARGS`** передаёт `ctxray fix` ещё аргументы, например `--harness codex`.
+- **`CTXRAY_BITBUCKET_API`** направляет шаг на другой адрес API Bitbucket, например на прокси.
 
 Для pull request из форка Bitbucket pipelines не запускает, поэтому форк исправлений не получает.
+
+С 1.0.0 это меняется только с новой мажорной версией: якоря шагов `ctxray` и `ctxray-fix`, кеш `ctxray` в `.ctxray-cache` с ключом от `ctxray.lock`, переменные `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS` и `CTXRAY_BITBUCKET_API`, файлы `test-results/ctxray.xml`, `.ctxray/report/`, `ctxray-fix.patch` и `ctxray-fix.json` и ветка `ctxray/fix`. Минорная версия может добавить переменную.
 
 ## Любой другой CI
 

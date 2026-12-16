@@ -338,10 +338,15 @@ pipelines:
       - step: *ctxray-fix
   branches:
     main:
+      - step: *ctxray
       - step: *ctxray-fix
 ```
 
-The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in the runtime image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves.
+The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in the runtime image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves. A branch under `branches` replaces `default`, so name both steps for the main branch.
+
+Bitbucket saves the cache only after a step that passed, and never overwrites one: the first green run fills it, and a new `ctxray.lock` gives it a new key. Until then each run downloads the harnesses again. The `ctxray-fix` step doesn't download the artifacts of earlier steps, so the test view counts only the tests the `ctxray` step ran.
+
+On a self-hosted runner, add `runs-on` to the steps, like `runs-on: [self.hosted, linux.arm64]`, and make sure the runner can pull the image.
 
 ### Fixes from ctxray fix
 
@@ -353,8 +358,11 @@ The `ctxray-fix` step runs [`ctxray fix`](Commands#fix). Give it a repository ac
 - **Without `CTXRAY_FIX_TOKEN`**, the patch stays in the step's artifacts, `ctxray-fix.patch` and `ctxray-fix.json`.
 - **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix). Put the key in the secured variable `autofix.apiKeyEnv` names. The model runs once per step.
 - **`CTXRAY_FIX_ARGS`** passes more arguments to `ctxray fix`, like `--harness codex`.
+- **`CTXRAY_BITBUCKET_API`** points the step at another address of the Bitbucket API, like a proxy.
 
 Bitbucket doesn't start pull request pipelines for a pull request from a fork, so a fork gets no fixes.
+
+From 1.0.0 on, these change only with a new major version: the step anchors `ctxray` and `ctxray-fix`, the cache `ctxray` in `.ctxray-cache` with its key from `ctxray.lock`, the variables `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS`, and `CTXRAY_BITBUCKET_API`, the files `test-results/ctxray.xml`, `.ctxray/report/`, `ctxray-fix.patch`, and `ctxray-fix.json`, and the branch `ctxray/fix`. A minor version may add a variable.
 
 ## Any other CI
 
