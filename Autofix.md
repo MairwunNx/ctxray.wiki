@@ -132,7 +132,7 @@ export default defineConfig({
 - The harness holds a dummy key. ctxray's proxy puts the real one in on the way to the gateway, with your `headers`.
 - A file with a secret or personal data goes to the harness redacted, and the harness may not change it. The prompt, the model's report, and the harness's output pass the same redaction as every other output of ctxray.
 - The project's MCP servers and hooks run the project's code, so they stay off unless `projectConfig` says otherwise. Cursor CLI runs the project's hooks whatever ctxray tells it, so with `.cursor/hooks.json` in the project it fixes only with `projectConfig: true`.
-- Codex keeps `.agents` and `.codex` read-only in its own sandbox, and those are the files it has to fix. In `ctxray fix --ai`, ctxray's sandbox takes the place of Codex's: on macOS it confines the writes to the run's folder, in CI the container does.
+- Codex fixes inside ctxray's sandbox, not its own: on macOS it confines the writes to the run's folder, in CI the container does.
 
 ## In CI with a corporate gateway
 

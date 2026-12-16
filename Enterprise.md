@@ -127,7 +127,7 @@ registry=https://npm.corp.example/
 cafile=./certs/corp-root.pem
 ```
 
-`_authToken` goes as a bearer token, `_auth` or `username` with `_password` as basic authentication. ctxray reads `ca` and `cafile` itself, because Bun drops `.npmrc` certificates behind a proxy. A relative `cafile` is relative to its `.npmrc`.
+`_authToken` goes as a bearer token, `_auth` or `username` with `_password` as basic authentication. `ca` and `cafile` from `.npmrc` work behind a proxy too. A relative `cafile` is relative to its `.npmrc`.
 
 ctxray touches the registry only when a pinned harness is missing from the cache. Cursor CLI's local build is the exception: it comes from `downloads.cursor.com`, not from npm, so mirror that host too or bring the build in with `harness pack`.
 

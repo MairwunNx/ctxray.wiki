@@ -186,7 +186,7 @@ export default defineConfig({
 });
 ```
 
-`cache.tokens: 0` keeps no counts, and `cache.globs: 0` keeps every answer. On a 70,000-file monorepo, `globs: 0` saved 15% of the time of a glob over every file and took 500 MB more at the peak. `CTXRAY_CACHE_TOKENS` and `CTXRAY_CACHE_GLOBS` set them for one run.
+`cache.tokens: 0` keeps no counts, and `cache.globs: 0` keeps every answer. On a large monorepo, `globs: 0` runs a glob over every file faster and takes a few hundred megabytes more at the peak. `CTXRAY_CACHE_TOKENS` and `CTXRAY_CACHE_GLOBS` set them for one run.
 
 ### activate
 
@@ -309,7 +309,7 @@ ctxray also reads the provider keys `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMI
 
 ## JSON Schemas
 
-Each release attaches JSON Schemas for the files you write and the files ctxray writes. `bun run schemas` builds the same files into `dist/schemas` from the source.
+Each release attaches JSON Schemas for the files you write and the files ctxray writes.
 
 | Asset | Describes |
 |---|---|

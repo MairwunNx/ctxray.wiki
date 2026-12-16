@@ -107,7 +107,7 @@ Codex has no path rules, so `Charge.kt` adds nothing: both `AGENTS.md` files loa
 
 Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes and says what the fix does. It works like `biome check --write`: it edits your working tree, and with `--dry-run` it shows the diff and writes nothing. No model and no network take part.
 
-Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. A policy is the exception: when a fix gives a harness the files the others read, like `GEMINI.md` → `CLAUDE.md`, and the harness then breaks a budget like `rules-budget`, the fix stays, and the report names the harness and the policy. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
+Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. One exception: a fix that gives a harness the files the others read stays even when it pushes that harness over a token policy. The report names the harness and the policy. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
 
 | Option | Meaning |
 |---|---|
@@ -222,7 +222,7 @@ To find the fixtures, `types` loads your test files the way `ctxray test` does. 
 
 Compares what L3 predicts at the project root on another revision with the working tree. It shows rules by path, listed skills by name, and MCP servers and commands by their presence.
 
-With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. Every report from 0.99.0 on keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. A report of 0.1.0 holds no loadout, so `diff` says so and exits with 2.
+With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. `report.json` keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. When a report has none, `diff` says so and exits with code 2.
 
 Besides the terminal view, `diff` writes `diff.json` for scripts and `diff.html` for people into the report folder, next to a test run's `report.json`.
 

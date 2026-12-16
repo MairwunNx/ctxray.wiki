@@ -203,7 +203,7 @@ Memory and time grow with the files ctxray lists and the globs it matches. Every
 
 Each session works in its own copy of the project. On macOS ctxray clones it in about a second, on Linux `cp --reflink=auto` shares blocks on Btrfs and XFS and copies every file elsewhere. [`cache.globs`](Configuration#cache) trades memory for speed: `0` keeps every glob answer, which runs faster on a large repository and takes more memory.
 
-The executable takes 130 MB on disk. The numbers are peak memory per process on Linux arm64 in Docker, the minimums come from `docker run --memory`. macOS comes out within a few dozen megabytes of them. The large repositories were measured on macOS with an Apple M4 Max. Windows isn't measured yet.
+The executable takes 130 MB on disk. The numbers are peak memory per process on Linux, and macOS comes out within a few dozen megabytes of them.
 
 ## Your first session
 

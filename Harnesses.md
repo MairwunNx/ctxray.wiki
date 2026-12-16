@@ -56,7 +56,7 @@ ctxray emulates Claude Code 2.1.
 
 **AGENTS.md only without CLAUDE.md.** Claude Code reads `AGENTS.md` only when no `CLAUDE.md` sits anywhere in the chain, and in a folder only if that folder has no `CLAUDE.md` or `CLAUDE.local.md`. An `AGENTS.md` that a `CLAUDE.md` shadows, and that nothing imports, lands in the ignored list. Import it from `CLAUDE.md` with `@AGENTS.md` if you want both.
 
-**Imports, four hops deep.** `@path` pulls in a file relative to the importing one, and an imported file can import further, up to 4 hops. Paths that start with `~` or `/`, or leave the project, stay out. Imports expand only in files at the start folder or below it: a `CLAUDE.md` above the start folder loads without its imports. ctxray checked that on Claude Code 2.1.311.
+**Imports, four hops deep.** `@path` pulls in a file relative to the importing one, and an imported file can import further, up to 4 hops. Paths that start with `~` or `/`, or leave the project, stay out. Imports expand only in files at the start folder or below it: a `CLAUDE.md` above the start folder loads without its imports.
 
 **Activation.**
 

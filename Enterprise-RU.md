@@ -127,7 +127,7 @@ registry=https://npm.corp.example/
 cafile=./certs/corp-root.pem
 ```
 
-`_authToken` уходит как bearer-токен, `_auth` или `username` с `_password` — как basic-аутентификация. `ca` и `cafile` ctxray читает сам, потому что за прокси Bun теряет сертификаты из `.npmrc`. Относительный `cafile` считается от своего `.npmrc`.
+`_authToken` уходит как bearer-токен, `_auth` или `username` с `_password` — как basic-аутентификация. `ca` и `cafile` из `.npmrc` работают и за прокси. Относительный `cafile` считается от своего `.npmrc`.
 
 ctxray обращается к реестру, только когда закреплённого харнесса нет в кеше. Исключение — локальная сборка Cursor CLI: она приходит с `downloads.cursor.com`, а не из npm, поэтому зеркалируйте и этот хост или заносите сборку через `harness pack`.
 

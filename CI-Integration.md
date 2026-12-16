@@ -277,9 +277,9 @@ The job keeps `.ctxray/report/` as an artifact, even when it fails, and the merg
 | `CTXRAY_ARGS` | empty | Extra arguments to `ctxray test`, like `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | The harness cache. GitLab caches only inside the project's folder |
 
-Set them wherever suits you: in the top-level `variables` of your `.gitlab-ci.yml`, in the job that extends `.ctxray`, or in the project's CI/CD settings. The template keeps its defaults at the top level, because GitLab ranks a job's variables above the top-level ones.
+Set them wherever suits you: in the top-level `variables` of your `.gitlab-ci.yml`, in the job that extends `.ctxray`, or in the project's CI/CD settings. A job's variable overrides the template's default.
 
-The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. It saves the cache even when a check fails: the harnesses don't change with your findings, and the next run takes them from the cache. ctxray never counts `.ctxray-cache/` and `.ctxray/` as project files, so the cached harness builds stay out of L1 lint and out of the project copy L4 launches on. Add `.ctxray-cache/` to your `.gitignore` anyway if you don't want `git status` to list it.
+The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. It saves the cache even when a check fails: the harnesses don't change with your findings, and the next run takes them from the cache. Add `.ctxray-cache/` to your `.gitignore` if you don't want `git status` to list it.
 
 ### Merge requests
 
@@ -314,7 +314,7 @@ ctxray-fix:
 - **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix) and the `autofix` section of your config. Put the key in the masked variable `autofix.apiKeyEnv` names. The model runs once per pipeline.
 - **`CTXRAY_FIX_ARGS`** passes more arguments to `ctxray fix`, like `--harness codex`.
 
-The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the same image, which holds the curl and jq the job talks to GitLab's API with. A commit the job pushes starts a new pipeline, and that one finds nothing left to fix.
+The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the same image, which holds the curl and jq the job talks to GitLab's API with.
 
 ### Real models on a schedule
 
@@ -350,7 +350,7 @@ pipelines:
 
 The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in ctxray's image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves. A branch under `branches` replaces `default`, so name both steps for the main branch.
 
-Bitbucket saves the cache only after a step that passed, and never overwrites one: the first green run fills it, and a new `ctxray.lock` gives it a new key. Until then each run downloads the harnesses again. The `ctxray-fix` step doesn't download the artifacts of earlier steps, so the test view counts only the tests the `ctxray` step ran.
+Bitbucket saves the cache only after a step that passed, and never overwrites one: the first green run fills it, and a new `ctxray.lock` gives it a new key. Until then each run downloads the harnesses again.
 
 On a self-hosted runner, add `runs-on` to the steps, like `runs-on: [self.hosted, linux.arm64]`, and make sure the runner can pull the image.
 
@@ -359,7 +359,7 @@ On a self-hosted runner, add `runs-on` to the steps, like `runs-on: [self.hosted
 The `ctxray-fix` step runs [`ctxray fix`](Commands#fix). Give it a repository access token with the `pullrequest:write` and `repository:write` scopes, in a secured variable `CTXRAY_FIX_TOKEN`:
 
 - **A pull request** gets a comment with the fixed text on each line it adds that a fix changes, and the summary as a comment. Bitbucket's API can't post a suggestion that the review applies with a click, so you copy the text. The next pipeline updates the summary and skips the comments already in place.
-- **With `CTXRAY_FIX_COMMIT: "true"`**, a pull request gets the fixes as a commit to its source branch instead. Bitbucket merges the target branch into the clone of a pull request, so the step goes back to the pull request's own commit first.
+- **With `CTXRAY_FIX_COMMIT: "true"`**, a pull request gets the fixes as a commit to its source branch instead.
 - **The main branch** gets a pull request from the branch `ctxray/fix`. The next pipeline updates it. Nothing ever lands on the main branch itself.
 - **Without `CTXRAY_FIX_TOKEN`**, the patch stays in the step's artifacts, `ctxray-fix.patch` and `ctxray-fix.json`.
 - **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix). Put the key in the secured variable `autofix.apiKeyEnv` names. The model runs once per step.
@@ -390,7 +390,7 @@ Then do what the action and the template do for you:
 2. Keep `.ctxray/report/` as an artifact, and hand `.ctxray/report/junit.xml` to your CI's test view.
 3. Make sure your CI sets `CI`, or pass `--ci` ([below](#what-changes-in-ci)).
 
-**Fixes.** `ctxray fix --json` prints the result as the [`fix` schema](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json) describes it: the findings, the files it changed, `suggestions` as line ranges and their new text, and a `summary` in Markdown. With `--dry-run --base <rev>`, the suggestions keep to the lines the change adds against that revision, so a review can take them. `git diff` after `ctxray fix` is the patch. Jenkins and the rest have no ready job yet: post the suggestions with your platform's API, and pass it a token of its own the way `CTXRAY_FIX_TOKEN` works for GitLab.
+**Fixes.** `ctxray fix --json` prints the result as the [`fix` schema](https://github.com/MairwunNx/ctxray/releases/latest/download/fix.schema.json) describes it: the findings, the files it changed, `suggestions` as line ranges and their new text, and a `summary` in Markdown. With `--dry-run --base <rev>`, the suggestions keep to the lines the change adds against that revision, so a review can take them. `git diff` after `ctxray fix` is the patch. For Jenkins and other CI, post the suggestions with your platform's API, and pass it a token of its own the way `CTXRAY_FIX_TOKEN` works for GitLab.
 
 ## What changes in CI
 
@@ -464,17 +464,7 @@ From 1.0.0 on, these change only with a new major version: the image `ghcr.io/ma
 
 ## Exit codes
 
-Scripts and pipelines can branch on these numbers, and they stay the same across releases:
-
-| Code | Meaning |
-|---|---|
-| `0` | Everything passed |
-| `1` | A test or a check failed |
-| `2` | An unknown command, flag, or argument, or an unknown `--base` revision |
-| `3` | The config is missing or invalid |
-| `4` | A harness, the network, or the file system let the run down: `ctxray doctor` found an error, `ctxray harness install` couldn't install, or a command that needs the network runs offline |
-| `5` | A bug in ctxray. The message links to the issue tracker |
-| `130` | Ctrl-C or SIGINT |
+Scripts and pipelines can branch on ctxray's exit codes, which stay the same across releases. [Commands](Commands#exit-codes) lists them.
 
 ## L4 and up need a sandbox
 

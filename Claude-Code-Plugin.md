@@ -11,7 +11,7 @@ claude plugin marketplace add MairwunNx/ctxray
 claude plugin install ctxray@ctxray
 ```
 
-The marketplace is this repository. Its `.claude-plugin/marketplace.json` lists one plugin, `ctxray`, from `packages/claude-plugin`. The plugin carries the same version as the CLI. Each release commits that version to this repository, so `claude plugin marketplace update ctxray` and `claude plugin update ctxray@ctxray` bring the plugin to the latest release.
+The plugin carries the same version as the CLI. `claude plugin marketplace update ctxray` and `claude plugin update ctxray@ctxray` bring it to the latest release.
 
 ### Without network access
 
@@ -51,13 +51,13 @@ Claude Code counts every number here itself, the same way `/context` does, so th
 
 ### `/ctxray`
 
-`/ctxray` runs `ctxray __session --id <this session> --plugin-root <the plugin's folder>`, a command only the plugin uses. ctxray rebuilds the latest request of the session from Claude Code's transcript and prints it: the system prompt, the built-in tools, the rules and why each loaded, the skills, and the MCP servers, each with its tokens. Claude shows that report as printed and adds at most two sentences: what takes the most room, and one concrete way to shrink it.
+`/ctxray` rebuilds the latest request of this session from Claude Code's transcript and prints it: the system prompt, the built-in tools, the rules and why each loaded, the skills, and the MCP servers, each with its tokens. Claude shows that report as printed and adds at most two sentences: what takes the most room, and one concrete way to shrink it.
 
 <img alt="/ctxray in Claude Code: about 34k tokens in the context, 27k of them built-in tools, CLAUDE.md with two imports under 400, 13 built-in skills folded into one line." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray.png">
 
 The plugin's own skills and MCP server are listed apart and left out of the totals, so ctxray doesn't count itself in what it measures. Local counts carry ≈, as everywhere in ctxray.
 
-`/ctxray` reads the requests Claude Code writes into the session's transcript. ctxray checks this on Claude Code 2.1.311 to 2.1.348. An older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
+`/ctxray` reads the requests Claude Code writes into the session's transcript. It needs Claude Code 2.1.311 or newer: an older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
 
 The skills that ship with Claude Code share one line: you can't change them, only their total matters.
 
@@ -117,7 +117,7 @@ gh skill install MairwunNx/ctxray packages/claude-plugin/skills/write-tests --ag
 gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --agent codex
 ```
 
-`--agent` takes `codex`, `gemini-cli`, `opencode`, or `cursor`. In a project all four read `.agents/skills`, so one install serves them all. Commit the folder, and your team and CI get the same skills: until then, L1 reports them as [`not-shared`](Lint-Rules#not-shared). gh takes the latest ctxray release and writes where it came from into each `SKILL.md` as `metadata.github-*`, which ctxray's checks accept. `gh skill update --all` brings the skills to a newer release.
+`--agent` takes `codex`, `gemini-cli`, `opencode`, or `cursor`. In a project all four read `.agents/skills`, so one install serves them all. Commit the folder, and your team and CI get the same skills: until then, L1 reports them as [`not-shared`](Lint-Rules#not-shared). gh takes the latest ctxray release and writes where it came from into each `SKILL.md` as `metadata.github-*`. `gh skill update --all` brings the skills to a newer release.
 
 Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the way your harness calls a skill by name and add the flags for `ctxray test` in the same message.
 

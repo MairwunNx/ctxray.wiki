@@ -43,7 +43,7 @@ suite("payments", { fixture: "../payments" }, () => {
 
 `suite` groups tests under a name. Its `fixture` names the project the tests look at, relative to the test file. Without it, the tests look at the repository itself, and nested suites inherit their parent's fixture.
 
-`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. A string stands for `files`. A list of files is one read of them all. A glob is every file it matches, each checked on its own, so `expect(await resolve("app/**/payments/**")).loads(…)` names the files where a rule doesn't load. `except` leaves files out of a glob. By default every matching file gets checked, about 8 seconds for 70,000 files with 360 rules. `sample` checks only that many, spread evenly. A glob that matches nothing fails the test. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
+`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. A string stands for `files`. A list of files is one read of them all. A glob is every file it matches, each checked on its own, so `expect(await resolve("app/**/payments/**")).loads(…)` names the files where a rule doesn't load. `except` leaves files out of a glob. By default every matching file gets checked. `sample` checks only that many, spread evenly. A glob that matches nothing fails the test. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
 
 Codex has no rules that load by path, so `requires: ["pathRules"]` skips it instead of failing it. Run the layer:
 
@@ -291,7 +291,7 @@ Each step is a loadout like the one `assemble()` returns, with three more fields
 
 - `expect(step).loads(x)` checks that x is in context at this step.
 - `expect(step.added).loads(x)` checks that this step brought x in. With `.not`, a rule an earlier read loaded doesn't fail a later read.
-- `expect(step).toAgreeWithResolver()` checks that the harness loaded the rules and project skills L3 predicts. When they differ, ctxray reports resolver drift: the harness changed its behaviour, and ctxray's adapter for it needs an update.
+- `expect(step).toAgreeWithResolver()` checks that the harness loaded the rules and project skills L3 predicts. When they differ, ctxray reports resolver drift: ctxray's prediction for this version of the harness is out of date. Update ctxray, or report the difference if the newest ctxray shows it too.
 
 `session.events()` returns the harness's own event stream, such as Claude Code's `stream-json`. `startSession({ cwd, prompt })` opens one more session in the same test. ctxray ends every session when the test body returns. A harness that exits with an error, or that tries to reach the internet past ctxray, fails the test.
 
@@ -501,7 +501,7 @@ ctxray test --backend replay
 
 A replay runs the harness for real and answers each turn from the tape. When the harness goes another way than it did while recording, the run fails with a cassette miss, which usually means the harness or your files changed. Record again with `--backend real --record`.
 
-A recording also keeps a fingerprint of the files the harness can load: rules and their imports, each skill's whole folder, commands, and MCP configs. When one of them changes, the test fails before the harness starts and names the files, so a cassette never passes on answers to an older text. A cassette recorded before ctxray kept fingerprints still plays, and the run's summary counts it.
+A recording also keeps a fingerprint of the files the harness can load: rules and their imports, each skill's whole folder, commands, and MCP configs. When one of them changes, the test fails before the harness starts and names the files, so a cassette never passes on answers to an older text. A cassette without a fingerprint still plays, and the run's summary counts it.
 
 A real run reads the provider key from `CTXRAY_UPSTREAM_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`, and stops spending at the budget. [Configuration](Configuration) covers `upstream`, `budget`, `prices`, and named backends, and [Enterprise](Enterprise) covers gateways.
 
