@@ -34,7 +34,7 @@ To get the types in `ctxray.config.ts` and your tests, add the package to the pr
 npm install -D @mairwunnx/ctxray
 ```
 
-From 1.0.0 on, these change only with a new major version: the package `@mairwunnx/ctxray` with its `ctxray` command, the platform packages above with their names, and the editor types the package brings. A minor version may add a platform package.
+What on this page stays stable across releases: [Versioning](Commands#versioning).
 
 ### Homebrew
 
@@ -94,8 +94,6 @@ The script still installs ctxray without them, and tells you what to add.
 **Older x64 processors.** The regular Linux x64 build needs AVX2. On a Linux x64 machine without it, `install.sh` takes `ctxray-linux-x64-baseline.tar.gz` instead. npm and Homebrew can't tell such a machine apart, so there use the script or the release archive.
 
 On macOS under Rosetta, the script installs the native Apple silicon build, which runs faster.
-
-From 1.0.0 on, these change only with a new major version: the commands `brew install mairwunnx/tap/ctxray` and `scoop install mairwunnx/ctxray` from the bucket `https://github.com/MairwunNx/scoop-bucket`, the scripts `install.sh` and `install.ps1` under `releases/latest/download/` with their variables `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE`, and `CTXRAY_INSTALL_DIR` and their folders `~/.local/bin` and `%LOCALAPPDATA%\Programs\ctxray`, and the release assets `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip`, and `SHA256SUMS`. A minor version may add a platform.
 
 ### Docker
 

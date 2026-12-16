@@ -55,7 +55,22 @@ ctxray <команда> [подкоманда] [параметры]
 | 5 | internal | Ошибка в самом ctxray. Он печатает стек и ссылку, куда о ней сообщить |
 | 130 | interrupted | Ctrl+C или SIGINT |
 
-С 1.0.0 это меняется только с новой мажорной версией: команда `ctxray` с командами и параметрами с этой страницы, общие параметры выше, коды выхода, файлы конфига `ctxray.config.ts`, `ctxray.config.jsonc` и `ctxray.config.json` и их поиск вверх до корня репозитория, файлы тестов `*.ctxray.ts` и `*.ctxray.jsonc`, `ctxray.lock`, папка отчёта `.ctxray/report/` и [переменные окружения](Configuration-RU#переменные-окружения). Минорная версия может добавить команду, параметр или переменную.
+## Версии
+
+ctxray следует семантическому версионированию. С 1.0.0 всё, что ниже, меняется только с новой мажорной версией. Минорная версия может это дополнить: командой, флагом, переменной, входным параметром, платформой.
+
+- **CLI.** Команда `ctxray` со всеми командами и флагами, которые перечисляет `ctxray help`, включая общие параметры, [коды выхода](#коды-выхода) и [переменные окружения](Configuration-RU#переменные-окружения).
+- **Файлы проекта.** Файлы конфига `ctxray.config.ts`, `ctxray.config.jsonc` и `ctxray.config.json` и их поиск вверх до корня репозитория, файлы тестов `*.ctxray.ts` и `*.ctxray.jsonc`, `ctxray.lock` и папка отчёта `.ctxray/report/`. У `report.json` своя версия схемы — [`schemaVersion`](Reporters-and-Reports-RU#json-отчёт).
+- **API тестов.** [Экспорты и типы](Writing-Tests-RU#экспорты-mairwunnxctxray) `@mairwunnx/ctxray` с их именами и аргументами, его [матчеры](Writing-Tests-RU#матчеры) и типы для редактора, которые приносит пакет.
+- **Установка.** npm-пакет `@mairwunnx/ctxray` и платформенные пакеты с их именами. `brew install mairwunnx/tap/ctxray` и `scoop install mairwunnx/ctxray` из бакета `https://github.com/MairwunNx/scoop-bucket`. Скрипты `install.sh` и `install.ps1` по адресу `releases/latest/download/`, их переменные `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE` и `CTXRAY_INSTALL_DIR` и папки `~/.local/bin` и `%LOCALAPPDATA%\Programs\ctxray`. Файлы релиза `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip` и `SHA256SUMS`.
+- **Образ Docker.** `ghcr.io/mairwunnx/ctxray` для `linux/amd64` и `linux/arm64` с тегами `<version>` и `latest`, точка входа `ctxray`, рабочая папка `/work`, `git`, `node`, `rg`, `curl` и `jq` в `PATH`, root как пользователь по умолчанию, работа под любым UID и папка `/opt/ctxray/harnesses`, которую `harnesses.Dockerfile` указывает в `CTXRAY_CACHE_DIRS`. Версии Node и пакетов Debian меняются с обновлениями.
+- **GitHub Action.** Входные параметры и их значения по умолчанию, `ctxray` в `PATH` для следующих шагов, падение шага, когда падает ctxray, и артефакт `ctxray-fix`.
+- **GitLab CI.** Файл `ctxray.gitlab-ci.yml` в каждом релизе, скрытые job `.ctxray`, `.ctxray-fix` и `.ctxray-base`, переменные `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI` и `CTXRAY_FIX_ARGS` с их значениями по умолчанию, кеш `.ctxray-cache/` с ключом от `ctxray.lock`, `junit.xml` как JUnit-отчёт и ссылка «ctxray report» в merge request.
+- **Bitbucket Pipelines.** Якоря шагов `ctxray` и `ctxray-fix`, кеш `ctxray` в `.ctxray-cache` с ключом от `ctxray.lock`, переменные `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS` и `CTXRAY_BITBUCKET_API` и файл `test-results/ctxray.xml`.
+- **Любой CI.** Папка отчёта `.ctxray/report/` как артефакт, файлы исправлений `ctxray-fix.patch` и `ctxray-fix.json` и ветка `ctxray/fix`.
+- **Плагин Claude Code.** Маркетплейс `ctxray` в `MairwunNx/ctxray` и плагин `ctxray@ctxray`, файл релиза `ctxray-claude-plugin.zip` и версия плагина, равная версии CLI. Команды `/ctxray`, `/ctxray-test` с флагами, которые она передаёт в `ctxray test`, и `/ctxray-loadout`, скилл `write-tests` и MCP-сервер `ctxray` с инструментами `inspect`, `run` и `diff` и их входными данными.
+
+Команды и файлы, которыми плагин пользуется только внутри, могут измениться в любом релизе, как и отчёт, который печатает `/ctxray`.
 
 ## inspect
 

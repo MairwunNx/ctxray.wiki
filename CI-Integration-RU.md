@@ -102,7 +102,7 @@ Action делит `args` по пробелам, поэтому один аргу
 
 Action работает на раннерах Linux, macOS и Windows, x64 и arm64. Он ставит ctxray через `install.sh` (на Windows — `install.ps1`) во временную папку раннера и добавляет её в `PATH`, так что следующие шаги тоже могут вызывать `ctxray`.
 
-С 1.0.0 это меняется только с новой мажорной версией: входные параметры и их значения по умолчанию, `ctxray` в `PATH` для следующих шагов, падение шага, когда падает ctxray, артефакт `ctxray-fix` и ветка `ctxray/fix`. Минорная версия может добавить параметр.
+Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).
 
 ### Тесты на каждый push
 
@@ -329,8 +329,6 @@ ctxray-activation:
     CTXRAY_ARGS: --layer L6 --backend real --budget 5
 ```
 
-С 1.0.0 это меняется только с новой мажорной версией: файл `ctxray.gitlab-ci.yml` в каждом релизе, скрытые job `.ctxray`, `.ctxray-fix` и `.ctxray-base`, переменные `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI` и `CTXRAY_FIX_ARGS` с их значениями по умолчанию, кеш `.ctxray-cache/` с ключом от `ctxray.lock`, артефакты `.ctxray/report/` с `junit.xml` как JUnit-отчётом, `ctxray-fix.patch` и `ctxray-fix.json`, ссылка «ctxray report» в merge request и ветка `ctxray/fix`. Минорная версия может добавить переменную.
-
 ## Bitbucket Pipelines
 
 В каждом релизе есть шаблон `ctxray.bitbucket-pipelines.yml`. Подключить файл со стороны Bitbucket не умеет, поэтому скопируйте его `definitions` в свой `bitbucket-pipelines.yml` и сошлитесь на шаги из своих pipelines:
@@ -367,8 +365,6 @@ pipelines:
 - **`CTXRAY_BITBUCKET_API`** направляет шаг на другой адрес API Bitbucket, например на прокси.
 
 Для pull request из форка Bitbucket pipelines не запускает, поэтому форк исправлений не получает.
-
-С 1.0.0 это меняется только с новой мажорной версией: якоря шагов `ctxray` и `ctxray-fix`, кеш `ctxray` в `.ctxray-cache` с ключом от `ctxray.lock`, переменные `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS` и `CTXRAY_BITBUCKET_API`, файлы `test-results/ctxray.xml`, `.ctxray/report/`, `ctxray-fix.patch` и `ctxray-fix.json` и ветка `ctxray/fix`. Минорная версия может добавить переменную.
 
 ## Любой другой CI
 
@@ -459,8 +455,6 @@ RUN npm install -g bun
 Любой другой рантайм добавляется так же. Образ построен на Debian 13: `apt-get install` ставит то, что есть в Debian, а `COPY --from` берёт инструмент, который распространяется образом.
 
 Пересобирайте образ при каждом изменении `ctxray.lock`. Затем направьте на него CI: `CTXRAY_IMAGE` в GitLab, `container:` в GitHub, образ job в остальных.
-
-Начиная с 1.0.0 это меняется только с мажорной версией: образ `ghcr.io/mairwunnx/ctxray` для `linux/amd64` и `linux/arm64`, его теги `<version>` и `latest` и их старые псевдонимы `-runtime`, точка входа `ctxray`, рабочая папка `/work`, команды `git`, `node`, `rg`, `curl` и `jq` в `PATH`, root как пользователь по умолчанию и работа под любым UID, а также папка `/opt/ctxray/harnesses`, которую `harnesses.Dockerfile` указывает в `CTXRAY_CACHE_DIRS`. Версии Node и пакетов Debian меняются с обновлениями.
 
 ## Коды выхода
 

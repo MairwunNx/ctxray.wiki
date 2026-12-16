@@ -55,7 +55,22 @@ The numbers stay the same across releases, so scripts and pipelines can branch o
 | 5 | internal | A bug in ctxray. It prints the stack and the link to report it |
 | 130 | interrupted | Ctrl+C or SIGINT |
 
-From 1.0.0 on, these change only with a new major version: the command `ctxray` with its commands and options on this page, the global options above, the exit codes, the config files `ctxray.config.ts`, `ctxray.config.jsonc`, and `ctxray.config.json` and their search up to the repository root, the test files `*.ctxray.ts` and `*.ctxray.jsonc`, `ctxray.lock`, the report folder `.ctxray/report/`, and the [environment variables](Configuration#environment-variables). A minor version may add a command, an option, or a variable.
+## Versioning
+
+ctxray follows semantic versioning. From 1.0.0 on, everything below changes only with a new major version. A minor version may add to it: a command, a flag, a variable, an input, a platform.
+
+- **CLI.** The `ctxray` command with every command and flag `ctxray help` lists, the global options included, the [exit codes](#exit-codes), and the [environment variables](Configuration#environment-variables).
+- **Project files.** The config files `ctxray.config.ts`, `ctxray.config.jsonc`, and `ctxray.config.json` and their search up to the repository root, the test files `*.ctxray.ts` and `*.ctxray.jsonc`, `ctxray.lock`, and the report folder `.ctxray/report/`. `report.json` carries its own [`schemaVersion`](Reporters-and-Reports#the-json-report).
+- **Test API.** The [exports and types](Writing-Tests#exports-of-mairwunnxctxray) of `@mairwunnx/ctxray` with their names and arguments, its [matchers](Writing-Tests#matchers), and the editor types the package brings.
+- **Installation.** The npm package `@mairwunnx/ctxray` and the platform packages with their names. `brew install mairwunnx/tap/ctxray`, and `scoop install mairwunnx/ctxray` from the bucket `https://github.com/MairwunNx/scoop-bucket`. The scripts `install.sh` and `install.ps1` under `releases/latest/download/`, their variables `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE`, and `CTXRAY_INSTALL_DIR`, and their folders `~/.local/bin` and `%LOCALAPPDATA%\Programs\ctxray`. The release assets `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip`, and `SHA256SUMS`.
+- **Docker image.** `ghcr.io/mairwunnx/ctxray` for `linux/amd64` and `linux/arm64` with the tags `<version>` and `latest`, the entrypoint `ctxray`, the working folder `/work`, `git`, `node`, `rg`, `curl`, and `jq` on `PATH`, root as the default user, a run under any user ID, and the folder `/opt/ctxray/harnesses` that `harnesses.Dockerfile` names in `CTXRAY_CACHE_DIRS`. The versions of Node and of the Debian packages move with updates.
+- **GitHub Action.** The inputs and their defaults, `ctxray` on `PATH` for the later steps, the step failing when ctxray fails, and the `ctxray-fix` artifact.
+- **GitLab CI.** The file `ctxray.gitlab-ci.yml` in each release, the hidden jobs `.ctxray`, `.ctxray-fix`, and `.ctxray-base`, the variables `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, and `CTXRAY_FIX_ARGS` with their defaults, the cache `.ctxray-cache/` keyed on `ctxray.lock`, `junit.xml` as the JUnit report, and the link “ctxray report” in a merge request.
+- **Bitbucket Pipelines.** The step anchors `ctxray` and `ctxray-fix`, the cache `ctxray` in `.ctxray-cache` keyed on `ctxray.lock`, the variables `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS`, and `CTXRAY_BITBUCKET_API`, and the file `test-results/ctxray.xml`.
+- **All CI.** The report folder `.ctxray/report/` as an artifact, the fix files `ctxray-fix.patch` and `ctxray-fix.json`, and the branch `ctxray/fix`.
+- **Claude Code plugin.** The marketplace `ctxray` in `MairwunNx/ctxray` and the plugin `ctxray@ctxray`, the release asset `ctxray-claude-plugin.zip`, and the plugin's version, which is the CLI's. The commands `/ctxray`, `/ctxray-test` with the flags it passes on to `ctxray test`, and `/ctxray-loadout`, the skill `write-tests`, and the MCP server `ctxray` with its tools `inspect`, `run`, and `diff` and their inputs.
+
+Commands and files only the plugin uses inside may change in any release, and so may the report `/ctxray` prints.
 
 ## inspect
 

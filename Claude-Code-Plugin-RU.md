@@ -125,6 +125,4 @@ gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --ag
 
 MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)). Codex умеет ставить и этот плагин из маркетплейса, но там его MCP-сервер пока смотрит на Claude Code, поэтому подключайте ctxray через `ctxray mcp add codex`.
 
-## Стабильно с 1.0.0
-
-С 1.0.0 это меняется только с новой мажорной версией: маркетплейс `ctxray` в `MairwunNx/ctxray` и плагин `ctxray@ctxray`, команды `/ctxray`, `/ctxray-test` с флагами, которые она передаёт в `ctxray test`, и `/ctxray-loadout`, скилл `write-tests`, MCP-сервер `ctxray` с инструментами `inspect`, `run` и `diff` и их входными данными, файл релиза `ctxray-claude-plugin.zip` и версия плагина, равная версии CLI. Минорная версия может добавить команду, инструмент или входной параметр. `ctxray __session` принадлежит плагину и может измениться в любом релизе, как и отчёт, который печатает `/ctxray`.
+Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).

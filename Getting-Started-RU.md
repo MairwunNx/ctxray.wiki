@@ -34,7 +34,7 @@ bunx @mairwunnx/ctxray inspect
 npm install -D @mairwunnx/ctxray
 ```
 
-С 1.0.0 это меняется только с новой мажорной версией: пакет `@mairwunnx/ctxray` с командой `ctxray`, платформенные пакеты из таблицы с их именами и типы для редактора, которые приносит пакет. Минорная версия может добавить платформенный пакет.
+Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).
 
 ### Homebrew
 
@@ -94,8 +94,6 @@ apk add libstdc++ libgcc
 **Старые процессоры x64.** Обычной сборке для Linux x64 нужен AVX2. На машине с Linux x64 без него `install.sh` берёт `ctxray-linux-x64-baseline.tar.gz`. npm и Homebrew такую машину не отличают, так что там используйте скрипт или архив из релиза.
 
 На macOS под Rosetta скрипт ставит родную сборку для Apple silicon: она работает быстрее.
-
-С 1.0.0 это меняется только с новой мажорной версией: команды `brew install mairwunnx/tap/ctxray` и `scoop install mairwunnx/ctxray` из бакета `https://github.com/MairwunNx/scoop-bucket`, скрипты `install.sh` и `install.ps1` по адресу `releases/latest/download/` с их переменными `CTXRAY_VERSION`, `CTXRAY_DOWNLOAD_BASE` и `CTXRAY_INSTALL_DIR` и папками `~/.local/bin` и `%LOCALAPPDATA%\Programs\ctxray`, а также файлы релиза `ctxray-<platform>.tar.gz`, `ctxray-windows-<cpu>.zip` и `SHA256SUMS`. Минорная версия может добавить платформу.
 
 ### Docker
 

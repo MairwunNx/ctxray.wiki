@@ -102,7 +102,7 @@ The action splits `args` on spaces, so a single argument can't hold a space. Pas
 
 The action runs on Linux, macOS, and Windows runners, on x64 and arm64. It installs through `install.sh` (or `install.ps1` on Windows) into the runner's temporary folder and adds it to `PATH`, so later steps can call `ctxray` too.
 
-From 1.0.0 on, these change only with a new major version: the inputs and their defaults, `ctxray` on `PATH` for the later steps, the step failing when ctxray fails, the `ctxray-fix` artifact, and the `ctxray/fix` branch. A minor version may add an input.
+What on this page stays stable across releases: [Versioning](Commands#versioning).
 
 ### Tests on every push
 
@@ -329,8 +329,6 @@ ctxray-activation:
     CTXRAY_ARGS: --layer L6 --backend real --budget 5
 ```
 
-From 1.0.0 on, these change only with a new major version: the file `ctxray.gitlab-ci.yml` in each release, the hidden jobs `.ctxray`, `.ctxray-fix`, and `.ctxray-base`, the variables `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, and `CTXRAY_FIX_ARGS` with their defaults, the cache of `.ctxray-cache/` with its key from `ctxray.lock`, the artifacts `.ctxray/report/` with `junit.xml` as the JUnit report, `ctxray-fix.patch`, and `ctxray-fix.json`, the link “ctxray report” in a merge request, and the branch `ctxray/fix`. A minor version may add a variable.
-
 ## Bitbucket Pipelines
 
 Each release carries a template, `ctxray.bitbucket-pipelines.yml`. Bitbucket can't include a file from elsewhere, so copy its `definitions` into your `bitbucket-pipelines.yml` and refer to the steps from your pipelines:
@@ -367,8 +365,6 @@ The `ctxray-fix` step runs [`ctxray fix`](Commands#fix). Give it a repository ac
 - **`CTXRAY_BITBUCKET_API`** points the step at another address of the Bitbucket API, like a proxy.
 
 Bitbucket doesn't start pull request pipelines for a pull request from a fork, so a fork gets no fixes.
-
-From 1.0.0 on, these change only with a new major version: the step anchors `ctxray` and `ctxray-fix`, the cache `ctxray` in `.ctxray-cache` with its key from `ctxray.lock`, the variables `CTXRAY_ARGS`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, `CTXRAY_FIX_ARGS`, and `CTXRAY_BITBUCKET_API`, the files `test-results/ctxray.xml`, `.ctxray/report/`, `ctxray-fix.patch`, and `ctxray-fix.json`, and the branch `ctxray/fix`. A minor version may add a variable.
 
 ## Any other CI
 
@@ -459,8 +455,6 @@ RUN npm install -g bun
 Any other runtime goes in the same way. The image is Debian 13, so `apt-get install` brings what Debian ships, and `COPY --from` takes a tool that comes as an image.
 
 Rebuild the image whenever `ctxray.lock` changes. Then point CI at it: `CTXRAY_IMAGE` on GitLab, `container:` on GitHub, the job image elsewhere.
-
-From 1.0.0 on, these change only with a new major version: the image `ghcr.io/mairwunnx/ctxray` for `linux/amd64` and `linux/arm64`, its tags `<version>` and `latest` and their older `-runtime` aliases, the entrypoint `ctxray`, the working folder `/work`, the commands `git`, `node`, `rg`, `curl`, and `jq` on `PATH`, root as the default user and a run under any user ID, and the folder `/opt/ctxray/harnesses` that `harnesses.Dockerfile` names in `CTXRAY_CACHE_DIRS`. The versions of Node and of the Debian packages move with updates.
 
 ## Exit codes
 

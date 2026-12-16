@@ -125,6 +125,4 @@ The `ctxray` skill behind `/ctxray` stays with the plugin. It needs the session'
 
 The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)). Codex can install this plugin from the marketplace too, but there its MCP server still looks at Claude Code, so connect ctxray with `ctxray mcp add codex` instead.
 
-## Stable from 1.0.0
-
-From 1.0.0 on, these change only with a new major version: the marketplace `ctxray` in `MairwunNx/ctxray` and the plugin `ctxray@ctxray`, the commands `/ctxray`, `/ctxray-test` with the flags it passes on to `ctxray test`, and `/ctxray-loadout`, the skill `write-tests`, the MCP server `ctxray` with its tools `inspect`, `run`, and `diff` and their inputs, the release asset `ctxray-claude-plugin.zip`, and the plugin's version, which is the CLI's. A minor version may add a command, a tool, or an input. `ctxray __session` belongs to the plugin and may change in any release, and so may the report `/ctxray` prints.
+What on this page stays stable across releases: [Versioning](Commands#versioning).
