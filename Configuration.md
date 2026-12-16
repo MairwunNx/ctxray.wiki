@@ -131,7 +131,7 @@ ctxray test --backend pr
 
 ### upstream, offline, network
 
-`upstream` is the URL of your LLM gateway. Runs with the real backend, exact token counts, and `ctxray gen-prompts` go through it. Without it, ctxray talks to each provider's own API. `offline: true` forbids every network request: no harness installs, no `--backend real`, no exact counts, no `ctxray gen-prompts`, no `ctxray calibrate`. A command that needs the network stops with exit code 4 and says why, and counts fall back to local estimates. `--backend replay` and `mock` still work.
+`upstream` is the URL of your LLM gateway. Runs with the real backend, exact token counts, and `ctxray gen-prompts` go through it. Without it, ctxray talks to each provider's own API. `offline: true` forbids every network request. What stops and what still runs: [Offline and air-gapped networks](Enterprise#offline-and-air-gapped-networks).
 `network` describes your corporate network:
 
 | Setting | Type | Means |
