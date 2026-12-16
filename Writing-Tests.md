@@ -6,7 +6,7 @@ Each kind of test checks one layer of [the Loadout Stack](The-Loadout-Stack), fr
 
 ## Test files
 
-ctxray picks up every file named `*.ctxray.ts` in the repository. `.js`, `.mjs`, `.cjs`, `.mts`, and `.cts` work too, and `*.ctxray.jsonc` (or `.json`) holds [declarative tests](#declarative-tests). Files your `.gitignore` hides, `node_modules` included, stay out. Run `ctxray test` from a subfolder, and only the tests under it run. ctxray reads the config from the folder it runs in, so point a subfolder run at the root one with `--config ../ctxray.config.ts`.
+ctxray picks up every file named `*.ctxray.ts` in the repository. `.js`, `.mjs`, `.cjs`, `.mts`, and `.cts` work too, and `*.ctxray.jsonc` (or `.json`) holds [declarative tests](#declarative-tests). Files your `.gitignore` hides, `node_modules` included, stay out. Run `ctxray test` from a subfolder, and only the tests under it run. The config still comes from the root: ctxray looks for it up to the repository root. `ctxray --cwd path/to/project test` runs the project's tests from any folder.
 
 A test file imports its API from `@mairwunnx/ctxray`:
 
