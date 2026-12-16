@@ -192,6 +192,16 @@ OpenCode требует большего: `"type": "local"` и `command` спи�
 
 **Как исправить:** Переименуйте папку или `name`, чтобы они совпали.
 
+## skill-depth
+
+**По умолчанию:** ошибка
+
+**Исправляет `ctxray fix`:** ставит на скилл ссылку на один уровень вглубь папки, которую читает харнесс, например `.claude/skills/triage` → `team/triage`. Сам скилл остаётся на месте.
+
+**Находит:** Скилл глубже, чем смотрит его харнесс. Claude Code читает `.claude/skills/<name>/SKILL.md`, а Gemini CLI — `.agents/skills/<name>/SKILL.md` и `.gemini/skills/<name>/SKILL.md`: только один уровень. Поэтому `.claude/skills/team/triage/SKILL.md` до Claude Code не дойдёт.
+
+**Как исправить:** Перенесите скилл на уровень выше, например в `.claude/skills/triage`, или поставьте туда ссылку.
+
 ## duplicate-skill
 
 **По умолчанию:** предупреждение

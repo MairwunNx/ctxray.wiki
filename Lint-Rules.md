@@ -192,6 +192,16 @@ OpenCode asks for more: `"type": "local"` with `command` as a list of strings, o
 
 **Fix:** Rename the folder or the `name` so they match.
 
+## skill-depth
+
+**Default:** error
+
+**Fixed by `ctxray fix`:** links the skill one level down in the folder the harness reads, like `.claude/skills/triage` → `team/triage`. The skill stays where you put it.
+
+**Finds:** A skill deeper than its harness looks. Claude Code reads `.claude/skills/<name>/SKILL.md`, and Gemini CLI reads `.agents/skills/<name>/SKILL.md` and `.gemini/skills/<name>/SKILL.md`, one level and no deeper. So `.claude/skills/team/triage/SKILL.md` never reaches Claude Code.
+
+**Fix:** Move the skill one level up, like `.claude/skills/triage`, or link it there.
+
 ## duplicate-skill
 
 **Default:** warning
