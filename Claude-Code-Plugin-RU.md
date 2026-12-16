@@ -34,6 +34,19 @@ gemini extensions install https://github.com/MairwunNx/ctxray-gemini
 
 Расширение даёт `/ctxray-test`, скилл `write-tests` и MCP-сервер, который смотрит на Gemini CLI. Флаги после `/ctxray-test` уходят в `ctxray test`, например `/ctxray-test --layer L1-L3`. `gemini extensions update ctxray` ставит последний релиз, а `--ref v1.0.0` при установке закрепляет нужный. После установки или обновления начните новую сессию.
 
+### В OpenCode
+
+OpenCode ставит плагины из npm, плагин ctxray — [`@mairwunnx/ctxray-opencode`](https://www.npmjs.com/package/@mairwunnx/ctxray-opencode). Каждый релиз публикует его с версией CLI. Команда зависит от версии OpenCode:
+
+```sh
+opencode plugin @mairwunnx/ctxray-opencode -g      # OpenCode 1.x
+opencode plugin add @mairwunnx/ctxray-opencode     # OpenCode 2.x
+```
+
+Обе добавляют плагин в глобальный конфиг в `~/.config/opencode`. Плагин даёт `/ctxray-test`, скилл `write-tests` и MCP-сервер, который смотрит на OpenCode. Флаги после `/ctxray-test` уходят в `ctxray test`, например `/ctxray-test --layer L1-L3`. Ваш сервер, команда или скилл с тем же именем остаются как есть. После установки начните новую сессию.
+
+Пока ctxray проверяет OpenCode 1.x. В OpenCode 2.x плагин подключает всё то же, но `inspect` и `run` читают проект так, как его читает 1.x.
+
 ### Без доступа к сети
 
 В каждом релизе плагин лежит отдельным файлом `ctxray-claude-plugin.zip`, и ещё одна копия есть в каждом архиве релиза. Claude Code загружает zip как есть:
@@ -129,6 +142,8 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 ## Скиллы в других харнессах
 
+Если у вашего харнесса есть плагин или расширение ctxray, ставьте его: оно сразу даёт скиллы, `/ctxray-test` и MCP-сервер. Скиллы по отдельности нужны для других харнессов или чтобы закоммитить их в проект для команды.
+
 Два скилла плагина работают в любом харнессе, который читает Agent Skills: `write-tests` и `ctxray-test`. GitHub CLI 2.90.0 или новее ставит их командой `gh skill`:
 
 ```sh
@@ -142,6 +157,6 @@ gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --ag
 
 Скилл `ctxray`, на котором работает `/ctxray`, работает только в Claude Code.
 
-В Codex весь плагин ставится из маркетплейса, как показано в разделе [В Codex](#в-codex), а Gemini CLI получает собственное расширение ([В Gemini CLI](#в-gemini-cli)). MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex без плагина, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)).
+В Codex весь плагин ставится из маркетплейса, как показано в разделе [В Codex](#в-codex), Gemini CLI получает собственное расширение ([В Gemini CLI](#в-gemini-cli)), а OpenCode — плагин из npm ([В OpenCode](#в-opencode)). MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex без плагина, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)).
 
 Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).

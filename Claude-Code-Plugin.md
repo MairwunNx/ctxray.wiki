@@ -34,6 +34,19 @@ gemini extensions install https://github.com/MairwunNx/ctxray-gemini
 
 The extension brings `/ctxray-test`, the `write-tests` skill, and the MCP server, which looks at Gemini CLI. Flags after `/ctxray-test` go to `ctxray test`, like `/ctxray-test --layer L1-L3`. `gemini extensions update ctxray` brings the latest release, and `--ref v1.0.0` at install pins one. Start a new session after you install or update.
 
+### In OpenCode
+
+OpenCode installs plugins from npm, and ctxray's is [`@mairwunnx/ctxray-opencode`](https://www.npmjs.com/package/@mairwunnx/ctxray-opencode). Each release publishes it with the CLI's version. The command depends on your OpenCode:
+
+```sh
+opencode plugin @mairwunnx/ctxray-opencode -g      # OpenCode 1.x
+opencode plugin add @mairwunnx/ctxray-opencode     # OpenCode 2.x
+```
+
+Both add the plugin to your global config in `~/.config/opencode`. The plugin brings `/ctxray-test`, the `write-tests` skill, and the MCP server, which looks at OpenCode. Flags after `/ctxray-test` go to `ctxray test`, like `/ctxray-test --layer L1-L3`. A server, command, or skill of yours with the same name stays as it is. Start a new session after you install.
+
+ctxray tests OpenCode 1.x so far. In OpenCode 2.x the plugin loads all three, but `inspect` and `run` read the project the way 1.x does.
+
 ### Without network access
 
 Each release carries the plugin as `ctxray-claude-plugin.zip`, and every release archive holds a copy too. Claude Code loads the zip as it is:
@@ -129,6 +142,8 @@ Each call runs ctxray in the project folder Claude Code works in, without color,
 
 ## Skills in other harnesses
 
+Where your harness has ctxray's plugin or extension, install that: it brings the skills, `/ctxray-test`, and the MCP server at once. Install the skills on their own for any other harness, or to commit them to the project for your team.
+
 Two of the plugin's skills work in any harness that reads Agent Skills: `write-tests` and `ctxray-test`. GitHub CLI 2.90.0 or newer installs them with `gh skill`:
 
 ```sh
@@ -142,6 +157,6 @@ Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the 
 
 The `ctxray` skill behind `/ctxray` works only in Claude Code.
 
-In Codex the whole plugin installs from the marketplace, as [In Codex](#in-codex) shows, and Gemini CLI gets an extension of its own ([In Gemini CLI](#in-gemini-cli)). The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex without the plugin, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)).
+In Codex the whole plugin installs from the marketplace, as [In Codex](#in-codex) shows, Gemini CLI gets an extension of its own ([In Gemini CLI](#in-gemini-cli)), and OpenCode a plugin from npm ([In OpenCode](#in-opencode)). The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex without the plugin, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)).
 
 What on this page stays stable across releases: [Versioning](Commands#versioning).
