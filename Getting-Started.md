@@ -104,6 +104,14 @@ docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray inspect
 docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
 ```
 
+**Your user.** The image runs as root, so on Linux the reports it writes into `.ctxray/` would belong to root. Pass your own user and group, and the files stay yours:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
+```
+
+The image runs under any user ID, even one its `/etc/passwd` doesn't know. git in the image reads the mounted project whoever owns it, so `.gitignore` holds in a CI container too.
+
 **Codex needs `--security-opt seccomp=unconfined`.** Codex runs each command in a sandbox of its own, built on bubblewrap, and that sandbox needs a user namespace. Docker's default seccomp profile forbids one, so without the option no command of Codex runs, and its L5 to L7 tests fail on skills that are fine. ctxray names the sandbox's refusal under such a test, and `ctxray doctor` run in the container checks for it up front. The other harnesses don't need the option. The container itself stays the sandbox around the run.
 
 The image never carries the harnesses themselves: ctxray installs the ones your `ctxray.lock` pins. To bake them into your own CI image, see [CI Integration](CI-Integration).

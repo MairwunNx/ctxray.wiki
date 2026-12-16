@@ -427,7 +427,34 @@ docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 
 The file starts from `ghcr.io/mairwunnx/ctxray:<version>`, copies `ctxray.config.ts` and `ctxray.lock`, and runs `ctxray harness install --frozen` into `/opt/ctxray/harnesses`, which it names in `CTXRAY_CACHE_DIRS`. If your config is a `.jsonc` file or extends other files, change the `COPY` line to match. The harnesses come from your registry under your licences: ctxray's own images never carry them.
 
+**Pin the image by digest.** A release never pushes its version tag again, so `<version>` always names one image. To hold your build to exactly that image, look up its digest and add it to the `FROM` line:
+
+```sh
+docker buildx imagetools inspect ghcr.io/mairwunnx/ctxray:<version>
+```
+
+```dockerfile
+FROM ghcr.io/mairwunnx/ctxray:<version>@sha256:<the Digest line above>
+```
+
+**Runtimes for your MCP servers.** From L4 up, the harness starts your project's MCP servers inside the container. The image holds Node, so a server you start with `npx` or `node` runs as it is. A server on another runtime needs that runtime in the image: without it the harness loses the server and its tools. Add the runtime to `harnesses.Dockerfile` right after `FROM`:
+
+```dockerfile
+# Python, and uv for servers started with uvx
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 \
+  && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# Bun, for servers started with bun or bunx
+RUN npm install -g bun
+```
+
+Any other runtime goes in the same way. The image is Debian 13, so `apt-get install` brings what Debian ships, and `COPY --from` takes a tool that comes as an image.
+
 Rebuild the image whenever `ctxray.lock` changes. Then point CI at it: `CTXRAY_IMAGE` on GitLab, `container:` on GitHub, the job image elsewhere.
+
+From 1.0.0 on, these change only with a new major version: the image `ghcr.io/mairwunnx/ctxray` for `linux/amd64` and `linux/arm64`, its tags `<version>` and `latest` and their older `-runtime` aliases, the entrypoint `ctxray`, the working folder `/work`, the commands `git`, `node`, `rg`, `curl`, and `jq` on `PATH`, root as the default user and a run under any user ID, and the folder `/opt/ctxray/harnesses` that `harnesses.Dockerfile` names in `CTXRAY_CACHE_DIRS`. The versions of Node and of the Debian packages move with updates.
 
 ## Exit codes
 

@@ -427,7 +427,34 @@ docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 
 Файл начинается с `ghcr.io/mairwunnx/ctxray:<version>`, копирует `ctxray.config.ts` и `ctxray.lock` и запускает `ctxray harness install --frozen` в `/opt/ctxray/harnesses`, которую указывает в `CTXRAY_CACHE_DIRS`. Если ваш конфиг — файл `.jsonc` или расширяет другие файлы, поправьте строку `COPY`. Харнессы приходят из вашего реестра по вашим лицензиям: собственные образы ctxray их никогда не содержат.
 
+**Закрепите образ по digest.** Релиз никогда не публикует тег своей версии повторно, поэтому `<version>` всегда означает один и тот же образ. Чтобы ваша сборка брала ровно его, узнайте digest и допишите его в строку `FROM`:
+
+```sh
+docker buildx imagetools inspect ghcr.io/mairwunnx/ctxray:<version>
+```
+
+```dockerfile
+FROM ghcr.io/mairwunnx/ctxray:<version>@sha256:<строка Digest выше>
+```
+
+**Рантаймы для ваших MCP-серверов.** Начиная с L4 харнесс запускает MCP-серверы проекта внутри контейнера. В образе есть Node, так что сервер, который вы запускаете через `npx` или `node`, работает как есть. Серверу на другом рантайме этот рантайм нужен в образе: без него харнесс теряет сервер вместе с его инструментами. Добавьте рантайм в `harnesses.Dockerfile` сразу после `FROM`:
+
+```dockerfile
+# Python и uv для серверов, которые запускаются через uvx
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 \
+  && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+# Bun для серверов, которые запускаются через bun или bunx
+RUN npm install -g bun
+```
+
+Любой другой рантайм добавляется так же. Образ построен на Debian 13: `apt-get install` ставит то, что есть в Debian, а `COPY --from` берёт инструмент, который распространяется образом.
+
 Пересобирайте образ при каждом изменении `ctxray.lock`. Затем направьте на него CI: `CTXRAY_IMAGE` в GitLab, `container:` в GitHub, образ job в остальных.
+
+Начиная с 1.0.0 это меняется только с мажорной версией: образ `ghcr.io/mairwunnx/ctxray` для `linux/amd64` и `linux/arm64`, его теги `<version>` и `latest` и их старые псевдонимы `-runtime`, точка входа `ctxray`, рабочая папка `/work`, команды `git`, `node`, `rg`, `curl` и `jq` в `PATH`, root как пользователь по умолчанию и работа под любым UID, а также папка `/opt/ctxray/harnesses`, которую `harnesses.Dockerfile` указывает в `CTXRAY_CACHE_DIRS`. Версии Node и пакетов Debian меняются с обновлениями.
 
 ## Коды выхода
 

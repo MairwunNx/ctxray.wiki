@@ -104,6 +104,14 @@ docker run --rm -v "$PWD:/work" ghcr.io/mairwunnx/ctxray inspect
 docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
 ```
 
+**Ваш пользователь.** Образ работает от root, поэтому на Linux отчёты, которые он пишет в `.ctxray/`, принадлежали бы root. Передайте своего пользователя и группу, и файлы останутся вашими:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
+```
+
+Образ работает под любым UID, даже если его нет в `/etc/passwd` образа. git в образе читает смонтированный проект, кто бы им ни владел, поэтому `.gitignore` действует и в контейнере CI.
+
 **Codex нужен `--security-opt seccomp=unconfined`.** Codex запускает каждую команду в собственной песочнице на bubblewrap, а ей нужен user namespace. Стандартный профиль seccomp в Docker его запрещает, поэтому без этой опции ни одна команда Codex не выполняется, и его тесты L5–L7 падают на исправных скиллах. ctxray называет отказ песочницы под таким тестом, а `ctxray doctor`, запущенный в контейнере, проверяет это заранее. Остальным харнессам опция не нужна. Песочницей вокруг прогона остаётся сам контейнер.
 
 Сами харнессы в образе не лежат никогда: ctxray ставит те, что закреплены в вашем `ctxray.lock`. Как собрать с ними свой образ для CI, описано на странице [CI Integration](CI-Integration-RU).
