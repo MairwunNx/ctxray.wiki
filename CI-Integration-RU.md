@@ -267,7 +267,9 @@ ctxray:
 
 ### Что делает шаблон
 
-Job `.ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе `ghcr.io/mairwunnx/ctxray:<version>`, где есть ctxray, git, Node и ripgrep. Он сохраняет `.ctxray/report/` как артефакт, даже если job упал, и отдаёт `junit.xml` в GitLab как JUnit-отчёт. GitLab показывает каждый упавший тест в сводке тестов merge request.
+Job `.ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе `ghcr.io/mairwunnx/ctxray:<version>`, где есть ctxray, git, Node, ripgrep, curl и jq. Он отдаёт `junit.xml` в GitLab как JUnit-отчёт, и merge request показывает каждый упавший тест в своей сводке тестов.
+
+Job сохраняет `.ctxray/report/` как артефакт, даже если упал, а merge request ссылается на него как на «ctxray report». В папке лежат HTML-отчёт `index.html`, Markdown-сводка `summary.md`, `report.json` и `junit.xml`. Скачайте артефакт и откройте `index.html`: с включёнными GitLab Pages браузер артефактов откроет страницу сразу.
 
 | Переменная | По умолчанию | Что делает |
 |---|---|---|
@@ -275,7 +277,9 @@ Job `.ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе `ghc
 | `CTXRAY_ARGS` | пусто | Дополнительные аргументы `ctxray test`, например `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | Кеш харнессов. GitLab кеширует только внутри папки проекта |
 
-Job кеширует `.ctxray-cache/` с ключом от `ctxray.lock`, так что новый lock-файл начинает новый кеш. `.ctxray-cache/` и `.ctxray/` ctxray никогда не считает файлами проекта, поэтому сборки харнессов из кеша не попадают ни в L1 lint, ни в копию проекта, на которой запускается L4. Добавить `.ctxray-cache/` в `.gitignore` всё же стоит, если не хотите видеть его в `git status`.
+Задавайте их где удобно: в верхнем `variables` своего `.gitlab-ci.yml`, в job, который наследует `.ctxray`, или в настройках CI/CD проекта. Шаблон держит значения по умолчанию на верхнем уровне, потому что переменные job в GitLab старше переменных верхнего уровня.
+
+Job кеширует `.ctxray-cache/` с ключом от `ctxray.lock`, так что новый lock-файл начинает новый кеш. Кеш сохраняется, даже когда проверка упала: харнессы от ваших находок не меняются, и следующий запуск возьмёт их из кеша. `.ctxray-cache/` и `.ctxray/` ctxray никогда не считает файлами проекта, поэтому сборки харнессов из кеша не попадают ни в L1 lint, ни в копию проекта, на которой запускается L4. Добавить `.ctxray-cache/` в `.gitignore` всё же стоит, если не хотите видеть его в `git status`.
 
 ### Merge request
 
@@ -303,14 +307,14 @@ ctxray-fix:
   extends: .ctxray-fix
 ```
 
-- **Merge request** получает правки текста как suggestions на строках, которые он добавляет, а сводку — заметкой. Следующий пайплайн обновляет заметку и пропускает suggestions, которые уже стоят. Задача сохраняет `ctxray-fix.patch` и `ctxray-fix.json` в артефактах.
+- **Merge request** получает правки текста как suggestions на строках, которые он добавляет, а сводку — заметкой. Следующий пайплайн обновляет заметку и пропускает suggestions, которые уже стоят. Правка вне строк, которые добавляет merge request, или такая, которую suggestion не покажет, например перенос файла, остаётся в патче, и лог задачи об этом говорит. Задача сохраняет `ctxray-fix.patch` и `ctxray-fix.json` в артефактах.
 - **С `CTXRAY_FIX_COMMIT: "true"`** merge request вместо этого получает правки коммитом в свою исходную ветку.
 - **Основная ветка** получает merge request из ветки `ctxray/fix`. Следующий пайплайн его обновляет. В основную ветку напрямую не уходит ничего.
 - **Без `CTXRAY_FIX_TOKEN`** патч остаётся в артефактах задачи.
 - **С `CTXRAY_FIX_AI: "true"`** ИИ-харнесс берёт и то, где нужен смысл текста, через [`ctxray fix --ai`](Autofix-RU) и раздел `autofix` вашего конфига. Положите ключ в маскированную переменную, которую называет `autofix.apiKeyEnv`. Модель запускается один раз за пайплайн.
 - **`CTXRAY_FIX_ARGS`** передаёт `ctxray fix` ещё аргументы, например `--harness codex`.
 
-Для suggestions задаче нужны пайплайны merge request: добавьте `merge_request_event` в `workflow: rules`. Задача работает в runtime-образе, где есть curl и jq, через них она обращается к API GitLab.
+Для suggestions задаче нужны пайплайны merge request: добавьте `merge_request_event` в `workflow: rules`. Задача работает в том же образе, где есть curl и jq, через них она обращается к API GitLab. Коммит, который задача пушит, запускает новый пайплайн, и тот уже ничего не находит.
 
 ### Настоящие модели по расписанию
 
@@ -324,6 +328,8 @@ ctxray-activation:
   variables:
     CTXRAY_ARGS: --layer L6 --backend real --budget 5
 ```
+
+С 1.0.0 это меняется только с новой мажорной версией: файл `ctxray.gitlab-ci.yml` в каждом релизе, скрытые job `.ctxray`, `.ctxray-fix` и `.ctxray-base`, переменные `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI` и `CTXRAY_FIX_ARGS` с их значениями по умолчанию, кеш `.ctxray-cache/` с ключом от `ctxray.lock`, артефакты `.ctxray/report/` с `junit.xml` как JUnit-отчётом, `ctxray-fix.patch` и `ctxray-fix.json`, ссылка «ctxray report» в merge request и ветка `ctxray/fix`. Минорная версия может добавить переменную.
 
 ## Bitbucket Pipelines
 
@@ -342,7 +348,7 @@ pipelines:
       - step: *ctxray-fix
 ```
 
-Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в runtime-образе, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`. Ветка из `branches` заменяет `default`, поэтому для основной ветки назовите оба шага.
+Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе ctxray, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`. Ветка из `branches` заменяет `default`, поэтому для основной ветки назовите оба шага.
 
 Кеш Bitbucket сохраняет только после прошедшего шага и никогда не перезаписывает: его заполняет первый зелёный прогон, а новый `ctxray.lock` даёт ему новый ключ. До тех пор каждый прогон скачивает харнессы заново. Шаг `ctxray-fix` не скачивает артефакты прежних шагов, поэтому просмотр тестов считает только тесты шага `ctxray`.
 

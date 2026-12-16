@@ -267,7 +267,9 @@ ctxray:
 
 ### What the template does
 
-The `.ctxray` job runs `ctxray test $CTXRAY_ARGS` in the image `ghcr.io/mairwunnx/ctxray:<version>`, which holds ctxray, git, Node, and ripgrep. It keeps `.ctxray/report/` as an artifact, even when the job fails, and hands `junit.xml` to GitLab as a JUnit report. GitLab then shows each failed test in the merge request's test summary.
+The `.ctxray` job runs `ctxray test $CTXRAY_ARGS` in the image `ghcr.io/mairwunnx/ctxray:<version>`, which holds ctxray, git, Node, ripgrep, curl, and jq. It hands `junit.xml` to GitLab as a JUnit report, so the merge request shows each failed test in its test summary.
+
+The job keeps `.ctxray/report/` as an artifact, even when it fails, and the merge request links to it as “ctxray report”. The folder holds the HTML report `index.html`, the Markdown summary `summary.md`, `report.json`, and `junit.xml`. Download it and open `index.html`: with GitLab Pages on, the artifact browser opens the page right away.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -275,7 +277,9 @@ The `.ctxray` job runs `ctxray test $CTXRAY_ARGS` in the image `ghcr.io/mairwunn
 | `CTXRAY_ARGS` | empty | Extra arguments to `ctxray test`, like `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | The harness cache. GitLab caches only inside the project's folder |
 
-The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. ctxray never counts `.ctxray-cache/` and `.ctxray/` as project files, so the cached harness builds stay out of L1 lint and out of the project copy L4 launches on. Add `.ctxray-cache/` to your `.gitignore` anyway if you don't want `git status` to list it.
+Set them wherever suits you: in the top-level `variables` of your `.gitlab-ci.yml`, in the job that extends `.ctxray`, or in the project's CI/CD settings. The template keeps its defaults at the top level, because GitLab ranks a job's variables above the top-level ones.
+
+The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. It saves the cache even when a check fails: the harnesses don't change with your findings, and the next run takes them from the cache. ctxray never counts `.ctxray-cache/` and `.ctxray/` as project files, so the cached harness builds stay out of L1 lint and out of the project copy L4 launches on. Add `.ctxray-cache/` to your `.gitignore` anyway if you don't want `git status` to list it.
 
 ### Merge requests
 
@@ -303,14 +307,14 @@ ctxray-fix:
   extends: .ctxray-fix
 ```
 
-- **A merge request** gets the text fixes as suggestions on the lines it adds, and the summary as a note. The next pipeline updates the note and skips the suggestions already in place. The job keeps `ctxray-fix.patch` and `ctxray-fix.json` as artifacts.
+- **A merge request** gets the text fixes as suggestions on the lines it adds, and the summary as a note. The next pipeline updates the note and skips the suggestions already in place. A fix outside the lines the merge request adds, or one a suggestion can't show, like a move, stays in the patch, and the job log says so. The job keeps `ctxray-fix.patch` and `ctxray-fix.json` as artifacts.
 - **With `CTXRAY_FIX_COMMIT: "true"`**, a merge request gets the fixes as a commit to its source branch instead.
 - **The default branch** gets a merge request from the branch `ctxray/fix`. The next pipeline updates it. Nothing ever lands on the default branch itself.
 - **Without `CTXRAY_FIX_TOKEN`**, the patch stays in the job's artifacts.
 - **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix) and the `autofix` section of your config. Put the key in the masked variable `autofix.apiKeyEnv` names. The model runs once per pipeline.
 - **`CTXRAY_FIX_ARGS`** passes more arguments to `ctxray fix`, like `--harness codex`.
 
-The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the runtime image, which holds the curl and jq the job talks to GitLab's API with.
+The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the same image, which holds the curl and jq the job talks to GitLab's API with. A commit the job pushes starts a new pipeline, and that one finds nothing left to fix.
 
 ### Real models on a schedule
 
@@ -324,6 +328,8 @@ ctxray-activation:
   variables:
     CTXRAY_ARGS: --layer L6 --backend real --budget 5
 ```
+
+From 1.0.0 on, these change only with a new major version: the file `ctxray.gitlab-ci.yml` in each release, the hidden jobs `.ctxray`, `.ctxray-fix`, and `.ctxray-base`, the variables `CTXRAY_IMAGE`, `CTXRAY_ARGS`, `CTXRAY_CACHE_DIR`, `CTXRAY_FIX_TOKEN`, `CTXRAY_FIX_COMMIT`, `CTXRAY_FIX_AI`, and `CTXRAY_FIX_ARGS` with their defaults, the cache of `.ctxray-cache/` with its key from `ctxray.lock`, the artifacts `.ctxray/report/` with `junit.xml` as the JUnit report, `ctxray-fix.patch`, and `ctxray-fix.json`, the link “ctxray report” in a merge request, and the branch `ctxray/fix`. A minor version may add a variable.
 
 ## Bitbucket Pipelines
 
@@ -342,7 +348,7 @@ pipelines:
       - step: *ctxray-fix
 ```
 
-The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in the runtime image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves. A branch under `branches` replaces `default`, so name both steps for the main branch.
+The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in ctxray's image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves. A branch under `branches` replaces `default`, so name both steps for the main branch.
 
 Bitbucket saves the cache only after a step that passed, and never overwrites one: the first green run fills it, and a new `ctxray.lock` gives it a new key. Until then each run downloads the harnesses again. The `ctxray-fix` step doesn't download the artifacts of earlier steps, so the test view counts only the tests the `ctxray` step ran.
 
