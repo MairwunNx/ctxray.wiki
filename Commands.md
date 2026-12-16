@@ -31,6 +31,7 @@ Every command takes these:
 
 | Option | Meaning |
 |---|---|
+| `-C`, `--cwd <dir>` | Run as if you started ctxray in this folder: the config, the project root, and every relative path start there. Like `git -C`, it works from any folder and in scripts that can't change theirs |
 | `--lang <lang>` | Interface language: `en`, `ru`. [Localization](Localization) has the full order ctxray picks it in |
 | `--ci` | Run as in CI on any machine: plain line output, the CI reporters, and a frozen lockfile. ctxray also turns this on by itself when `CI`, `GITLAB_CI`, or `GITHUB_ACTIONS` is set |
 | `--plain` | Print plain lines instead of the live view |
@@ -38,7 +39,7 @@ Every command takes these:
 | `-h`, `--help` | Show help |
 | `-v`, `--version` | Show the version |
 
-Most commands also take `--config <file>`: the config file to use instead of the one ctxray finds by itself. Without it, ctxray looks in the current folder and then up through its parents to the repository root, so a command works from a subfolder too. ctxray prints plain lines on its own when the output isn't a terminal, in CI, with `NO_COLOR` set, or with `TERM=dumb`. `--json` never goes through the live view.
+Most commands also take `--config <file>`: the config file to use instead of the one ctxray finds by itself. Without it, ctxray looks in the current folder, or the one `--cwd` names, and then up through its parents to the repository root, so a command works from a subfolder too. ctxray prints plain lines on its own when the output isn't a terminal, in CI, with `NO_COLOR` set, or with `TERM=dumb`. `--json` never goes through the live view.
 
 ## Exit codes
 
@@ -61,8 +62,9 @@ Shows what each harness loads in this repository: rules, skills, commands, and M
 | Option | Meaning |
 |---|---|
 | `--harness <ids>` | Harnesses, comma-separated, like `claude-code,codex`. The config's harnesses or the default set otherwise |
-| `--cwd <dir>` | Folder the agent starts in, the current one by default |
 | `--files <paths>` | Files the agent works with, comma-separated: rules for them load too |
+
+The agent starts where ctxray runs. To look from another folder, name it with the global `--cwd`.
 | `--json` | Print JSON instead of text |
 | `--ignore-harness-differences` | Don't warn when the harnesses get different instructions or skills |
 | `--config <file>` | Config file to use |
@@ -70,7 +72,7 @@ Shows what each harness loads in this repository: rules, skills, commands, and M
 Exit codes: 0, or 2 for an unknown harness or a missing folder. Problems in your files show as warnings and don't fail `inspect`: use `ctxray test` for that.
 
 ```text
-$ ctxray inspect --harness codex --cwd app --files app/src/main/kotlin/payments/Charge.kt
+$ ctxray inspect --harness codex --cwd app --files src/main/kotlin/payments/Charge.kt
 
  …/payments · the agent starts in app
  and works with app/src/main/kotlin/payments/Charge.kt
