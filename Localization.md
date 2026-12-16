@@ -1,6 +1,6 @@
 [Русская версия](Localization-RU)
 
-ctxray speaks English and Russian: every message, the help, the reports, and the installers. It picks the language of your system on its own, and you can override it per run or per project. The second half of this page is for contributors who want to add a language.
+ctxray speaks English and Russian: every message, the help, the reports, and the installers. It picks the language of your system on its own, and you can override it per run or per project.
 
 ## How ctxray picks the language
 
@@ -21,7 +21,7 @@ A few details decide what “names a language” means:
 
 - ctxray reads only the language part: `ru_RU.UTF-8`, `ru-RU`, and `RU` all mean `ru`.
 - `C`, `POSIX`, an empty value, and `auto` name nothing, so ctxray goes on to the next source. That makes `lang: "auto"` in a config hand the choice back to your system.
-- A language ctxray doesn't speak falls back to **English**, not to the next source. `--lang de` on a machine with `LANG=ru_RU.UTF-8` gives English, because you asked for German and Russian wasn't it. When the unsupported language came from `--lang`, `CTXRAY_LANG`, or the config, ctxray warns that the language isn't supported yet.
+- A language ctxray doesn't speak falls back to **English**, not to the next source. `--lang de` on a machine with `LANG=ru_RU.UTF-8` gives English. When the unsupported language came from `--lang`, `CTXRAY_LANG`, or the config, ctxray warns that the language isn't supported yet.
 - The config's `lang` applies to the commands that read a config. `init` and `mcp` don't, so they follow the flag, the environment, and the system.
 
 Harnesses that ctxray launches always get `LANG=en_US.UTF-8`, whatever language ctxray itself speaks. A capture then doesn't change with the machine it runs on.
@@ -69,7 +69,7 @@ A message holds `{name}` placeholders, and your translation must use the same se
 "doctor.git": "git {version}",
 ```
 
-ctxray formats the values for the language: numbers through `Intl.NumberFormat` (12,345 in English, 12 345 in Russian) and lists through `Intl.ListFormat` (“Cursor CLI and Cursor”, «Cursor CLI и Cursor»). So you never format a number or join a list by hand.
+ctxray formats the values for the language: numbers through `Intl.NumberFormat` (12,345 in English, 12 345 in Russian) and lists through `Intl.ListFormat` (“Cursor CLI and Cursor”, «Cursor CLI и Cursor»).
 
 ### 3. Plurals
 

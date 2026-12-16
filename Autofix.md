@@ -1,7 +1,5 @@
 [Русская версия](Autofix-RU)
 
-# Autofix
-
 [`ctxray fix`](Commands#fix) fixes what has one right fix. `ctxray fix --ai` hands the rest to an AI harness: it shortens a file over its limit, writes a skill description the model can pick by, points a broken link at the file it meant. ctxray checks every change the harness makes and keeps only the ones that fix a finding and bring nothing new.
 
 ## Start
@@ -24,7 +22,7 @@ Some findings never go to a model:
 - `broken-symlink`, `empty-file`, and `shadowed-file`: the fix deletes a file, and a model never deletes one.
 - `skill-name` and `skill-folder-name`: renaming a skill breaks whatever calls it by name.
 
-The model may change what the text says: rewrite and shorten an instruction, rephrase a skill's description. It may not lose a requirement on the way, and the prompt says so in so many words.
+The model may change what the text says: rewrite and shorten an instruction, rephrase a skill's description. It may not lose a requirement on the way.
 
 ## How a run goes
 
@@ -49,7 +47,7 @@ The built-in prompt has a system part and the findings. The system part tells th
 - to keep each file's language, encoding, and line endings,
 - to write a report, one line per finding: `FIXED F1: …` or `LEFT F2: …`.
 
-Each finding comes with its file, line, check, message, a link to its section of [Lint Rules](Lint-Rules), and a hint for its check. Findings come grouped by file. `ctxray fix --ai --dry-run` prints the whole prompt of the first round. Where the harness takes extra system instructions, the system part goes there: `--append-system-prompt` in Claude Code, `developer_instructions` in Codex. The others get it at the top of the prompt. The prompt is always in English, the model's language: the model keeps the language of your files itself.
+Each finding comes with its file, line, check, message, a link to its section of [Lint Rules](Lint-Rules), and a hint for its check. Findings come grouped by file. `ctxray fix --ai --dry-run` prints the whole prompt of the first round. The prompt is always in English, and the model keeps the language of your files.
 
 ## Configuration
 
@@ -165,7 +163,7 @@ ctxray-fix:
     CTXRAY_FIX_AI: "true"
 ```
 
-Both take the gateway, the model, and the budget from the `autofix` section above. The result goes out as for `ctxray fix`: suggestions on a pull or merge request, a pull or merge request from `ctxray/fix` on the default branch, a patch artifact when the token can't write, and a commit to the request's own branch only with `fix-commit` or `CTXRAY_FIX_COMMIT`. The model runs once per pipeline, however the result goes out. [CI Integration](CI-Integration#fixes-from-ctxray-fix) has the details.
+Both take the gateway, the model, and the budget from the `autofix` section above. The model runs once per pipeline, and the result goes out as for `ctxray fix`: [CI Integration](CI-Integration#fixes-from-ctxray-fix) has the details.
 
 ## A run without a model: cassettes
 

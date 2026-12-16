@@ -1,6 +1,6 @@
 [Русская версия](Commands-RU)
 
-Every command and option of the `ctxray` CLI. `ctxray help <command>` or `ctxray <command> --help` prints the same list in your language, and this page links to the pages that explain what a command does in depth.
+Every command and option of the `ctxray` CLI. `ctxray help <command>` prints the same list in your language.
 
 ```text
 ctxray <command> [subcommand] [options]
@@ -27,11 +27,9 @@ ctxray <command> [subcommand] [options]
 
 ## Global options
 
-Every command takes these:
-
 | Option | Meaning |
 |---|---|
-| `-C`, `--cwd <dir>` | Run as if you started ctxray in this folder: the config, the project root, and every relative path start there. Like `git -C`, it works from any folder and in scripts that can't change theirs |
+| `-C`, `--cwd <dir>` | Run as if you started ctxray in this folder: the config, the project root, and every relative path start there, like `git -C` |
 | `--lang <lang>` | Interface language: `en`, `ru`. [Localization](Localization) has the full order ctxray picks it in |
 | `--ci` | Run as in CI on any machine: plain line output, the CI reporters, and a frozen lockfile. ctxray also turns this on by itself when `CI`, `GITLAB_CI`, or `GITHUB_ACTIONS` is set |
 | `--plain` | Print plain lines instead of the live view |
@@ -39,11 +37,11 @@ Every command takes these:
 | `-h`, `--help` | Show help |
 | `-v`, `--version` | Show the version |
 
-Most commands also take `--config <file>`: the config file to use instead of the one ctxray finds by itself. Without it, ctxray looks in the current folder, or the one `--cwd` names, and then up through its parents to the repository root, so a command works from a subfolder too. ctxray prints plain lines on its own when the output isn't a terminal, in CI, with `NO_COLOR` set, or with `TERM=dumb`. `--json` never goes through the live view.
+Most commands also take `--config <file>`: the config file to use instead of the one ctxray finds by itself. Without it, ctxray looks in the current folder, or the one `--cwd` names, and then up through its parents to the repository root. ctxray prints plain lines on its own when the output isn't a terminal, in CI, with `NO_COLOR` set, or with `TERM=dumb`. `--json` never goes through the live view.
 
 ## Exit codes
 
-The numbers stay the same across releases, so scripts and pipelines can branch on them.
+The codes stay the same across releases.
 
 | Code | Name | When |
 |---|---|---|
@@ -116,13 +114,11 @@ $ ctxray inspect --harness codex --cwd app --files src/main/kotlin/payments/Char
  The system prompt, built-in tools, and MCP tool schemas get counted once ctxray launches the harness
 ```
 
-Codex has no path rules, so `Charge.kt` adds nothing: both `AGENTS.md` files load because they sit in the chain from the root to `app`.
-
 ## fix
 
-Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes and says what the fix does. It works like `biome check --write`: it edits your working tree, and with `--dry-run` it shows the diff and writes nothing. No model and no network take part.
+Fixes what L1 found where only one fix is right: a byte order mark, UTF-16, hidden characters, a misspelt field or file name, a missing execute bit. [Lint Rules](Lint-Rules) marks every check `ctxray fix` takes. It edits your working tree, like `biome check --write`, without a model or the network.
 
-Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L2 on the copy again, and keeps a fix only when its finding is gone and no new finding turned up. A fix that would bring one is taken back, and the report names the files it would have hurt. One exception: a fix that gives a harness the files the others read stays even when it pushes that harness over a token policy. The report names the harness and the policy. Only then do the fixes reach your files. A moved file goes through `git mv`, so git keeps its history.
+ctxray first fixes a copy of the project and runs L1 and L2 on it again. It keeps a fix only when its finding is gone and no new one turned up, and the report names the files a dropped fix would have hurt. One exception: a fix that gives a harness the files the others read stays even when it pushes that harness over a token policy, and the report names the policy. A moved file goes through `git mv`, so git keeps its history.
 
 | Option | Meaning |
 |---|---|
@@ -136,7 +132,7 @@ Every fix proves itself first. ctxray fixes a copy of the project, runs L1 and L
 
 The report puts each finding into one of three groups. **Fixed** is gone. **Left** has a fix that couldn't run here, with the reason: the name is taken, the encoding can't be told, the fix would bring a new finding. **Not fixable automatically** needs someone who knows what the text means, a decision of your team, a revoked key, or a deleted file. Levels, `ignore`, overrides, and `ctxray-ignore` apply as in `ctxray test`, so a check you turned off stays as it is.
 
-With `--ai`, an AI harness takes the findings that need someone who knows what the text means: a file over its limit, a skill description the model can't pick by, a broken link. ctxray checks its changes the same way and keeps only the ones that fix a finding and bring nothing new. `--dry-run` then prints the prompt and a rough cost instead of running a model. [Autofix](Autofix) covers the setup, the prompt, and the keys.
+With `--ai`, ctxray checks the AI harness's changes the same way. `--dry-run` then prints the prompt and a rough cost instead of running a model. [Autofix](Autofix) covers the setup and the keys.
 
 Exit codes: 0, or 1 when an error is left that no fix took, the same error `ctxray test` fails on. With `--ai`, 3 when the `autofix` section can't work, like a key variable that's empty, and 4 when the harness can't start.
 
@@ -212,7 +208,7 @@ ctxray test --backend replay --reporter console,html
 
 ## baseline
 
-Runs L1 and L2 as they stand and writes their findings to `ctxray.baseline.json` at the project root. Commit it: from then on `ctxray test` drops the known findings and fails only on new ones. That lets you turn ctxray on in an old repository without fixing everything first.
+Runs L1 and L2 as they stand and writes their findings to `ctxray.baseline.json` at the project root. Commit it: from then on `ctxray test` drops the known findings and fails only on new ones, so you can turn ctxray on in an old repository without fixing everything first.
 
 | Option | Meaning |
 |---|---|
@@ -231,15 +227,15 @@ Writes `ctxray-env.d.ts` at the project root: every rule path, skill name, and M
 | `--output <file>` | Write to this file instead, relative to the current folder |
 | `--config <file>` | Config file to use |
 
-To find the fixtures, `types` loads your test files the way `ctxray test` does. Without the file, the selectors take any string.
+Without the file, the selectors take any string.
 
 ## diff
 
 Compares what L3 predicts at the project root on another revision with the working tree. It shows rules by path, listed skills by name, and MCP servers and commands by their presence.
 
-With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. `report.json` keeps the loadout L3 predicted at the root for each harness of the run, and `diff` takes those harnesses unless you name others. When a report has none, `diff` says so and exits with code 2.
+With `--file`, it compares with a `report.json` instead: one a past `ctxray test` wrote here, or one you downloaded from a CI run. `diff` then takes the harnesses of that run unless you name others.
 
-Besides the terminal view, `diff` writes `diff.json` for scripts and `diff.html` for people into the report folder, next to a test run's `report.json`.
+`diff` also writes `diff.json` and `diff.html` into the report folder.
 
 | Option | Meaning |
 |---|---|
@@ -353,7 +349,7 @@ Connect it once with `ctxray mcp add <agent>`, and the agent starts it from then
 | OpenCode | Writes `~/.config/opencode/opencode.json` (`$XDG_CONFIG_HOME` when set) | Writes `opencode.json` |
 | Cursor CLI | Writes `~/.cursor/mcp.json` | Writes `.cursor/mcp.json` |
 
-ctxray adds its own entry and keeps everything else in the file. When the config already has a server named `ctxray`, nothing changes, so running it twice is safe. Claude Code, Codex, and Gemini CLI must be on `PATH` for the global config: without them `add` says so, and `--project` still works. ctxray leaves a JSON file with comments as it is and prints the entry to add by hand, since a rewrite would lose them.
+ctxray adds its own entry and keeps everything else in the file. When the config already has a server named `ctxray`, nothing changes. Claude Code, Codex, and Gemini CLI must be on `PATH` for the global config: without them `add` says so, and `--project` still works. ctxray leaves a JSON file with comments as it is and prints the entry to add by hand.
 
 | Option | Meaning |
 |---|---|
@@ -396,9 +392,9 @@ ctxray cache clear --yes
 
 ## doctor
 
-Checks what L4 and up need on this machine and prints each finding as ok (✓), info (·), a warning, or an error. Errors exit with 4, everything else with 0. Without flags it only reads, and never installs or changes anything.
+Checks what L4 and up need on this machine and prints each finding as ok (✓), info (·), a warning, or an error. Errors exit with 4, everything else with 0. Without `--fix` it changes nothing.
 
-`ctxray doctor --fix` first fixes what's safe: it creates the cache folder and installs the harnesses `ctxray.lock` pins that this machine lacks. Then it checks everything again and lists under “Fixed by --fix” what it did and what failed. `--fix` never touches git, the network, proxies, CA certificates, Node, or keys: the findings above say what to do about them.
+With `--fix`, ctxray checks everything again after the fixes and lists under “Fixed by --fix” what it did and what failed. `--fix` never touches git, the network, proxies, CA certificates, Node, or keys: the findings say what to do about them.
 
 | Option | Meaning |
 |---|---|
@@ -453,7 +449,7 @@ Asks a model to write prompts for L6 tests from the description of each skill an
 | `--force` | Overwrite files that already exist |
 | `--config <file>` | Config file to use |
 
-It calls the model through your upstream and key, so it doesn't run offline. ctxray warns when a harness under test runs the same model, because a model grading its own prompts proves little. Exit codes: 0, 1 when some rule or skill failed, 2 for missing options or an existing file without `--force`, 4 offline.
+It calls the model through your upstream and key, so it doesn't run offline. ctxray warns when a harness under test runs the same model. Exit codes: 0, 1 when some rule or skill failed, 2 for missing options or an existing file without `--force`, 4 offline.
 
 ```sh
 ctxray gen-prompts --from-descriptions --out prompts/skills.json --count 8

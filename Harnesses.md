@@ -1,22 +1,22 @@
 [Русская версия](Harnesses-RU)
 
-A harness is the program that wraps a model into an agent: Claude Code, Codex, Gemini CLI, OpenCode, Cursor. Each one reads its own files, in its own order, with its own quirks. This page says what ctxray knows about each of them, how it launches them, and how it pins their versions so your CI tests the same builds as you.
+A harness is the program that wraps a model into an agent: Claude Code, Codex, Gemini CLI, OpenCode, Cursor. This page says which files each harness reads, how ctxray launches it, and how ctxray pins its version so your CI tests the same builds as you.
 
 ## Support matrix
 
-ctxray knows five harness ids. There are no others: an unknown id fails with “Unknown harness”, and you can't register your own.
+ctxray knows these five harness ids. Any other id fails with “Unknown harness”.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-dark.svg"><img alt="L1 to L3 work for every harness. L4 to L7 launch the harness, so they work for Claude Code, Codex, Gemini CLI, and OpenCode, and for Cursor CLI as an experiment." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-light.svg"></picture>
 
 | id | Title | Modes | Capabilities | Default model | Token counter |
 |---|---|---|---|---|---|
-| `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k scaled by measured Claude factors: `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | Gemma vocabulary, `local:gemma4`, o200k if it can't load |
+| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | `local:gemma4`, or `local:o200k_base` if it can't load |
 | `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, capture (experimental) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 
-The modes are explained on [Capture Modes](Capture-Modes). In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows the Claude Code session you're in, through ctxray's plugin.
+[Capture Modes](Capture-Modes) explains the modes. In short, `static` reads files, `capture` launches the harness against ctxray's proxy, and `observe` shows the Claude Code session you're in, through ctxray's plugin.
 
 A test can list the capabilities it `requires` (see [Writing Tests](Writing-Tests)). A harness that lacks one reports the test as `skipped: unsupported` instead of failing it:
 
@@ -34,9 +34,7 @@ Every token count made on your machine is an estimate and shows with ≈. Exact 
 
 ## How ctxray reads a project
 
-All harnesses share a few rules, so the sections below don't repeat them.
-
-- **Which files exist.** ctxray asks git: `git ls-files --cached --others --exclude-standard`, minus deleted files. So a file your `.gitignore` hides doesn't count, the way it wouldn't reach a teammate. Outside git, ctxray walks the folder and skips `.git/` and `node_modules/`. Either way it leaves out its own folders at the project root, `.ctxray/` and `.ctxray-cache/`: no harness reads them.
+- **Which files exist.** ctxray asks git: `git ls-files --cached --others --exclude-standard`, minus deleted files, so a file your `.gitignore` hides doesn't count. Outside git, ctxray walks the folder and skips `.git/` and `node_modules/`. Either way it leaves out `.ctxray/` and `.ctxray-cache/` at the project root.
 - **The chain.** The folders from the project root down to the folder the agent starts in (`--cwd`) form the chain. Files in the chain usually load at launch.
 - **Below the start folder.** When the agent works with a file deeper down (`--files`), the folders between the start folder and that file can add their own context files.
 - **Activation.** Every rule says why it loaded: `always` (in every session of its folder), `path` (when the agent works with a matching file), `intent` (the model picks it by description), or `manual` (only when you name it). The reason next to it is one of `cwd`, `always`, `nested:<file>`, `glob:<glob>`, `import:<path>`, `description`, `config`.
@@ -44,15 +42,13 @@ All harnesses share a few rules, so the sections below don't repeat them.
 
 ### Which files each harness reads
 
-Every harness reads its own list of files. The sections below give the order and the details.
-
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-dark.svg"><img alt="A table of instruction, rule, skill, and MCP files, and which of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor reads each." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-light.svg"></picture>
 
 ## Claude Code
 
 ctxray emulates Claude Code 2.1.
 
-**Files and order.** Claude Code reads `CLAUDE.md`, `CLAUDE.local.md`, and the rules in `.claude/rules/**/*.md`. In each folder of the chain the order is `CLAUDE.md`, then the rules without `paths`, then `CLAUDE.local.md`. A `CLAUDE.md` inside `.claude/` belongs to the folder that holds `.claude/`. ctxray looks for `CLAUDE.local.md` in every folder, even when git ignores it, because that's what the file is for. A file over 4 MiB is an error.
+**Files and order.** Claude Code reads `CLAUDE.md`, `CLAUDE.local.md`, and the rules in `.claude/rules/**/*.md`. In each folder of the chain the order is `CLAUDE.md`, then the rules without `paths`, then `CLAUDE.local.md`. A `CLAUDE.md` inside `.claude/` belongs to the folder that holds `.claude/`. ctxray looks for `CLAUDE.local.md` in every folder, even when git ignores it. A file over 4 MiB is an error.
 
 **AGENTS.md only without CLAUDE.md.** Claude Code reads `AGENTS.md` only when no `CLAUDE.md` sits anywhere in the chain, and in a folder only if that folder has no `CLAUDE.md` or `CLAUDE.local.md`. An `AGENTS.md` that a `CLAUDE.md` shadows, and that nothing imports, lands in the ignored list. Import it from `CLAUDE.md` with `@AGENTS.md` if you want both.
 
@@ -77,7 +73,7 @@ ctxray emulates Claude Code 2.1.
 claude -p <prompt> --output-format stream-json --verbose --model <model> --permission-mode bypassPermissions
 ```
 
-with `CLAUDE_CONFIG_DIR` in the run's own home, `ANTHROPIC_BASE_URL` pointing at ctxray's proxy, a dummy `ANTHROPIC_API_KEY`, and telemetry, error reporting, the auto-updater, and non-essential traffic turned off. As root, Claude Code refuses `bypassPermissions`, so ctxray sets `IS_SANDBOX=1` only then. The project's `.mcp.json` in the copy is rewritten so every server runs behind ctxray.
+with `CLAUDE_CONFIG_DIR` in the run's own home, `ANTHROPIC_BASE_URL` pointing at ctxray's proxy, and telemetry and auto-update off. As root, Claude Code refuses `bypassPermissions`, so ctxray sets `IS_SANDBOX=1` only then.
 
 **Install recipe.** npm package `@anthropic-ai/claude-code`, dist-tag `stable` by default. The native build comes from `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, executable `claude` (`claude.exe` on Windows).
 
@@ -89,7 +85,7 @@ ctxray emulates Codex 0.169.
 
 **No path rules.** Codex fixes the chain from the root to the start folder when the session starts. Reading a file deeper down loads nothing, so every Codex rule is `always`, reason `cwd`. A test that `requires` `pathRules` skips on Codex.
 
-**The 32 KiB budget.** Codex stops at `project_doc_max_bytes`, 32 KiB (32768 bytes) by default. The file that crosses the limit is cut, and the files after it are dropped. ctxray warns about both, so you see which instructions never reach the model.
+**The 32 KiB budget.** Codex stops at `project_doc_max_bytes`, 32 KiB (32768 bytes) by default. The file that crosses the limit is cut, and the files after it are dropped. ctxray warns about both.
 
 **Skills.** `.agents/skills/<folder>/SKILL.md` in the chain, from the start folder up to the root, plus `.codex/skills/<folder>/SKILL.md` at the root, in subfolders too, like `.agents/skills/payments/refunds/SKILL.md`. Both `name` and `description` are required, and a skill without them is an error. Codex also skips a SKILL.md that starts with a byte order mark or has a tab in its frontmatter. A `[[skills.config]]` entry with `enabled = false` turns a skill off, matched by `name` or by absolute `path`. The last match wins.
 
@@ -103,9 +99,9 @@ ctxray emulates Codex 0.169.
 codex exec --json -s read-only -m <model> --skip-git-repo-check <prompt>
 ```
 
-with `CODEX_HOME` in the run's home. ctxray writes a `config.toml` there with its own model provider (`base_url` pointing at the proxy, the Responses wire API, no retries), with analytics, feedback, history, and update checks off, and with the copy marked as trusted. MCP servers go behind ctxray through `-c mcp_servers.<name>.…` overrides. A server whose name holds a dot can't be overridden this way. Codex sandboxes itself, and macOS refuses a sandbox inside a sandbox, so ctxray runs Codex without its own.
+with `CODEX_HOME` in the run's home. A `config.toml` there points Codex at the proxy and marks the copy as trusted. ctxray routes MCP servers through `-c mcp_servers.<name>.…` overrides, so a server whose name holds a dot can't go through ctxray. Codex sandboxes itself, and macOS refuses a sandbox inside a sandbox, so ctxray runs Codex without its own.
 
-**Install recipe.** npm package `@openai/codex`, dist-tag `latest`. Each build is a prerelease of the same package, `@openai/codex@<version>-<os>-<arch>`. The Linux builds are static musl executables, so glibc and musl machines share them.
+**Install recipe.** npm package `@openai/codex`, dist-tag `latest`. Each build is a prerelease of the same package, `@openai/codex@<version>-<os>-<arch>`. One Linux build serves both glibc and musl.
 
 ## Gemini CLI
 
@@ -129,37 +125,35 @@ ctxray emulates Gemini CLI 0.68.
 gemini -p <prompt> -m <model> -o stream-json --approval-mode yolo
 ```
 
-A build from ctxray's cache is `bundle/gemini.js`, so ctxray runs it with `node`. `yolo` makes Gemini CLI show the model every tool. `GOOGLE_GEMINI_BASE_URL` points at the proxy, `GEMINI_CLI_HOME` at the run's home, and the system settings paths at files that don't exist, so your machine's settings stay out. A settings file in the run's home picks API key auth and turns usage statistics, telemetry, and auto-update off. Gemini CLI needs `node` on `PATH`: without it the capture fails, and `ctxray doctor` reports it.
+`yolo` makes Gemini CLI show the model every tool. `GOOGLE_GEMINI_BASE_URL` points at the proxy and `GEMINI_CLI_HOME` at the run's home, so your machine's settings stay out. Gemini CLI needs `node` on `PATH`: without it the capture fails, and `ctxray doctor` reports it.
 
-**Install recipe.** npm package `@google/gemini-cli`, dist-tag `latest`. It's one bundle for every platform, `bundle/gemini.js`, run by Node.
+**Install recipe.** npm package `@google/gemini-cli`, dist-tag `latest`. One bundle, `bundle/gemini.js`, serves every platform.
 
 ## OpenCode
 
 ctxray emulates OpenCode 1.19.
 
-**First name wins.** OpenCode knows three context names, in this order: `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`. At launch it picks the first name that exists anywhere between the start folder and the root, and then loads every file of **that name** on the way, `always`, reason `cwd`. A lower-priority file beside a higher-priority one never loads. So one `AGENTS.md` deep in the tree is enough to make every `CLAUDE.md` above it invisible.
+**First name wins.** OpenCode knows three context names, in this order: `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`. At launch it picks the first name that exists anywhere between the start folder and the root, and then loads every file of **that name** on the way, `always`, reason `cwd`. A lower-priority file beside a higher-priority one never loads. One `AGENTS.md` deep in the tree hides every `CLAUDE.md` above it.
 
 **Configured instructions.** `instructions` in `opencode.json`, `opencode.jsonc`, or `.opencode/opencode.json(c)` along the chain adds files by path or glob, `always`, reason `config`. URLs, `~/` paths, and absolute paths stay out.
 
 **Below the start folder.** Each folder between the start folder and a touched file adds its first context file, as `path`.
 
-**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, in subfolders too, from the start folder up to the root. Of skills that share a name, OpenCode lists one, and chance picks which: it reads every SKILL.md at once, and the read that ends last wins. ctxray lists every copy, marked “one of them, picked by chance”, and L4 accepts any of them. `name` and a `description` string are required: `description: ""` passes, a bare `description:` doesn't.
+**Skills.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/`, and `.agents/skills/`, each as `<folder>/SKILL.md`, in subfolders too, from the start folder up to the root. Of skills that share a name, OpenCode lists one, picked by chance. ctxray lists every copy, marked “one of them, picked by chance”, and L4 accepts any of them. `name` and a `description` string are required: `description: ""` passes, a bare `description:` doesn't.
 
 **Commands.** `.opencode/command/` or `.opencode/commands/` (`**/*.md`), plus `command` entries in the config (`template`, `description`). OpenCode expands them itself and never lists them.
 
 **MCP.** `mcp` in the config: a local server has `command` as a list or a string, a remote one `url`. `enabled: false` turns a server off. Configs merge from the root to the start folder, and the deeper one wins.
 
-**Capture.** ctxray runs `opencode run --format json -m <provider>/<model>` and sends the prompt on stdin. The config goes in through `OPENCODE_CONFIG_CONTENT`, with auto-update, model fetching, and LSP downloads off. When the harness's `provider` in your config is `anthropic` or `openai`, OpenCode talks to that provider through ctxray. Otherwise ctxray adds an OpenAI-compatible provider named `ctxray`, which speaks Chat Completions. Every OpenCode config along the chain in the copy gets its MCP servers routed through ctxray.
-
-**Install recipe.** npm package `opencode-ai`, dist-tag `latest`. The native build is `opencode-<os>-<arch>[-musl]@<version>`, with `windows` in place of `win32`, executable `bin/opencode`. The wrapper's install script never runs, because it would write into your real home.
-
+**Capture.** ctxray runs `opencode run --format json -m <provider>/<model>` and sends the prompt on stdin. The config goes in through `OPENCODE_CONFIG_CONTENT`. When the harness's `provider` in your config is `anthropic` or `openai`, OpenCode talks to that provider through ctxray. Otherwise ctxray adds an OpenAI-compatible provider named `ctxray`, which speaks Chat Completions.
+**Install recipe.** npm package `opencode-ai`, dist-tag `latest`. The native build is `opencode-<os>-<arch>[-musl]@<version>`, with `windows` in place of `win32`, executable `bin/opencode`.
 ## Cursor CLI
 
 ctxray emulates the local build of Cursor CLI 2026.11.
 
 **Files.** `AGENTS.md`, `CLAUDE.md`, and `CLAUDE.local.md` in any folder, rules in `.cursor/rules/**/*.mdc` (`.MDC` too, never `.md`), and the legacy `.cursorrules` at the root, which always applies.
 
-**`.mdc` frontmatter, line by line.** Cursor doesn't parse a rule's frontmatter as YAML. It reads it line by line, so `globs: *.ts` works in Cursor although YAML rejects it, and ctxray reads it the same way. `true` and `false` become booleans, quotes come off, and a key with nothing after it collects the `- item` lines below it.
+**`.mdc` frontmatter, line by line.** Cursor and ctxray read a rule's frontmatter line by line, not as YAML, so `globs: *.ts` works although YAML rejects it. `true` and `false` become booleans, quotes come off, and a key with nothing after it collects the `- item` lines below it.
 
 **Activation**, checked in this order:
 
@@ -172,7 +166,7 @@ ctxray emulates the local build of Cursor CLI 2026.11.
 
 `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, and `alwaysApply` rules load from the root to the start folder as `always`. Deeper down, the same files load as `path` in each folder between the start folder and a file the agent read.
 
-Three things work differently from the other harnesses, and ctxray follows them:
+Cursor differs from the other harnesses in three ways, and ctxray follows it:
 
 - **A glob without a slash matches from the rule's folder.** `globs: docker-compose*.yml` in the root's `.cursor/rules` takes `docker-compose.yml` but not `sub/docker-compose.dev.yml`. Write `**/docker-compose*.yml` for any depth. Claude Code matches the same pattern at any depth.
 - **Described rules come from the whole workspace.** A rule with only a `description` is offered to the model at the start wherever it lives, `sub/deep/.cursor/rules/` included.
@@ -190,7 +184,7 @@ Three things work differently from the other harnesses, and ctxray follows them:
 cursor-agent-local --authless --base-url <proxy>/v1 -p --output-format stream-json --trust --approve-mcps --force --disable-auto-update --model <model> <prompt>
 ```
 
-Because that build is undocumented, capture stays off until you opt in:
+That build is undocumented, so capture stays off until you opt in:
 
 ```ts
 export default defineConfig({
@@ -200,7 +194,7 @@ export default defineConfig({
 
 Cursor CLI speaks Chat Completions, which has no token count endpoint, so its numbers stay estimates.
 
-**Install recipe.** `cursor-agent-local` isn't on npm. ctxray reads the current version from `https://cursor.com/install` and downloads `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, checked against the `.sha256` file beside it. Builds exist for macOS and glibc Linux, x64 and arm64. The Cursor editor can't be installed by ctxray.
+**Install recipe.** `cursor-agent-local` isn't on npm. ctxray reads the current version from `https://cursor.com/install` and downloads `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, checked against the `.sha256` file beside it. Builds exist for macOS and glibc Linux, x64 and arm64.
 
 ## How a capture runs
 
@@ -212,11 +206,17 @@ L4 and up launch the harness (see [The Loadout Stack](The-Loadout-Stack)). ctxra
 2. Each session gets its own folder with `work`, `home`, `tmp`, `bin`, and `logs`. The harness sees `HOME`, `TMPDIR`, and the `XDG_*` folders there, `TERM=dumb`, `LANG=en_US.UTF-8`, and `TZ=UTC`. A `security` shim in `bin` keeps it away from the macOS keychain.
 3. An egress guard sits in `HTTPS_PROXY`, `HTTP_PROXY`, and `ALL_PROXY`. It refuses and records every connection, so model traffic can only reach ctxray's proxy.
 4. On macOS, `sandbox-exec` denies writes outside the run folder. Other systems have no sandbox: run L4 and up in a container, as CI does.
-5. Stdio MCP servers are wrapped in ctxray's shim, and HTTP servers go through the proxy. Both keep a log of what the server said, so ctxray counts each tool's schema. The entry keeps its shape on the way: a server the harness refuses, like one with a number in `args` for Cursor CLI, is missing from the run too, and a server whose `args` aren't a list starts as you wrote it, without the shim. The proxy reaches the address the harness would: ctxray fills in the variables of an HTTP server's `url` the way the harness does, from the run's environment and, for Gemini CLI, the project's `.env`. Of your own environment, the harness gets only the variables its MCP entries name in its own syntax, in `url`, `headers`, `env`, `args`, or `command`, and for Codex in `bearer_token_env_var`, `env_http_headers`, and `env_vars`. Gemini CLI also gets them from the `.env` it would find for you, `~/.gemini/.env` and `~/.env` included, and your shell wins. A server that needs your `GITHUB_TOKEN` loads in the run as it does for you, and the token's value stays out of traces, MCP logs, and reports. ctxray reads each MCP config the way its harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments alone, Claude Code neither. A file the harness won't load, in the project or in your home, stops the run with a message that names the file and what's wrong with it.
+5. Stdio MCP servers run behind ctxray's shim, and HTTP servers go through the proxy, so ctxray counts each tool's schema. A server the harness refuses, like one with a number in `args` for Cursor CLI, is missing from the run too. A server whose `args` aren't a list starts as you wrote it, without the shim.
+
+### Environment variables for MCP servers
+
+Of your own environment, the harness gets only the variables its MCP entries name in its own syntax: in `url`, `headers`, `env`, `args`, or `command`, and for Codex in `bearer_token_env_var`, `env_http_headers`, and `env_vars`. Gemini CLI also gets them from the `.env` it would find for you, `~/.gemini/.env` and `~/.env` included, and your shell wins. So a server that needs your `GITHUB_TOKEN` loads in the run as it does for you, and the token's value stays out of traces, MCP logs, and reports.
+
+ctxray reads each MCP config the way its harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments alone, Claude Code neither. A file the harness won't load, in the project or in your home, stops the run with a message that names the file and the problem.
 
 ### Your user-level files
 
-By default a run sees none of your user-level files. Set `userScope: "inherit"` on a harness ([Configuration](Configuration)) and ctxray copies them into the run's home. It copies files, never links them, and never copies a settings file, because one could point the harness past ctxray. Your MCP servers always run behind ctxray too.
+By default a run sees none of your user-level files. Set `userScope: "inherit"` on a harness ([Configuration](Configuration)) and ctxray copies them into the run's home. It never copies a settings file, and your MCP servers run behind ctxray too.
 
 | Harness | What comes along |
 |---|---|
@@ -228,11 +228,11 @@ By default a run sees none of your user-level files. Set `userScope: "inherit"` 
 
 ## Provisioning
 
-The harness on your `PATH` is whatever version you last installed. That's fine for a quick look and wrong for CI. ctxray pins exact builds in `ctxray.lock`, installs them into its own cache, and runs them from there.
+The harness on your `PATH` is whatever version you last installed, which CI can't reproduce. ctxray pins exact builds in `ctxray.lock`, installs them into its own cache, and runs them from there.
 
 ### ctxray.lock
 
-The lockfile sits next to your config, or in the current folder when there's no config. A run from a subfolder finds the config, and with it the same lockfile. It's JSON, with harnesses sorted by id. Only `ctxray harness` writes it, and you commit it.
+The lockfile sits next to your config, or in the current folder when there's no config. A run from a subfolder finds the config, and with it the same lockfile. Only `ctxray harness` writes it, and you commit it.
 
 ```jsonc
 {
@@ -278,7 +278,7 @@ Every option is on [Commands](Commands#harness).
 
 ### `source: "system"`
 
-Some teams install harnesses with their own tooling. Set `source: "system"` and ctxray runs the harness it finds on `PATH`:
+If you install harnesses with your own tooling, set `source: "system"`, and ctxray runs the harness it finds on `PATH`:
 
 ```ts
 export default defineConfig({
@@ -286,7 +286,7 @@ export default defineConfig({
 });
 ```
 
-`ctxray harness add claude-code` then records the version on `PATH` (probed with a throwaway home). ctxray doesn't upgrade a system harness: upgrade it on `PATH`, then run `harness add` again. A harness that's neither locked nor `system` also comes from `PATH`.
+`ctxray harness add claude-code` then records the version on `PATH`. ctxray doesn't upgrade a system harness: upgrade it on `PATH`, then run `harness add` again. A harness that's neither locked nor `system` also comes from `PATH`.
 
 ### `--frozen` in CI
 
@@ -309,7 +309,7 @@ Harness builds live in one cache per machine, shared by every project.
 - `CTXRAY_CACHE_DIR` replaces the default folder. A relative path resolves from the folder ctxray starts in, and so do relative entries of `CTXRAY_CACHE_DIRS`.
 - `CTXRAY_CACHE_DIRS` lists several folders, separated by `:` (`;` on Windows). ctxray searches all of them in order, and the first writable one takes new installs. The others are read-only layers, such as a cache on NFS or one baked into a runner image, and ctxray never prunes them.
 
-Inside, each build sits in `harnesses/<harness>/<version>+<platform>+<sha8>/`. Two processes that install at once take turns, and a build appears only after its integrity check passed.
+Inside, each build sits in `harnesses/<harness>/<version>+<platform>+<sha8>/`. Parallel installs wait for each other, and a build appears only after its integrity check passes.
 
 ```sh
 ctxray cache dir                    # the writable folder, for a CI cache step

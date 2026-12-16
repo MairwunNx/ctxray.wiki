@@ -1,14 +1,13 @@
 [Русская версия](CI-Integration-RU)
 
-In CI, ctxray shows on every merge request whether the agents still load the right rules, whether the context grew, and whether a policy broke. This page covers GitHub Actions, GitLab CI, Bitbucket Pipelines, Jenkins, and any other CI that runs a container or a shell script.
-
+In CI, ctxray shows on every merge request whether the agents still load the right rules, whether the context grew, and whether a policy broke.
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-dark.svg"><img alt="Every push runs ctxray test, layers L1 to L5 on the mock model. A pull request replays recorded answers for L6 and L7 and compares the context with the base branch. You record the answers once with a real model and commit them. A weekly job runs L6 against the real model with a budget. Every job writes reports and a job summary." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-light.svg"></picture>
 
 Before you start, commit two files: your config and `ctxray.lock`. The lockfile pins the harness builds CI runs, and without it every test from L4 up fails in CI ([Harnesses](Harnesses#ctxraylock) explains why).
 
 ## Add ctxray to the CI you have
 
-Each piece below goes into a file you already have. Commit `ctxray.lock` with it, and the next push runs the checks.
+Each piece below goes into a file you already have, and the next push runs the checks.
 
 ### A GitHub workflow
 
@@ -79,14 +78,7 @@ The step runs `ctxray test` in ctxray's image, and Bitbucket shows each failed c
 
 ## GitHub Actions
 
-The action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-action) installs ctxray, caches the harnesses `ctxray.lock` pins, and runs `ctxray test`:
-
-```yaml
-- uses: actions/checkout@v7
-- uses: MairwunNx/ctxray-action@v0
-```
-
-The action installs the ctxray of its own version: `@v0.99.2` installs ctxray 0.99.2. A major tag like `@v0` follows the newest release of that major version, and a pre-release never moves it. Pin an exact tag when you want CI to change only on your say, or set `version` to install another ctxray than the action's own.
+The action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-action) installs ctxray, caches the harnesses `ctxray.lock` pins, and runs `ctxray test`. It installs the ctxray of its own version: `@v0.99.2` installs ctxray 0.99.2. A major tag like `@v0` follows the newest release of that major version, and a pre-release never moves it. Pin an exact tag when you want CI to change only on your say, or set `version` to install another ctxray than the action's own.
 
 ### Inputs
 
@@ -100,7 +92,7 @@ The action installs the ctxray of its own version: `@v0.99.2` installs ctxray 0.
 
 The action splits `args` on spaces, so a single argument can't hold a space. Pass such values through the config or an environment variable instead.
 
-The action runs on Linux, macOS, and Windows runners, on x64 and arm64. It installs through `install.sh` (or `install.ps1` on Windows) into the runner's temporary folder and adds it to `PATH`, so later steps can call `ctxray` too.
+The action runs on Linux, macOS, and Windows runners, on x64 and arm64. It adds ctxray to `PATH`, so later steps can call `ctxray` too.
 
 What on this page stays stable across releases: [Versioning](Commands#versioning).
 
@@ -126,7 +118,7 @@ jobs:
           path: .ctxray/report
 ```
 
-In CI, ctxray writes the console output plus JSON, JUnit, Markdown, and HTML reports into `.ctxray/report/`. On GitHub it also appends the Markdown summary to the job's summary page, so you see the result without opening the log. The artifact step keeps the HTML report for anyone who wants the details.
+In CI, ctxray writes the console output plus JSON, JUnit, Markdown, and HTML reports into `.ctxray/report/`. On GitHub it also appends the Markdown summary to the job's summary page. The artifact step keeps the HTML report.
 
 ### What a pull request changes
 
@@ -239,7 +231,7 @@ steps:
 | `fix-args` | none | More arguments for `ctxray fix`, like `--harness codex`. They split on spaces |
 | `token` | `github.token` | The token the action reviews, pushes, and opens pull requests with |
 
-With `fix-ai: true`, an AI harness also takes what needs the meaning of the text, as the `autofix` section of your config sets it up. Put the key in the step's `env` under the name `autofix.apiKeyEnv` gives. The model runs once per job: the same run gives the suggestions, the commit, and the pull request. [Autofix](Autofix#in-ci-with-a-corporate-gateway) has an example with a corporate gateway.
+With `fix-ai: true`, put the key in the step's `env` under the name `autofix.apiKeyEnv` gives. The model runs once per job. [Autofix](Autofix#in-ci-with-a-corporate-gateway) has an example with a corporate gateway.
 
 ## GitLab CI
 
@@ -277,9 +269,9 @@ The job keeps `.ctxray/report/` as an artifact, even when it fails, and the merg
 | `CTXRAY_ARGS` | empty | Extra arguments to `ctxray test`, like `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | The harness cache. GitLab caches only inside the project's folder |
 
-Set them wherever suits you: in the top-level `variables` of your `.gitlab-ci.yml`, in the job that extends `.ctxray`, or in the project's CI/CD settings. A job's variable overrides the template's default.
+Set them in `variables` of your `.gitlab-ci.yml`, in the job that extends `.ctxray`, or in the project's CI/CD settings.
 
-The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. It saves the cache even when a check fails: the harnesses don't change with your findings, and the next run takes them from the cache. Add `.ctxray-cache/` to your `.gitignore` if you don't want `git status` to list it.
+The job caches `.ctxray-cache/` with a key built from `ctxray.lock`, so a new lockfile starts a fresh cache. It saves the cache even when a check fails. Add `.ctxray-cache/` to your `.gitignore` if you don't want `git status` to list it.
 
 ### Merge requests
 
@@ -314,8 +306,7 @@ ctxray-fix:
 - **With `CTXRAY_FIX_AI: "true"`**, an AI harness also takes what needs the meaning of the text, with [`ctxray fix --ai`](Autofix) and the `autofix` section of your config. Put the key in the masked variable `autofix.apiKeyEnv` names. The model runs once per pipeline.
 - **`CTXRAY_FIX_ARGS`** passes more arguments to `ctxray fix`, like `--harness codex`.
 
-The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`. It runs in the same image, which holds the curl and jq the job talks to GitLab's API with.
-
+The job needs merge request pipelines for suggestions: add `merge_request_event` to your `workflow: rules`.
 ### Real models on a schedule
 
 Store the key as a masked CI/CD variable, and let the job run only in scheduled pipelines:
@@ -346,7 +337,7 @@ pipelines:
       - step: *ctxray-fix
 ```
 
-The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in ctxray's image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. Bitbucket starts the image without its entrypoint, so the steps call `ctxray` themselves. A branch under `branches` replaces `default`, so name both steps for the main branch.
+The `ctxray` step runs `ctxray test $CTXRAY_ARGS` in ctxray's image, caches the harnesses with a key built from `ctxray.lock`, and keeps `.ctxray/report/` as an artifact. It copies `junit.xml` into `test-results/`, where Bitbucket finds it for its test view. A branch under `branches` replaces `default`, so name both steps for the main branch.
 
 Bitbucket saves the cache only after a step that passed, and never overwrites one: the first green run fills it, and a new `ctxray.lock` gives it a new key. Until then each run downloads the harnesses again.
 
@@ -405,7 +396,7 @@ The `--ci` flag does all of this on any machine, `--frozen` included. Pass it wh
 
 ## Caching harnesses
 
-The harnesses are the slow part of a cold run: Claude Code, Codex, and the others weigh hundreds of megabytes together. ctxray installs the builds `ctxray.lock` pins into its cache on first use and takes them from there afterwards. `ctxray cache dir` prints the folder, which is exactly what a CI cache step needs:
+The harnesses weigh hundreds of megabytes together, so a cold run spends most of its time downloading them. Cache the folder `ctxray cache dir` prints:
 
 ```yaml
 - id: harness-cache
@@ -417,7 +408,7 @@ The harnesses are the slow part of a cold run: Claude Code, Codex, and the other
 - run: ctxray harness install
 ```
 
-The action does exactly this when `cache` is `true`. `ctxray harness install` as its own step is optional: `ctxray test` installs on first use too, but a separate step shows the download apart from the tests. [Harnesses](Harnesses#the-cache) covers the cache folders and `CTXRAY_CACHE_DIRS`.
+The action does exactly this when `cache` is `true`. The separate `ctxray harness install` step is optional: it shows the download apart from the tests. [Harnesses](Harnesses#the-cache) covers the cache folders and `CTXRAY_CACHE_DIRS`.
 
 ## A prebuilt image with the harnesses
 
@@ -429,7 +420,7 @@ docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 
 The file starts from `ghcr.io/mairwunnx/ctxray:<version>`, copies `ctxray.config.ts` and `ctxray.lock`, and runs `ctxray harness install --frozen` into `/opt/ctxray/harnesses`, which it names in `CTXRAY_CACHE_DIRS`. If your config is a `.jsonc` file or extends other files, change the `COPY` line to match. The harnesses come from your registry under your licences: ctxray's own images never carry them.
 
-**Pin the image by digest.** A release never pushes its version tag again, so `<version>` always names one image. To hold your build to exactly that image, look up its digest and add it to the `FROM` line:
+**Pin the image by digest** to hold your build to exactly one image. Look up the digest and add it to the `FROM` line:
 
 ```sh
 docker buildx imagetools inspect ghcr.io/mairwunnx/ctxray:<version>
@@ -458,7 +449,7 @@ Rebuild the image whenever `ctxray.lock` changes. Then point CI at it: `CTXRAY_I
 
 ## Exit codes
 
-Scripts and pipelines can branch on ctxray's exit codes, which stay the same across releases. [Commands](Commands#exit-codes) lists them.
+ctxray's exit codes stay the same across releases. [Commands](Commands#exit-codes) lists them.
 
 ## L4 and up need a sandbox
 

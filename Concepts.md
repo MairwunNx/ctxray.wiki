@@ -1,7 +1,5 @@
 [Русская версия](Concepts-RU)
 
-Every command and test uses the ideas on this page: the Loadout, activation, the harness, tokens and ≈, and the model backends.
-
 ## The Loadout
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-dark.svg"><img alt="Your project’s files go through the harness, which adds its own system prompt and tools, and the result is the model’s context: system prompt, built-in tools, rules, skills, MCP servers and tools, commands." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-light.svg"></picture>
@@ -27,7 +25,7 @@ A Loadout depends on where the agent starts and which files it works with. That'
 
 ## Activation
 
-Every rule and skill has one of four activation kinds. The same vocabulary covers every harness: Cursor's `alwaysApply`, `globs`, and `description`, Claude Code's `paths`, nested `CLAUDE.md` files, and the rest all map onto it.
+Every rule and skill has one of four activation kinds, the same for every harness. Cursor's `alwaysApply`, `globs`, and `description`, Claude Code's `paths`, and nested `CLAUDE.md` files all map onto them.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-dark.svg"><img alt="always loads in every session of its zone, path when the agent works with matching files, intent when the model picks it by description, manual only when you name it. The harness decides always and path, the model decides intent, and you decide manual." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-light.svg"></picture>
 
@@ -63,7 +61,7 @@ Without a `harnesses` key in the config, ctxray tests all five.
 
 ### Why one repository gives different harnesses different instructions
 
-Each harness reads its own files. Claude Code reads `CLAUDE.md` and `.claude/rules`. Codex reads `AGENTS.md`. Gemini CLI reads `GEMINI.md`, or the names its settings give. A rule you wrote in `.claude/rules/payments.md` never reaches Codex, and a teammate who works in Codex never sees it.
+Each harness reads its own files. Claude Code reads `CLAUDE.md` and `.claude/rules`. Codex reads `AGENTS.md`. Gemini CLI reads `GEMINI.md`, or the names its settings give. A rule you wrote in `.claude/rules/payments.md` never reaches Codex.
 
 ctxray catches this at L1 with the `harness-differences` warning. For every file one harness reads and another doesn't, it checks whether the other harness still gets the same text: through a copy, a symlink, an import, or the same words in a file it does read. When it doesn't, you see:
 
@@ -77,17 +75,17 @@ Commands and subagents belong to each harness, so they never count as a differen
 
 ## Tokens
 
-Every Loadout says how many tokens each piece costs, and how it counted them. A count made on your machine is an estimate. ctxray always marks it with ≈ and never shows it as exact, in the terminal, the HTML report, or the Markdown summary.
+Every Loadout says how many tokens each piece costs, and how it counted them. A count made on your machine is an estimate, and every report marks it with ≈.
 
 The tokenizer depends on the harness and the model family behind it:
 
 | Harness | How ctxray counts | Method in the output |
 |---|---|---|
-| Claude Code | o200k, scaled by factors measured against Claude's own count, per kind of text: prose, code, JSON, non-Latin text, metadata | `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| Claude Code | o200k, scaled by factors measured against Claude's own count for each kind of text | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | Gemini CLI | the Gemma vocabulary, which ctxray carries inside. o200k if it can't load | `local:gemma4` |
 | Codex, OpenCode, Cursor | o200k, the tokenizer of OpenAI's current models | `local:o200k_base` |
 
-Claude's factors sit between about 1.54 and 1.68: Claude counts more tokens than o200k for the same text. `ctxray calibrate` measures them again with your key, see [Commands](Commands).
+`ctxray calibrate` measures Claude's factors again with your key, see [Commands](Commands).
 
 For exact numbers, let the provider count. Set `exactTokens: true` in the config or `CTXRAY_EXACT_TOKENS=1`, and every captured Loadout is counted by the provider's own endpoint, through your upstream and your key:
 
@@ -97,9 +95,9 @@ For exact numbers, let the provider count. Set `exactTokens: true` in the config
 | OpenAI | `/v1/responses/input_tokens` | `provider:openai.input_tokens` |
 | Gemini | `/v1beta/models/<model>:countTokens` | `provider:gemini.countTokens` |
 
-Exact counts lose the ≈ and add `framing`: the tokens no component owns, like the conversation and the tool-use preamble. ctxray caches them in `tokens.db` in its cache folder, so the same text is never counted twice. Chat Completions has no count endpoint, so Cursor CLI and OpenCode's default provider stay estimates. An offline run never asks for exact counts. [Configuration](Configuration) and [Enterprise](Enterprise) cover the upstream and the keys.
+Exact counts lose the ≈ and add `framing`: the tokens no component owns, like the conversation and the tool-use preamble. ctxray caches the counts in `tokens.db` in its cache folder. Chat Completions has no count endpoint, so Cursor CLI and OpenCode's default provider stay estimates. An offline run never asks for exact counts. [Configuration](Configuration) and [Enterprise](Enterprise) cover the upstream and the keys.
 
-A deferred MCP server gets two exact numbers. The request names its tools only, and their schemas load once the model asks for them: `byMcpServer` holds what the server costs then, as a local count does, and `byMcpServerListed` what it costs in the request itself. Only the second adds to the `mcp` row and the total. For Codex, ctxray counts the schemas Codex itself sends on L4's probe.
+A deferred MCP server gets two exact numbers. The request names its tools only, and their schemas load once the model asks for them: `byMcpServer` holds what the server costs then, as a local count does, and `byMcpServerListed` what it costs in the request itself. Only the second adds to the `mcp` row and the total.
 
 Reading files can't tell what the system prompt, the built-in tools, or the MCP tool schemas cost. `inspect` shows them as “after a run”: ctxray counts them once it launches the harness, from L4 up.
 

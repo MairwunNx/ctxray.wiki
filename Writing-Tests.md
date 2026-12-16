@@ -1,6 +1,6 @@
 [Русская версия](Writing-Tests-RU)
 
-A ctxray test states what your agent should have in context and checks it on every harness you use. You write it once, and ctxray runs it against Claude Code, Codex, and the rest, one cell per harness. This page starts with a single rule check and grows it into a test that asks a real model a hundred prompts. The [reference](#reference) at the end lists every function, option, and matcher.
+A ctxray test states what your agent should have in context and checks it on every harness you use. You write it once, and ctxray runs it against Claude Code, Codex, and the rest, one cell per harness. The [reference](#reference) at the end lists every function, option, and matcher.
 
 Each kind of test checks one layer of [the Loadout Stack](The-Loadout-Stack), from white box to black box: `test.resolve` checks L3, `test.assemble` L4, `test.wire` L5, `test.activate` L6, and `test.scenario` L7. L1 Lint and L2 Policy need no tests: ctxray runs them on every `ctxray test`, as [Policies](Policies) explains.
 
@@ -26,7 +26,7 @@ When the installed package and the `ctxray` executable differ in version, the ru
 
 ## Your first test: L3
 
-L3 predicts what a harness loads from the project's files alone. It launches nothing and answers in milliseconds. The test below comes from ctxray's own fixtures: payment rules must load when the agent works on payment code.
+L3 predicts what a harness loads from the project's files alone. It launches nothing and answers in milliseconds. The test below checks that payment rules load when the agent works on payment code.
 
 ```ts
 import { expect, rule, suite, test } from "@mairwunnx/ctxray";
@@ -43,7 +43,7 @@ suite("payments", { fixture: "../payments" }, () => {
 
 `suite` groups tests under a name. Its `fixture` names the project the tests look at, relative to the test file. Without it, the tests look at the repository itself, and nested suites inherit their parent's fixture.
 
-`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. A string stands for `files`. A list of files is one read of them all. A glob is every file it matches, each checked on its own, so `expect(await resolve("app/**/payments/**")).loads(…)` names the files where a rule doesn't load. `except` leaves files out of a glob. By default every matching file gets checked. `sample` checks only that many, spread evenly. A glob that matches nothing fails the test. It returns the loadout the harness would build, and `expect(loadout).loads(…)` checks what's in it, as [the next section](#what-a-test-asks-loads-lists-tokens) explains. The loadout also holds its lists: `rules`, `skills.listed`, `skills.loaded`, `mcp.servers`, and `commands`. Every list finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
+`resolve()` takes the folder the agent starts in (`cwd`) and the files it works with (`files`), both relative to the project root. A string stands for `files`. A list of files is one read of them all. A glob is every file it matches, each checked on its own, so `expect(await resolve("app/**/payments/**")).loads(…)` names the files where a rule doesn't load. `except` leaves files out of a glob, and `sample` checks only that many of the rest, spread evenly. A glob that matches nothing fails the test. `resolve()` returns the loadout the harness would build, and [the next section](#what-a-test-asks-loads-lists-tokens) shows what a test asks it. Each of its lists, such as `rules` or `skills.listed`, finds an entry by path or name: `loadout.rules.get(".claude/rules/payments.md")` returns the rule with its `activation`, `reason`, and `tokens`. An id the list doesn't hold fails the test and names what the list does hold.
 
 Codex has no rules that load by path, so `requires: ["pathRules"]` skips it instead of failing it. Run the layer:
 
@@ -121,9 +121,7 @@ The loadout comes from `resolve()` on L3, `assemble()` on L4, and `session.next(
 
 `ctxray types` writes `ctxray-env.d.ts` with the rules, skills, and MCP servers of your project and its fixtures. With the file in place, `rule()`, `skill()`, and `mcp()` take only those names, and a typo like `skill("refund")` doesn't compile. Commit the file, run the command again after you add a rule or a skill, and `ctxray types --check` in CI fails when it's out of date. A plain string stays a string: it may be a glob.
 
-`tokens()` takes the same x and adds the parts of the context: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"`, and `"tools"`. A list or a set gives the sum. L3 knows no system prompt, built-in tools, or MCP schemas, so on L3 `tokens()` counts rules, skills, and commands, and `tokens(mcp("jira"))` asks for a loadout of L4 or L5. `tokens.exact` is `true` only when the provider counted the tokens.
-
-Each example below says what it checks and when you need it.
+`tokens()` takes the same x and adds the parts of the context: `tokens("system")`, `"rules"`, `"skills"`, `"mcp"`, `"commands"`, and `"tools"`. A list or a set gives the sum. L3 knows no system prompt, built-in tools, or MCP schemas, so on L3 `tokens()` counts rules, skills, and commands, and `tokens(mcp("jira"))` asks for a loadout of L4 or L5.
 
 ```ts
 // L3 – the payments rule loads for a payments file, the web rule doesn't.
@@ -241,11 +239,11 @@ An L3 snapshot keeps each rule with its activation, reason, and tokens, each ski
      Changed  tokens › rules  115 → 132
 ```
 
-An L4 or L5 snapshot keeps names only: system prompt sections, rules, skills, MCP servers with their tools, and commands. Captured token counts move with the date and the paths in the request, the names don't. OpenCode lists one of several skills with the same name, and chance picks which. For such a skill the snapshot keeps every copy, so another pick still matches, and a path outside them doesn't.
+An L4 or L5 snapshot keeps names only: system prompt sections, rules, skills, MCP servers with their tools, and commands. Captured token counts move with the date and the paths in the request, the names don't. When several skills share a name, OpenCode lists a random one, so the snapshot keeps every copy and matches any pick.
 
 ## L4: the context a session starts with
 
-L4 launches the real harness against ctxray's mock model and takes its first request. You see what L3 can't: the system prompt, the built-in tools, and the MCP tool schemas. The mock model costs nothing and answers the same way every time. The harness has to be on your `PATH` or pinned in `ctxray.lock`, as [Harnesses](Harnesses) describes.
+L4 launches the real harness against ctxray's mock model and takes its first request. You see what L3 can't: the system prompt, the built-in tools, and the MCP tool schemas. The harness has to be on your `PATH` or pinned in `ctxray.lock`, as [Harnesses](Harnesses) describes.
 
 ```ts
 test.assemble("context budget", async ({ assemble }) => {
@@ -310,7 +308,7 @@ test.resolve.each([
 
 ### Sets: rules() and skills()
 
-A list of rule paths goes stale the day someone adds a rule. `rules()` selects rules and instruction files by what they are instead, and `skills()` does the same for skills:
+`rules()` selects rules and instruction files by owner, folder, or activation, so the selection doesn't go stale when someone adds a rule. `skills()` does the same for skills:
 
 | Field | Picks |
 |---|---|
@@ -319,7 +317,7 @@ A list of rule paths goes stale the day someone adds a rule. `rules()` selects r
 | `activation` | `always`, `path`, `intent`, or `manual`, or a list of them |
 | `except` | Leaves out a path, a skill's name, or a glob, or a list of them: `skills({ except: "refunds" })` |
 
-`.where()` narrows a selection further. The selection resolves inside each test, because which rules exist depends on the harness. A selection that matches nothing fails the test: a typo in a selector would otherwise pass as a test that checks nothing.
+`.where()` narrows a selection further. Each test resolves the selection for its own harness, and a selection that matches nothing fails the test.
 
 ```ts
 const payments = rules({ owner: "@acme/payments" });
@@ -352,7 +350,7 @@ test.assemble("always rules present in payments zone", async ({ assemble }) => {
 
 ## L6: does the model pick the skill?
 
-A skill loads when the model decides it fits the prompt. Only a model that answers by itself can tell whether it does, so L6 runs the prompt several times and counts:
+A skill loads when the model decides it fits the prompt. L6 gives the model the prompt several times and counts the runs where the skill loads:
 
 ```ts
 test.activate(
@@ -438,7 +436,7 @@ suite("payments rules", { fixture: "../payments" }, () => {
 });
 ```
 
-Writing a hundred prompts by hand is slow. `ctxray gen-prompts` asks a model to write them from the description of each skill and each rule the model picks by description:
+`ctxray gen-prompts` asks a model to write them from the description of each skill and each rule the model picks by description:
 
 ```sh
 ctxray gen-prompts --from-descriptions --out tests/prompts/intents.json
@@ -501,13 +499,13 @@ ctxray test --backend replay
 
 A replay runs the harness for real and answers each turn from the tape. When the harness goes another way than it did while recording, the run fails with a cassette miss, which usually means the harness or your files changed. Record again with `--backend real --record`.
 
-A recording also keeps a fingerprint of the files the harness can load: rules and their imports, each skill's whole folder, commands, and MCP configs. When one of them changes, the test fails before the harness starts and names the files, so a cassette never passes on answers to an older text. A cassette without a fingerprint still plays, and the run's summary counts it.
+A recording also keeps a fingerprint of the files the harness can load: rules and their imports, each skill's whole folder, commands, and MCP configs. When one of them changes, the test fails before the harness starts and names the files. A cassette without a fingerprint still plays, and the run's summary counts it.
 
 A real run reads the provider key from `CTXRAY_UPSTREAM_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`, and stops spending at the budget. [Configuration](Configuration) covers `upstream`, `budget`, `prices`, and named backends, and [Enterprise](Enterprise) covers gateways.
 
 ## Declarative tests
 
-Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tests as data, and ctxray turns each into the same test the DSL registers:
+Simple checks don't need TypeScript. A `*.ctxray.jsonc` file holds suites of tests as data, and each one runs like the same test written in TypeScript:
 
 ```jsonc
 {
@@ -608,7 +606,7 @@ What on this page stays stable across releases: [Versioning](Commands#versioning
 | `test.activate` | L6 | black | `runs` | 300 s per sample |
 | `test.scenario` | L7 | black | `run` | 300 s per sample |
 
-Every body also gets `harness` and, under `.each`, the item's fields or `rule`.
+Every body also gets `harness` and, under `.each`, the item's fields, `rule`, or `skill`.
 
 ### TestOptions
 
@@ -645,7 +643,7 @@ L6 and L7 need at least one of `prompt`, `positive`, `negative`, and `routes`.
 | `tokens(mcp(…))`, `tokens.framing` | | ✓ |
 | `added`, `predicted`, `raw` | | L5 |
 
-Every list is an array with `.get(id)`, which finds an entry by path or name. A rule has `path`, `activation`, `reason`, and `tokens`. A skill has `name`, `path`, `builtin`, and `tokens`. L3 doesn't know the system prompt, the tools, or the MCP schemas, so its `tokens()` counts only rules, skills, and commands. ctxray's own plugin stays out of every captured list.
+Every list is an array with `.get(id)`, which finds an entry by path or name. A rule has `path`, `activation`, `reason`, and `tokens`. A skill has `name`, `path`, `builtin`, and `tokens`. ctxray's own plugin stays out of every captured list.
 
 ### Session (L5)
 

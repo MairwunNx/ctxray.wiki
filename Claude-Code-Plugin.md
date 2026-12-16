@@ -47,7 +47,7 @@ The pane has four tabs, and keys 1–4 switch them while the pane has the focus.
 
 <img alt="The Files tab: CLAUDE.md 104 tokens, docs/payments.md and docs/style.md under it, each imported by CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files.png">
 
-Claude Code counts every number here itself, the same way `/context` does, so they are exact for this session and model. ctxray's own counts elsewhere carry ≈. The row and the pane need Claude Code 2.1.286 or newer. An older version skips them and keeps the rest of the plugin. They speak English and Russian and pick the language like the CLI: `CTXRAY_LANG`, then `LC_ALL`, `LC_MESSAGES`, and `LANG`.
+Claude Code counts every number here itself, the same way `/context` does, so they are exact for this session and model. The row and the pane need Claude Code 2.1.286 or newer. An older version skips them and keeps the rest of the plugin. They speak English and Russian and pick the language like the CLI: `CTXRAY_LANG`, then `LC_ALL`, `LC_MESSAGES`, and `LANG`.
 
 ### `/ctxray`
 
@@ -55,11 +55,9 @@ Claude Code counts every number here itself, the same way `/context` does, so th
 
 <img alt="/ctxray in Claude Code: about 34k tokens in the context, 27k of them built-in tools, CLAUDE.md with two imports under 400, 13 built-in skills folded into one line." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray.png">
 
-The plugin's own skills and MCP server are listed apart and left out of the totals, so ctxray doesn't count itself in what it measures. Local counts carry ≈, as everywhere in ctxray.
+The plugin's own skills and MCP server are listed apart and left out of the totals. The skills that ship with Claude Code share one line with their total.
 
-`/ctxray` reads the requests Claude Code writes into the session's transcript. It needs Claude Code 2.1.311 or newer: an older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
-
-The skills that ship with Claude Code share one line: you can't change them, only their total matters.
+`/ctxray` needs Claude Code 2.1.311 or newer: an older version may not write the requests into the transcript, and `/ctxray` then says so. Before the session's first request, `/ctxray` asks you to ask something first.
 
 ### `/ctxray-test`
 
@@ -110,18 +108,18 @@ Each call runs ctxray in the project folder Claude Code works in, without colour
 
 ## Skills in other harnesses
 
-Two of the plugin's skills work in any harness that reads Agent Skills: `write-tests` and `ctxray-test`. GitHub CLI 2.90.0 or newer installs them with `gh skill`, a preview command that may still change:
+Two of the plugin's skills work in any harness that reads Agent Skills: `write-tests` and `ctxray-test`. GitHub CLI 2.90.0 or newer installs them with `gh skill`:
 
 ```sh
 gh skill install MairwunNx/ctxray packages/claude-plugin/skills/write-tests --agent codex
 gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --agent codex
 ```
 
-`--agent` takes `codex`, `gemini-cli`, `opencode`, or `cursor`. In a project all four read `.agents/skills`, so one install serves them all. Commit the folder, and your team and CI get the same skills: until then, L1 reports them as [`not-shared`](Lint-Rules#not-shared). gh takes the latest ctxray release and writes where it came from into each `SKILL.md` as `metadata.github-*`. `gh skill update --all` brings the skills to a newer release.
+`--agent` takes `codex`, `gemini-cli`, `opencode`, or `cursor`. In a project all four read `.agents/skills`, so one install serves them all. Commit the folder, and your team and CI get the same skills: until then, L1 reports them as [`not-shared`](Lint-Rules#not-shared). `gh skill update --all` brings the skills to a newer release.
 
 Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the way your harness calls a skill by name and add the flags for `ctxray test` in the same message.
 
-The `ctxray` skill behind `/ctxray` stays with the plugin. It needs the session's ID and the plugin's folder, and only Claude Code gives them, as `CLAUDE_SESSION_ID` and `CLAUDE_PLUGIN_ROOT`.
+The `ctxray` skill behind `/ctxray` works only in Claude Code.
 
 The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)). Codex can install this plugin from the marketplace too, but there its MCP server still looks at Claude Code, so connect ctxray with `ctxray mcp add codex` instead.
 

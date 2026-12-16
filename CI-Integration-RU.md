@@ -1,14 +1,13 @@
 [English version](CI-Integration)
 
-В CI ctxray показывает на каждом merge request, грузят ли ИИ-харнессы нужные правила, не вырос ли контекст и не нарушена ли политика. Здесь описаны GitHub Actions, GitLab CI, Bitbucket Pipelines, Jenkins и любой другой CI, который умеет запускать контейнер или shell-скрипт.
-
+В CI ctxray показывает на каждом merge request, грузят ли ИИ-харнессы нужные правила, не вырос ли контекст и не нарушена ли политика.
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-dark.svg"><img alt="Каждый push запускает ctxray test, слои L1–L5 на mock-модели. Pull request проигрывает записанные ответы для L6 и L7 и сравнивает контекст с базовой веткой. Ответы записываются один раз на настоящей модели и коммитятся. Еженедельная задача гоняет L6 на настоящей модели с бюджетом. Каждая задача пишет отчёты и сводку." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/ci-flow-ru-light.svg"></picture>
 
 Перед началом закоммитьте два файла: конфиг и `ctxray.lock`. Lock-файл закрепляет сборки харнессов, которые запускает CI, и без него в CI падает каждый тест начиная с L4 (почему — на странице [Harnesses](Harnesses-RU#ctxraylock)).
 
 ## ctxray в вашем CI
 
-Каждый кусок ниже вставляется в файл, который у вас уже есть. Закоммитьте вместе с ним `ctxray.lock`, и следующий push запустит проверки.
+Каждый кусок ниже вставляется в файл, который у вас уже есть, и следующий push запустит проверки.
 
 ### Свой workflow GitHub
 
@@ -79,14 +78,7 @@ Stage ставит ctxray на агент, проверяет слои L1–L3, 
 
 ## GitHub Actions
 
-Action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-action) ставит ctxray, кеширует харнессы из `ctxray.lock` и запускает `ctxray test`:
-
-```yaml
-- uses: actions/checkout@v7
-- uses: MairwunNx/ctxray-action@v0
-```
-
-Action ставит ctxray своей же версии: `@v0.99.2` ставит ctxray 0.99.2. Мажорный тег, например `@v0`, следует за новейшим релизом этой мажорной версии, а пре-релиз его не двигает. Закрепите точный тег, если CI должен меняться только по вашему решению, или задайте `version`, чтобы поставить другой ctxray.
+Action [`MairwunNx/ctxray-action`](https://github.com/MairwunNx/ctxray-action) ставит ctxray, кеширует харнессы из `ctxray.lock` и запускает `ctxray test`. Он ставит ctxray своей же версии: `@v0.99.2` ставит ctxray 0.99.2. Мажорный тег, например `@v0`, следует за новейшим релизом этой мажорной версии, а пре-релиз его не двигает. Закрепите точный тег, если CI должен меняться только по вашему решению, или задайте `version`, чтобы поставить другой ctxray.
 
 ### Входные параметры
 
@@ -100,7 +92,7 @@ Action ставит ctxray своей же версии: `@v0.99.2` ставит
 
 Action делит `args` по пробелам, поэтому один аргумент не может содержать пробел. Такие значения передавайте через конфиг или переменную окружения.
 
-Action работает на раннерах Linux, macOS и Windows, x64 и arm64. Он ставит ctxray через `install.sh` (на Windows — `install.ps1`) во временную папку раннера и добавляет её в `PATH`, так что следующие шаги тоже могут вызывать `ctxray`.
+Action работает на раннерах Linux, macOS и Windows, x64 и arm64. Он добавляет ctxray в `PATH`, так что следующие шаги тоже могут вызывать `ctxray`.
 
 Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).
 
@@ -126,7 +118,7 @@ jobs:
           path: .ctxray/report
 ```
 
-В CI ctxray пишет вывод в консоль и отчёты JSON, JUnit, Markdown и HTML в `.ctxray/report/`. На GitHub он ещё и дописывает сводку в Markdown на страницу итогов job, так что результат видно без лога. Шаг с артефактом сохраняет HTML-отчёт для тех, кому нужны подробности.
+В CI ctxray пишет вывод в консоль и отчёты JSON, JUnit, Markdown и HTML в `.ctxray/report/`. На GitHub он ещё и дописывает сводку в Markdown на страницу итогов job. Шаг с артефактом сохраняет HTML-отчёт.
 
 ### Что меняет pull request
 
@@ -239,7 +231,7 @@ steps:
 | `fix-args` | нет | Ещё аргументы для `ctxray fix`, например `--harness codex`. Делятся по пробелам |
 | `token` | `github.token` | Токен, которым action пишет ревью, пушит и открывает pull request |
 
-С `fix-ai: true` ИИ-харнесс берёт и то, где нужен смысл текста, как настроено в разделе `autofix` вашего конфига. Положите ключ в `env` шага под именем, которое задаёт `autofix.apiKeyEnv`. Модель запускается один раз за задачу: из одного прогона получаются и suggestions, и коммит, и pull request. Пример с корпоративным шлюзом — на странице [Autofix](Autofix-RU#в-ci-с-корпоративным-шлюзом).
+С `fix-ai: true` положите ключ в `env` шага под именем, которое задаёт `autofix.apiKeyEnv`. Модель запускается один раз за задачу. Пример с корпоративным шлюзом — на странице [Autofix](Autofix-RU#в-ci-с-корпоративным-шлюзом).
 
 ## GitLab CI
 
@@ -277,9 +269,9 @@ Job сохраняет `.ctxray/report/` как артефакт, даже ес�
 | `CTXRAY_ARGS` | пусто | Дополнительные аргументы `ctxray test`, например `--layer L1-L3` |
 | `CTXRAY_CACHE_DIR` | `$CI_PROJECT_DIR/.ctxray-cache` | Кеш харнессов. GitLab кеширует только внутри папки проекта |
 
-Задавайте их где удобно: в верхнем `variables` своего `.gitlab-ci.yml`, в job, который наследует `.ctxray`, или в настройках CI/CD проекта. Переменная job перекрывает значение шаблона по умолчанию.
+Задавайте их в `variables` своего `.gitlab-ci.yml`, в job, который наследует `.ctxray`, или в настройках CI/CD проекта.
 
-Job кеширует `.ctxray-cache/` с ключом от `ctxray.lock`, так что новый lock-файл начинает новый кеш. Кеш сохраняется, даже когда проверка упала: харнессы от ваших находок не меняются, и следующий запуск возьмёт их из кеша. Добавьте `.ctxray-cache/` в `.gitignore`, если не хотите видеть его в `git status`.
+Job кеширует `.ctxray-cache/` с ключом от `ctxray.lock`, так что новый lock-файл начинает новый кеш. Кеш сохраняется, даже когда проверка упала. Добавьте `.ctxray-cache/` в `.gitignore`, если не хотите видеть его в `git status`.
 
 ### Merge request
 
@@ -314,8 +306,7 @@ ctxray-fix:
 - **С `CTXRAY_FIX_AI: "true"`** ИИ-харнесс берёт и то, где нужен смысл текста, через [`ctxray fix --ai`](Autofix-RU) и раздел `autofix` вашего конфига. Положите ключ в маскированную переменную, которую называет `autofix.apiKeyEnv`. Модель запускается один раз за пайплайн.
 - **`CTXRAY_FIX_ARGS`** передаёт `ctxray fix` ещё аргументы, например `--harness codex`.
 
-Для suggestions задаче нужны пайплайны merge request: добавьте `merge_request_event` в `workflow: rules`. Задача работает в том же образе, где есть curl и jq, через них она обращается к API GitLab.
-
+Для suggestions задаче нужны пайплайны merge request: добавьте `merge_request_event` в `workflow: rules`.
 ### Настоящие модели по расписанию
 
 Сохраните ключ как masked-переменную CI/CD, а job пусть идёт только в пайплайнах по расписанию:
@@ -346,7 +337,7 @@ pipelines:
       - step: *ctxray-fix
 ```
 
-Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе ctxray, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Bitbucket запускает образ без его entrypoint, поэтому шаги сами вызывают `ctxray`. Ветка из `branches` заменяет `default`, поэтому для основной ветки назовите оба шага.
+Шаг `ctxray` запускает `ctxray test $CTXRAY_ARGS` в образе ctxray, кеширует харнессы с ключом от `ctxray.lock` и сохраняет `.ctxray/report/` как артефакт. `junit.xml` он копирует в `test-results/`, где его находит просмотр тестов Bitbucket. Ветка из `branches` заменяет `default`, поэтому для основной ветки назовите оба шага.
 
 Кеш Bitbucket сохраняет только после прошедшего шага и никогда не перезаписывает: его заполняет первый зелёный прогон, а новый `ctxray.lock` даёт ему новый ключ. До тех пор каждый прогон скачивает харнессы заново.
 
@@ -405,7 +396,7 @@ ctxray считает запуск запуском в CI, когда `CI`, `GIT
 
 ## Кеш харнессов
 
-Харнессы — самая медленная часть холодного запуска: Claude Code, Codex и остальные вместе весят сотни мегабайт. ctxray ставит закреплённые в `ctxray.lock` сборки в свой кеш при первом использовании и дальше берёт их оттуда. `ctxray cache dir` печатает папку — ровно то, что нужно шагу кеша в CI:
+Харнессы вместе весят сотни мегабайт, и холодный запуск почти всё время их скачивает. Кешируйте папку, которую печатает `ctxray cache dir`:
 
 ```yaml
 - id: harness-cache
@@ -417,7 +408,7 @@ ctxray считает запуск запуском в CI, когда `CI`, `GIT
 - run: ctxray harness install
 ```
 
-Action делает именно это, когда `cache` равен `true`. Отдельный шаг `ctxray harness install` необязателен: `ctxray test` тоже ставит харнессы при первом использовании, но так загрузка видна отдельно от тестов. Папки кеша и `CTXRAY_CACHE_DIRS` описаны на странице [Harnesses](Harnesses-RU#кеш).
+Action делает именно это, когда `cache` равен `true`. Отдельный шаг `ctxray harness install` необязателен: с ним загрузка видна отдельно от тестов. Папки кеша и `CTXRAY_CACHE_DIRS` описаны на странице [Harnesses](Harnesses-RU#кеш).
 
 ## Готовый образ с харнессами
 
@@ -429,7 +420,7 @@ docker build -f harnesses.Dockerfile -t registry.example.com/ci/ctxray .
 
 Файл начинается с `ghcr.io/mairwunnx/ctxray:<version>`, копирует `ctxray.config.ts` и `ctxray.lock` и запускает `ctxray harness install --frozen` в `/opt/ctxray/harnesses`, которую указывает в `CTXRAY_CACHE_DIRS`. Если ваш конфиг — файл `.jsonc` или расширяет другие файлы, поправьте строку `COPY`. Харнессы приходят из вашего реестра по вашим лицензиям: собственные образы ctxray их никогда не содержат.
 
-**Закрепите образ по digest.** Релиз никогда не публикует тег своей версии повторно, поэтому `<version>` всегда означает один и тот же образ. Чтобы ваша сборка брала ровно его, узнайте digest и допишите его в строку `FROM`:
+**Закрепите образ по digest**, чтобы ваша сборка брала ровно один образ. Узнайте digest и допишите его в строку `FROM`:
 
 ```sh
 docker buildx imagetools inspect ghcr.io/mairwunnx/ctxray:<version>
@@ -458,7 +449,7 @@ RUN npm install -g bun
 
 ## Коды выхода
 
-Скрипты и пайплайны могут ветвиться по кодам выхода ctxray, и от релиза к релизу они не меняются. Список — на странице [Commands](Commands-RU#коды-выхода).
+Коды выхода ctxray от релиза к релизу не меняются. Список — на странице [Commands](Commands-RU#коды-выхода).
 
 ## L4 и выше нужна песочница
 

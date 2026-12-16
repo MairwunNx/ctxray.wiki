@@ -35,7 +35,7 @@ A test that needs capture skips a harness without it as unsupported, and the rep
 | System prompt and built-in tools | ✗ | ✓ | ✓ |
 | Tokens | local estimate of the files | local estimate, or exact from the provider | local estimate |
 
-Static mode is fast and free, but it only knows your files. It can't see the harness's own system prompt, its built-in tools, or the tools an MCP server offers, so their tokens are unknown, not zero. That's why `inspect` prints “after a run” for them. Capture fills the gap: its numbers are the real request.
+Static mode is fast and free, but it only knows your files. The tokens of the system prompt, the built-in tools, and the MCP tools stay unknown until a capture records the real request.
 
 ## static: reading files
 
@@ -47,14 +47,14 @@ From L4 up, ctxray launches the real harness and records what it sends. It never
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-dark.svg"><img alt="ctxray copies the project, marks each file with a canary, and gives each session its own folder. The harness runs in a sandbox: its model requests go to ctxray’s proxy, MCP servers sit behind ctxray’s shim, and every other connection hits the egress guard. The redacted trace is cut into segments, which become the Loadout your test checks." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/capture-pipeline-light.svg"></picture>
 
-- **A copy of the project.** ctxray copies the repository into a temporary folder with `git clone --shared` and lays your uncommitted changes over it, gitignored instruction files like `CLAUDE.local.md` included. Each session then gets its own copy-on-write clone of that copy.
+- **A copy of the project.** ctxray copies the repository into a temporary folder with `git clone --shared` and lays your uncommitted changes over it, gitignored instruction files like `CLAUDE.local.md` included.
 - **Canaries.** In the copy, ctxray appends a marker like `⟦ctx:CLAUDE.md⟧` to every instruction, skill, and command file. When the marker comes back in a request, ctxray knows that file reached the model, and its provenance says `canary`. Your own files never get one.
 - **An isolated HOME.** The harness runs with a fresh `HOME`, temp folder, and XDG folders inside the run. Your `~/.claude`, `~/.codex`, `~/.gemini`, `~/.config/opencode`, and `~/.cursor` stay out of reach. On macOS a stub `security` command keeps the harness out of your keychain.
 - **The model proxy.** ctxray points the harness at a local proxy as its model provider, with a dummy key. The proxy answers with the [backend](Concepts#model-backends) you picked and records every exchange, redacted. MCP servers are routed through ctxray as well, so it hears each server's `tools/list` and counts every tool.
 - **The egress guard.** Every other connection goes to a proxy that refuses it and remembers the host. If the harness tries to reach anything past ctxray, the test fails and names the host.
-- **The sandbox.** On macOS, ctxray runs the harness under `sandbox-exec`, which forbids writes outside the run's folder. Codex sandboxes itself, and macOS refuses a sandbox inside a sandbox, so Codex runs without it. On other systems the CI container is the sandbox.
+- **The sandbox.** On macOS, ctxray runs the harness under `sandbox-exec`, which forbids writes outside the run's folder. Codex runs in its own sandbox instead. On other systems the CI container is the sandbox.
 
-When a capture test fails, ctxray keeps the redacted trace of the session in a `ctxray-traces-*` folder in the system temp folder, so you can see what the harness sent.
+When a capture test fails, ctxray keeps the redacted [trace](Reporters-and-Reports#traces) of the session.
 
 ### Your own user-level setup: `userScope`
 
@@ -71,7 +71,3 @@ With `inherit`, ctxray copies your user-level instructions, skills, agents, and 
 ## observe: the session you're in
 
 `/ctxray` in ctxray's plugin for Claude Code shows what the session you're in loaded. It rebuilds the session's latest request from Claude Code's own transcript, with the system prompt, the tools, the rules and why each loaded, the skills, and the MCP servers, the way a capture cuts it. Nothing extra gets logged or installed for it. [Claude Code Plugin](Claude-Code-Plugin) shows it in use. The other harnesses keep too little of a session to rebuild it, so their observe column stays empty.
-
-## Why ctxray never touches your working tree
-
-A test run has to give the same answer on your laptop and in CI, and it must leave no trace behind. So capture works on a copy, canaries go into the copy only, and the harness writes into a home folder ctxray throws away. Your real home stays out of it for a second reason: it holds your credentials and your personal setup, and neither belongs in a test result.

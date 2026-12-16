@@ -1,6 +1,6 @@
 [Русская версия](Policies-RU)
 
-Every `ctxray test` checks two layers without a single test of yours. L1 Lint checks that the agent files parse, link, and stay within size limits. L2 Policy checks the rules your organisation sets for the context: token limits, banned and required MCP servers, files every repository must have. Both read files only, call no model, and finish in milliseconds, so they run on every merge request. This page covers policies, the lint checks and their levels, size limits, and the baseline that lets an old repository adopt ctxray without fixing everything first.
+Every `ctxray test` checks two layers without a single test of yours. L1 Lint checks that the agent files parse, link, and stay within size limits. L2 Policy checks the rules your organisation sets for the context: token limits, banned and required MCP servers, files every repository must have. Both read files only and call no model, so they fit every merge request.
 
 ## Policies
 
@@ -85,7 +85,7 @@ A project's policy with an inherited `id` merges into it field by field. Here th
 
 ## L1 Lint
 
-L1 runs on every harness of the run. It checks what each harness reads: instruction files, rules, skills, commands, and MCP configs. An error fails the run, and a warning shows up without failing it:
+L1 runs on every harness of the run. It checks what each harness reads: instruction files, rules, skills, commands, and MCP configs:
 
 ```text
  ⚠ claude-code › L1 lint › project files
@@ -150,7 +150,7 @@ L1 measures each skill body, each command body, and each instruction file in lin
 | `command` | a command's body | warning over 500 lines |
 | `instruction` | CLAUDE.md, AGENTS.md, a rule, any other instruction file | warning over 40,000 characters |
 
-Anthropic asks for a `SKILL.md` under 500 lines, and Claude Code warns about instructions over 40,000 characters. Set your own under `limits`:
+Set your own under `limits`:
 
 ```ts
 export default defineConfig({
@@ -172,7 +172,7 @@ lint: {
 
 ## Adopt ctxray in an old repository
 
-An old repository rarely passes L1 and L2 on day one. Fixing everything before the first green run stalls the adoption. A baseline records today's findings, so the run fails only on new ones:
+A baseline records today's findings, so the run fails only on new ones:
 
 ```sh
 ctxray baseline

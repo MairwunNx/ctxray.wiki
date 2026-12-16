@@ -17,7 +17,7 @@ npx @mairwunnx/ctxray inspect
 bunx @mairwunnx/ctxray inspect
 ```
 
-The `@mairwunnx/ctxray` package holds a small `ctxray` launcher and the types for your editor. The executable itself comes in a platform package, one per system, the way esbuild and Biome ship theirs: npm installs only the one whose `os`, `cpu`, and `libc` match your machine.
+The `@mairwunnx/ctxray` package holds a small `ctxray` launcher and the types for your editor. The executable itself comes in a platform package, one per system: npm installs only the one whose `os`, `cpu`, and `libc` match your machine.
 
 | Platform package | For |
 |---|---|
@@ -93,7 +93,7 @@ The script still installs ctxray without them, and tells you what to add.
 
 **Older x64 processors.** The regular Linux x64 build needs AVX2. On a Linux x64 machine without it, `install.sh` takes `ctxray-linux-x64-baseline.tar.gz` instead. npm and Homebrew can't tell such a machine apart, so there use the script or the release archive.
 
-On macOS under Rosetta, the script installs the native Apple silicon build, which runs faster.
+On macOS under Rosetta, the script installs the native Apple silicon build.
 
 ### Docker
 
@@ -111,9 +111,9 @@ docker run --rm --security-opt seccomp=unconfined -v "$PWD:/work" ghcr.io/mairwu
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" ghcr.io/mairwunnx/ctxray test
 ```
 
-The image runs under any user ID, even one its `/etc/passwd` doesn't know. git in the image reads the mounted project whoever owns it, so `.gitignore` holds in a CI container too.
+The image runs under any user ID, even one its `/etc/passwd` doesn't know.
 
-**Codex needs `--security-opt seccomp=unconfined`.** Codex runs each command in a sandbox of its own, built on bubblewrap, and that sandbox needs a user namespace. Docker's default seccomp profile forbids one, so without the option no command of Codex runs, and its L5 to L7 tests fail on skills that are fine. ctxray names the sandbox's refusal under such a test, and `ctxray doctor` run in the container checks for it up front. The other harnesses don't need the option. The container itself stays the sandbox around the run.
+**Codex needs `--security-opt seccomp=unconfined`.** Codex runs its commands in a bubblewrap sandbox, which Docker's default seccomp profile blocks. Without the option, Codex runs no command, and its L5–L7 tests fail on skills that are fine. ctxray names the cause under such a test, and `ctxray doctor` in the container checks for it up front. The other harnesses don't need the option.
 
 The image never carries the harnesses themselves: ctxray installs the ones your `ctxray.lock` pins. To bake them into your own CI image, see [CI Integration](CI-Integration).
 
@@ -129,7 +129,7 @@ Each [release](https://github.com/MairwunNx/ctxray/releases) carries one archive
 | macOS | `ctxray-darwin-arm64.tar.gz`, `ctxray-darwin-x64.tar.gz` |
 | Windows | `ctxray-windows-x64.zip`, `ctxray-windows-arm64.zip` |
 
-An archive is a complete offline bundle. Next to the executable it holds the JSON Schemas in `schemas/`, the GitLab template `ctxray.gitlab-ci.yml`, `harnesses.Dockerfile`, and the Claude Code plugin as `ctxray-claude-plugin.zip`. Carry one archive into a closed network and you have everything ctxray ships. For the harnesses on such a machine, see `ctxray harness pack` in [Enterprise](Enterprise).
+An archive is a complete offline bundle. Next to the executable it holds the JSON Schemas in `schemas/`, the GitLab template `ctxray.gitlab-ci.yml`, `harnesses.Dockerfile`, and the Claude Code plugin as `ctxray-claude-plugin.zip`. For the harnesses on such a machine, see `ctxray harness pack` in [Enterprise](Enterprise).
 
 ```sh
 tar -xzf ctxray-linux-x64.tar.gz
@@ -145,7 +145,7 @@ sha256sum --check --ignore-missing SHA256SUMS            # Linux
 shasum -a 256 --check --ignore-missing SHA256SUMS        # macOS
 ```
 
-`SHA256SUMS` is signed with Sigstore, keylessly, by the release workflow. The signature sits next to it as `SHA256SUMS.sigstore.json`. Check it with cosign, and you know the checksums came from ctxray's own release run:
+`SHA256SUMS` is signed with Sigstore, keylessly, by the release workflow. The signature sits next to it as `SHA256SUMS.sigstore.json`. Check it with cosign:
 
 ```sh
 cosign verify-blob SHA256SUMS \
@@ -171,7 +171,7 @@ ctxray runs on macOS, Linux, and Windows, on x64 and arm64. A project of usual s
 | `inspect` and `test` L1–L3 for Claude Code, a small project | 110 MB | 0.1 s |
 | The same for all five harnesses | 380 MB | 0.4 s |
 
-Gemini CLI costs the most: ctxray counts its tokens with the Gemma vocabulary, and loading it takes about 300 MB. The other harnesses count with o200k, which fits in a few megabytes.
+Gemini CLI costs the most: its tokenizer takes about 300 MB.
 
 L4–L7 launch the harness itself, and its memory adds to ctxray's own:
 
@@ -198,9 +198,9 @@ Memory and time grow with the files ctxray lists and the globs it matches. Every
 | `fix` | 490 MB, 2.6 s | 1.5 GB, 45 s |
 | `fix --ai` with a recorded answer | 780 MB, 67 s | 2.3 GB, 174 s |
 
-Each session works in its own copy of the project. On macOS ctxray clones it in about a second, on Linux `cp --reflink=auto` shares blocks on Btrfs and XFS and copies every file elsewhere. [`cache.globs`](Configuration#cache) trades memory for speed: `0` keeps every glob answer, which runs faster on a large repository and takes more memory.
+Each session works in its own copy of the project. On macOS, and on Btrfs and XFS on Linux, the copy shares blocks with the original. Other file systems get a full copy. [`cache.globs`](Configuration#cache) trades memory for speed.
 
-The executable takes 130 MB on disk. The numbers are peak memory per process on Linux, and macOS comes out within a few dozen megabytes of them.
+The executable takes 130 MB on disk. The numbers are peak memory per process on Linux.
 
 ## Your first session
 
@@ -336,7 +336,7 @@ ctxray test
 
 ctxray runs its own checks next to your tests. L1 lints the files of each harness, and L4 launches each harness against a mock model to measure the context it really starts with. That launch costs nothing: no model is called. Your test ran at L3, which only reads files. [The Loadout Stack](The-Loadout-Stack) explains every layer.
 
-Codex was skipped at L4 because this machine has no `codex` on its `PATH`. The next step fixes that. Before L4, `ctxray doctor` checks that git, the network, and the cache are in place.
+Codex was skipped at L4 because this machine has no `codex` on its `PATH`, and the next step fixes that. Before L4, `ctxray doctor` checks that git, the network, and the cache are in place.
 
 ### 4. Pin the harnesses and commit `ctxray.lock`
 

@@ -1,6 +1,6 @@
 [Русская версия](The-Loadout-Stack-RU)
 
-ctxray checks your agent setup in seven layers, from cheap to expensive. Each layer answers one question, and a cheaper layer catches whatever it can before a dearer one runs. L1–L3 only read files and finish in milliseconds. L4 and L5 launch the real harness against a mock model, which costs nothing. Only L6 and L7 ask a model, or replay the answers you recorded once.
+ctxray checks your agent setup in seven layers, from cheap to expensive. Each layer answers one question, and a cheaper layer catches whatever it can before a dearer one runs.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-stack-dark.svg"><img alt="The Loadout Stack: L1 Lint, L2 Policy, and L3 Resolve read files. L4 Assemble and L5 Wire launch the agent with a mock model. L6 Activate and L7 Scenario ask a model." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-stack-light.svg"></picture>
 
@@ -20,7 +20,7 @@ The layers go from white box to black box:
 - **Grey box, L4–L5.** The real harness runs, and your test plays the model. You see what the harness really sends, and L5's `toAgreeWithResolver()` checks the white box against it.
 - **Black box, L6–L7.** A real model works on its own, and ctxray judges only the outcome: what loaded and what the agent did, as a share of runs.
 
-The examples below come from ctxray's payments fixture. [Writing Tests](Writing-Tests) covers the full test API.
+[Writing Tests](Writing-Tests) covers the full test API.
 
 ## L1 Lint
 
@@ -104,7 +104,7 @@ ctxray also runs one L4 check of its own for every harness it can launch, the st
     └─ codex        ✓ ≈ 8,232 tokens
 ```
 
-Claude Code, Gemini CLI, and OpenCode turn some server names into one prefix. The [`mcp-name`](Lint-Rules#mcp-name) check explains which, and warns about such names before any run. When two such servers have a tool of the same name, the harness sends only one of them, and which one changes from run to run. L4 marks the other in the loadout with `shadowedBy`, which names the tool the model gets instead, and counts it as 0 tokens, with tool search on too. The starting total stays the same. The console summary, the Markdown report, and the HTML report show it as “never reaches the model”.
+Claude Code, Gemini CLI, and OpenCode turn some server names into one prefix. The [`mcp-name`](Lint-Rules#mcp-name) check explains which, and warns about such names before any run. When two such servers have a tool of the same name, the harness sends only one of them, and which one changes from run to run. L4 marks the other with `shadowedBy`, which names the tool the model gets instead, and counts it as 0 tokens. Reports show it as “never reaches the model”.
 
 L4 needs the harness on your `PATH` or pinned in `ctxray.lock`, and git. [Capture Modes](Capture-Modes) explains how ctxray launches it without touching your files or your home folder.
 
@@ -176,4 +176,4 @@ L6 and L7 need a model that answers by itself. On the `mock` backend, the defaul
     └─ every harness  ○ needs --backend replay or real
 ```
 
-L4 and L5 always run against the mock model, whatever backend you pick. A test can also be skipped as unsupported, when the harness lacks something the test `requires`, or unavailable, when ctxray can't launch the harness here. [Concepts](Concepts#model-backends) describes the backends, and [CI Integration](CI-Integration) which layers to run where.
+A test can also be skipped as unsupported, when the harness lacks something the test `requires`, or unavailable, when ctxray can't launch the harness here. [Concepts](Concepts#model-backends) describes the backends, and [CI Integration](CI-Integration) which layers to run where.

@@ -1,22 +1,22 @@
 [English version](Harnesses)
 
-ИИ-харнесс — программа, которая превращает модель в агента: Claude Code, Codex, Gemini CLI, OpenCode, Cursor. Каждый читает свои файлы, в своём порядке и со своими особенностями. Здесь описано, что ctxray знает о каждом харнессе, как он их запускает и как закрепляет версии, чтобы CI тестировал те же сборки, что и вы.
+ИИ-харнесс — программа, которая превращает модель в агента: Claude Code, Codex, Gemini CLI, OpenCode, Cursor. Здесь описано, какие файлы читает каждый харнесс, как ctxray его запускает и как закрепляет его версию, чтобы CI тестировал те же сборки, что и вы.
 
 ## Матрица поддержки
 
-ctxray знает пять id харнессов, других нет. Неизвестный id падает с ошибкой «Неизвестный ИИ-харнесс», а своего добавить нельзя.
+ctxray знает эти пять id харнессов. Любой другой id падает с ошибкой «Неизвестный ИИ-харнесс».
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-dark.svg"><img alt="L1–L3 работают для всех харнессов. L4–L7 запускают харнесс, поэтому работают для Claude Code, Codex, Gemini CLI и OpenCode, а для Cursor CLI — экспериментально." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-support-ru-light.svg"></picture>
 
 | id | Название | Режимы | Возможности | Модель по умолчанию | Подсчёт токенов |
 |---|---|---|---|---|---|
-| `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | o200k с измеренными коэффициентами Claude: `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| `claude-code` | Claude Code | static, capture, observe | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | `codex` | Codex | static, capture | skills, mcp, hooks, headless, proxyable | `gpt-5.5` | `local:o200k_base` |
-| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | словарь Gemma, `local:gemma4`, o200k, если он не загрузился |
+| `gemini-cli` | Gemini CLI | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `gemini-2.5-flash` | `local:gemma4` или `local:o200k_base`, если он не загрузился |
 | `opencode` | OpenCode | static, capture | skills, pathRules, mcp, hooks, headless, proxyable | `claude-sonnet-5-5` | `local:o200k_base` |
 | `cursor-cli` | Cursor CLI | static, capture (экспериментально) | skills, pathRules, intentRules, mcp, hooks, headless | `claude-sonnet-5-5` | `local:o200k_base` |
 
-Режимы подробно описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает текущую сессию Claude Code через плагин ctxray.
+Режимы описаны на странице [Capture Modes](Capture-Modes-RU). Коротко: `static` читает файлы, `capture` запускает харнесс через прокси ctxray, а `observe` показывает текущую сессию Claude Code через плагин ctxray.
 
 Тест может перечислить возможности, которые ему нужны, в `requires` (см. [Writing Tests](Writing-Tests-RU)). Харнесс без такой возможности не валит тест, а помечает его `skipped: unsupported`:
 
@@ -34,9 +34,7 @@ ctxray знает пять id харнессов, других нет. Неиз�
 
 ## Как ctxray читает проект
 
-Несколько правил общие для всех харнессов, поэтому разделы ниже их не повторяют.
-
-- **Какие файлы есть.** ctxray спрашивает git: `git ls-files --cached --others --exclude-standard`, без удалённых файлов. Файл, который скрывает `.gitignore`, не считается — как он не дошёл бы и до коллеги. Вне git ctxray обходит папку и пропускает `.git/` и `node_modules/`. В обоих случаях он не берёт свои папки в корне проекта, `.ctxray/` и `.ctxray-cache/`: их не читает ни один харнесс.
+- **Какие файлы есть.** ctxray спрашивает git: `git ls-files --cached --others --exclude-standard`, без удалённых файлов, поэтому файл, который скрывает `.gitignore`, не считается. Вне git ctxray обходит папку и пропускает `.git/` и `node_modules/`. В обоих случаях он не берёт `.ctxray/` и `.ctxray-cache/` в корне проекта.
 - **Цепочка.** Папки от корня проекта до папки, в которой стартует агент (`--cwd`), образуют цепочку. Файлы цепочки обычно загружаются при запуске.
 - **Ниже стартовой папки.** Когда агент работает с файлом глубже (`--files`), папки между стартовой и этим файлом могут добавить свои файлы контекста.
 - **Активация.** Каждое правило объясняет, почему загрузилось: `always` (в каждой сессии своей папки), `path` (когда агент работает с подходящим файлом), `intent` (модель выбирает его по описанию) или `manual` (только если вы его назвали). Причина рядом — одна из `cwd`, `always`, `nested:<file>`, `glob:<glob>`, `import:<path>`, `description`, `config`.
@@ -44,15 +42,13 @@ ctxray знает пять id харнессов, других нет. Неиз�
 
 ### Какие файлы читает каждый харнесс
 
-У каждого харнесса свой список файлов. Порядок и подробности — в разделах ниже.
-
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-dark.svg"><img alt="Таблица файлов инструкций, правил, скиллов и MCP и того, кто из Claude Code, Codex, Gemini CLI, OpenCode и Cursor читает каждый." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/harness-files-ru-light.svg"></picture>
 
 ## Claude Code
 
 ctxray повторяет поведение Claude Code 2.1.
 
-**Файлы и порядок.** Claude Code читает `CLAUDE.md`, `CLAUDE.local.md` и правила из `.claude/rules/**/*.md`. В каждой папке цепочки порядок такой: `CLAUDE.md`, затем правила без `paths`, затем `CLAUDE.local.md`. `CLAUDE.md` внутри `.claude/` относится к папке, в которой лежит `.claude/`. `CLAUDE.local.md` ctxray ищет в каждой папке, даже если git его игнорирует: для этого такой файл и нужен. Файл больше 4 МиБ — ошибка.
+**Файлы и порядок.** Claude Code читает `CLAUDE.md`, `CLAUDE.local.md` и правила из `.claude/rules/**/*.md`. В каждой папке цепочки порядок такой: `CLAUDE.md`, затем правила без `paths`, затем `CLAUDE.local.md`. `CLAUDE.md` внутри `.claude/` относится к папке, в которой лежит `.claude/`. `CLAUDE.local.md` ctxray ищет в каждой папке, даже если git его игнорирует. Файл больше 4 МиБ — ошибка.
 
 **AGENTS.md — только без CLAUDE.md.** Claude Code читает `AGENTS.md`, только если в цепочке нет ни одного `CLAUDE.md`, и в папке — только если в ней нет `CLAUDE.md` или `CLAUDE.local.md`. `AGENTS.md`, который заслонил `CLAUDE.md` и который никто не импортирует, попадает в список проигнорированных. Если нужны оба, импортируйте его из `CLAUDE.md` строкой `@AGENTS.md`.
 
@@ -77,7 +73,7 @@ ctxray повторяет поведение Claude Code 2.1.
 claude -p <prompt> --output-format stream-json --verbose --model <model> --permission-mode bypassPermissions
 ```
 
-`CLAUDE_CONFIG_DIR` лежит в собственном home прогона, `ANTHROPIC_BASE_URL` указывает на прокси ctxray, `ANTHROPIC_API_KEY` — пустышка, а телеметрия, отчёты об ошибках, автообновление и лишний трафик выключены. Под root Claude Code отказывается от `bypassPermissions`, поэтому только тогда ctxray ставит `IS_SANDBOX=1`. `.mcp.json` проекта в копии переписывается так, чтобы каждый сервер работал за ctxray.
+`CLAUDE_CONFIG_DIR` лежит в собственном home прогона, `ANTHROPIC_BASE_URL` указывает на прокси ctxray, а телеметрия и автообновление выключены. Под root Claude Code отказывается от `bypassPermissions`, поэтому только тогда ctxray ставит `IS_SANDBOX=1`.
 
 **Рецепт установки.** npm-пакет `@anthropic-ai/claude-code`, dist-tag по умолчанию `stable`. Нативная сборка берётся из `@anthropic-ai/claude-code-<os>-<arch>[-musl]@<version>`, исполняемый файл `claude` (`claude.exe` на Windows).
 
@@ -89,7 +85,7 @@ ctxray повторяет поведение Codex 0.169.
 
 **Без правил по путям.** Codex фиксирует цепочку от корня до стартовой папки в начале сессии. Чтение файла глубже ничего не загружает, поэтому каждое правило Codex — `always`, причина `cwd`. Тест, которому нужен `pathRules`, на Codex пропускается.
 
-**Бюджет 32 КиБ.** Codex останавливается на `project_doc_max_bytes`, по умолчанию 32 КиБ (32768 байт). Файл, который переходит границу, обрезается, а файлы после него отбрасываются. ctxray предупреждает об обоих случаях, так что вы видите, какие инструкции до модели не доходят.
+**Бюджет 32 КиБ.** Codex останавливается на `project_doc_max_bytes`, по умолчанию 32 КиБ (32768 байт). Файл, который переходит границу, обрезается, а файлы после него отбрасываются. ctxray предупреждает об обоих случаях.
 
 **Скиллы.** `.agents/skills/<folder>/SKILL.md` в цепочке, от стартовой папки до корня, плюс `.codex/skills/<folder>/SKILL.md` в корне, в том числе во вложенных папках, как `.agents/skills/payments/refunds/SKILL.md`. `name` и `description` обязательны, скилл без них — ошибка. Ещё Codex пропускает SKILL.md, который начинается с BOM или содержит таб во frontmatter. Запись `[[skills.config]]` с `enabled = false` выключает скилл по `name` или по абсолютному `path`. Побеждает последнее совпадение.
 
@@ -103,9 +99,9 @@ ctxray повторяет поведение Codex 0.169.
 codex exec --json -s read-only -m <model> --skip-git-repo-check <prompt>
 ```
 
-`CODEX_HOME` лежит в home прогона. ctxray пишет туда `config.toml` со своим провайдером модели (`base_url` ведёт на прокси, Responses API, без повторов), выключает аналитику, отзывы, историю и проверку обновлений и помечает копию как доверенную. MCP-серверы уходят за ctxray через переопределения `-c mcp_servers.<name>.…`. Сервер, в имени которого есть точка, так переопределить нельзя. Codex сам запускает себя в песочнице, а macOS не пускает песочницу в песочницу, поэтому ctxray запускает Codex без своей.
+`CODEX_HOME` лежит в home прогона. `config.toml` там направляет Codex на прокси и помечает копию как доверенную. MCP-серверы ctxray пропускает через переопределения `-c mcp_servers.<name>.…`, поэтому сервер с точкой в имени через ctxray не пройдёт. Codex сам запускает себя в песочнице, а macOS не пускает песочницу в песочницу, поэтому ctxray запускает Codex без своей.
 
-**Рецепт установки.** npm-пакет `@openai/codex`, dist-tag `latest`. Каждая сборка — пререлиз того же пакета, `@openai/codex@<version>-<os>-<arch>`. Сборки для Linux — статические исполняемые файлы на musl, поэтому машины с glibc и с musl используют одну и ту же.
+**Рецепт установки.** npm-пакет `@openai/codex`, dist-tag `latest`. Каждая сборка — пререлиз того же пакета, `@openai/codex@<version>-<os>-<arch>`. Одна сборка для Linux подходит и для glibc, и для musl.
 
 ## Gemini CLI
 
@@ -129,37 +125,35 @@ ctxray повторяет поведение Gemini CLI 0.68.
 gemini -p <prompt> -m <model> -o stream-json --approval-mode yolo
 ```
 
-Сборка из кеша ctxray — это `bundle/gemini.js`, поэтому ctxray запускает её через `node`. `yolo` заставляет Gemini CLI показать модели все инструменты. `GOOGLE_GEMINI_BASE_URL` указывает на прокси, `GEMINI_CLI_HOME` — на home прогона, а пути к системным настройкам — на несуществующие файлы, так что настройки вашей машины не попадают в прогон. Файл настроек в home прогона выбирает авторизацию по API-ключу и выключает статистику, телеметрию и автообновление. Gemini CLI нужен `node` в `PATH`: без него capture падает, а `ctxray doctor` об этом говорит.
+`yolo` заставляет Gemini CLI показать модели все инструменты. `GOOGLE_GEMINI_BASE_URL` указывает на прокси, а `GEMINI_CLI_HOME` — на home прогона, так что настройки вашей машины не попадают в прогон. Gemini CLI нужен `node` в `PATH`: без него capture падает, а `ctxray doctor` об этом говорит.
 
-**Рецепт установки.** npm-пакет `@google/gemini-cli`, dist-tag `latest`. Это один бандл для всех платформ, `bundle/gemini.js`, который запускает Node.
+**Рецепт установки.** npm-пакет `@google/gemini-cli`, dist-tag `latest`. Один бандл, `bundle/gemini.js`, подходит для всех платформ.
 
 ## OpenCode
 
 ctxray повторяет поведение OpenCode 1.19.
 
-**Побеждает первое имя.** OpenCode знает три имени файлов контекста, в таком порядке: `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`. При запуске он выбирает первое имя, которое встречается где-нибудь между стартовой папкой и корнем, и загружает все файлы **с этим именем** по пути, `always`, причина `cwd`. Файл с меньшим приоритетом рядом с файлом с большим не загружается никогда. Так что одного `AGENTS.md` глубоко в дереве хватает, чтобы все `CLAUDE.md` над ним стали невидимыми.
+**Побеждает первое имя.** OpenCode знает три имени файлов контекста, в таком порядке: `AGENTS.md`, `CLAUDE.md`, `CONTEXT.md`. При запуске он выбирает первое имя, которое встречается где-нибудь между стартовой папкой и корнем, и загружает все файлы **с этим именем** по пути, `always`, причина `cwd`. Файл с меньшим приоритетом рядом с файлом с большим не загружается никогда. Один `AGENTS.md` глубоко в дереве скрывает все `CLAUDE.md` над ним.
 
 **Инструкции из конфига.** `instructions` в `opencode.json`, `opencode.jsonc` или `.opencode/opencode.json(c)` по цепочке добавляет файлы по пути или глобу, `always`, причина `config`. URL, пути с `~/` и абсолютные пути не загружаются.
 
 **Ниже стартовой папки.** Каждая папка между стартовой и тронутым файлом добавляет свой первый файл контекста как `path`.
 
-**Скиллы.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/` и `.agents/skills/`, каждый как `<folder>/SKILL.md`, в том числе во вложенных папках, от стартовой папки до корня. Из скиллов с одним именем OpenCode покажет один, и какой — дело случая: он читает все SKILL.md разом, и побеждает тот, что дочитан последним. ctxray показывает все копии с пометкой «один из них, выбор случаен», а L4 принимает любую из них. `name` и строка `description` обязательны: `description: ""` проходит, пустой `description:` — нет.
+**Скиллы.** `.opencode/skill/`, `.opencode/skills/`, `.claude/skills/` и `.agents/skills/`, каждый как `<folder>/SKILL.md`, в том числе во вложенных папках, от стартовой папки до корня. Из скиллов с одним именем OpenCode покажет один, выбранный случайно. ctxray показывает все копии с пометкой «один из них, выбор случаен», а L4 принимает любую из них. `name` и строка `description` обязательны: `description: ""` проходит, пустой `description:` — нет.
 
 **Команды.** `.opencode/command/` или `.opencode/commands/` (`**/*.md`) и записи `command` в конфиге (`template`, `description`). OpenCode раскрывает их сам и модели не показывает.
 
 **MCP.** `mcp` в конфиге: у локального сервера `command` — список или строка, у удалённого — `url`. `enabled: false` выключает сервер. Конфиги сливаются от корня к стартовой папке, побеждает более глубокий.
 
-**Capture.** ctxray запускает `opencode run --format json -m <provider>/<model>` и передаёт промпт через stdin. Конфиг приходит через `OPENCODE_CONFIG_CONTENT`, с выключенными автообновлением, загрузкой списка моделей и скачиванием LSP. Если `provider` харнесса в вашем конфиге — `anthropic` или `openai`, OpenCode говорит с этим провайдером через ctxray. Иначе ctxray добавляет OpenAI-совместимый провайдер с именем `ctxray`, который говорит на Chat Completions. Каждый конфиг OpenCode по цепочке в копии направляет свои MCP-серверы через ctxray.
-
-**Рецепт установки.** npm-пакет `opencode-ai`, dist-tag `latest`. Нативная сборка — `opencode-<os>-<arch>[-musl]@<version>`, где вместо `win32` стоит `windows`, исполняемый файл `bin/opencode`. Установочный скрипт обёртки не запускается: он писал бы в ваш настоящий home.
-
+**Capture.** ctxray запускает `opencode run --format json -m <provider>/<model>` и передаёт промпт через stdin. Конфиг приходит через `OPENCODE_CONFIG_CONTENT`. Если `provider` харнесса в вашем конфиге — `anthropic` или `openai`, OpenCode говорит с этим провайдером через ctxray. Иначе ctxray добавляет OpenAI-совместимый провайдер с именем `ctxray`, который говорит на Chat Completions.
+**Рецепт установки.** npm-пакет `opencode-ai`, dist-tag `latest`. Нативная сборка — `opencode-<os>-<arch>[-musl]@<version>`, где вместо `win32` стоит `windows`, исполняемый файл `bin/opencode`.
 ## Cursor CLI
 
 ctxray повторяет поведение локальной сборки Cursor CLI 2026.11.
 
 **Файлы.** `AGENTS.md`, `CLAUDE.md` и `CLAUDE.local.md` в любой папке, правила в `.cursor/rules/**/*.mdc` (и `.MDC`, но никогда `.md`) и старый `.cursorrules` в корне, который действует всегда.
 
-**Frontmatter `.mdc` построчно.** Cursor разбирает frontmatter правила не как YAML, а построчно, поэтому `globs: *.ts` в Cursor работает, хотя YAML такое отвергает. ctxray читает так же. `true` и `false` становятся булевыми значениями, кавычки снимаются, а ключ без значения собирает строки `- item` под собой в список.
+**Frontmatter `.mdc` построчно.** Cursor и ctxray читают frontmatter правила построчно, а не как YAML, поэтому `globs: *.ts` работает, хотя YAML такое отвергает. `true` и `false` становятся булевыми значениями, кавычки снимаются, а ключ без значения собирает строки `- item` под собой в список.
 
 **Активация** проверяется в таком порядке:
 
@@ -200,7 +194,7 @@ export default defineConfig({
 
 Cursor CLI говорит на Chat Completions, где нет эндпоинта подсчёта токенов, поэтому его числа остаются оценками.
 
-**Рецепт установки.** `cursor-agent-local` нет в npm. ctxray берёт текущую версию из `https://cursor.com/install` и скачивает `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, сверяя его с файлом `.sha256` рядом. Сборки есть для macOS и Linux с glibc, x64 и arm64. Редактор Cursor ctxray не ставит.
+**Рецепт установки.** `cursor-agent-local` нет в npm. ctxray берёт текущую версию из `https://cursor.com/install` и скачивает `https://downloads.cursor.com/lab/<version>/<os>/<arch>/agent-cli-local-package.tar.gz`, сверяя его с файлом `.sha256` рядом. Сборки есть для macOS и Linux с glibc, x64 и arm64.
 
 ## Как проходит capture
 
@@ -212,11 +206,17 @@ L4 и выше запускают харнесс (см. [The Loadout Stack](The-
 2. Каждая сессия получает свою папку с `work`, `home`, `tmp`, `bin` и `logs`. Харнесс видит там `HOME`, `TMPDIR` и папки `XDG_*`, а также `TERM=dumb`, `LANG=en_US.UTF-8` и `TZ=UTC`. Заглушка `security` в `bin` не пускает его к связке ключей macOS.
 3. В `HTTPS_PROXY`, `HTTP_PROXY` и `ALL_PROXY` стоит страж исходящих соединений. Он отклоняет и записывает каждое соединение, так что трафик модели может дойти только до прокси ctxray.
 4. На macOS `sandbox-exec` запрещает запись за пределами папки прогона. На других системах песочницы нет: запускайте L4 и выше в контейнере, как в CI.
-5. MCP-серверы на stdio оборачиваются в shim ctxray, HTTP-серверы идут через прокси. Оба пути пишут лог того, что ответил сервер, и по нему ctxray считает схему каждого инструмента. Запись при этом сохраняет свой вид: сервер, который харнесс отвергает, например с числом в `args` у Cursor CLI, пропадает и из прогона, а сервер, у которого `args` не список, запускается как записан, без shim. Прокси обращается по тому же адресу, что и харнесс: переменные в `url` HTTP-сервера ctxray подставляет так же, как харнесс, из окружения прогона, а для Gemini CLI ещё из `.env` проекта. Из вашего окружения харнесс получает только те переменные, которые его MCP-записи называют в его собственном синтаксисе: в `url`, `headers`, `env`, `args` или `command`, а у Codex — в `bearer_token_env_var`, `env_http_headers` и `env_vars`. Gemini CLI получает их ещё из `.env`, который он нашёл бы у вас, включая `~/.gemini/.env` и `~/.env`, и переменная оболочки главнее. Сервер, которому нужен ваш `GITHUB_TOKEN`, грузится в прогоне так же, как у вас, а значение токена не попадает ни в трейсы, ни в логи MCP, ни в отчёты. Каждый MCP-конфиг ctxray читает так же, как его харнесс: Cursor CLI и OpenCode принимают комментарии и запятые в конце, Gemini CLI — только комментарии, Claude Code — ни то ни другое. Файл, который харнесс не загрузит, в проекте или в вашей домашней папке, останавливает прогон с сообщением: какой это файл и что в нём не так.
+5. MCP-серверы на stdio работают за shim ctxray, HTTP-серверы идут через прокси, и так ctxray считает схему каждого инструмента. Сервер, который харнесс отвергает, например с числом в `args` у Cursor CLI, пропадает и из прогона. Сервер, у которого `args` не список, запускается как записан, без shim.
+
+### Переменные окружения для MCP-серверов
+
+Из вашего окружения харнесс получает только те переменные, которые его MCP-записи называют в его собственном синтаксисе: в `url`, `headers`, `env`, `args` или `command`, а у Codex — в `bearer_token_env_var`, `env_http_headers` и `env_vars`. Gemini CLI получает их ещё из `.env`, который он нашёл бы у вас, включая `~/.gemini/.env` и `~/.env`, и переменная оболочки главнее. Поэтому сервер, которому нужен ваш `GITHUB_TOKEN`, грузится в прогоне так же, как у вас, а значение токена не попадает ни в трейсы, ни в логи MCP, ни в отчёты.
+
+Каждый MCP-конфиг ctxray читает так же, как его харнесс: Cursor CLI и OpenCode принимают комментарии и запятые в конце, Gemini CLI — только комментарии, Claude Code — ни то ни другое. Файл, который харнесс не загрузит, в проекте или в вашей домашней папке, останавливает прогон с сообщением: какой это файл и что в нём не так.
 
 ### Ваши пользовательские файлы
 
-По умолчанию прогон не видит ваших пользовательских файлов. Поставьте харнессу `userScope: "inherit"` ([Configuration](Configuration-RU)), и ctxray скопирует их в home прогона. Он копирует файлы, а не ссылается на них, и никогда не копирует файлы настроек: такой файл мог бы увести харнесс мимо ctxray. Ваши MCP-серверы тоже всегда работают за ctxray.
+По умолчанию прогон не видит ваших пользовательских файлов. Поставьте харнессу `userScope: "inherit"` ([Configuration](Configuration-RU)), и ctxray скопирует их в home прогона. Файлы настроек он никогда не копирует, а ваши MCP-серверы тоже работают за ctxray.
 
 | Харнесс | Что попадает в прогон |
 |---|---|
@@ -228,11 +228,11 @@ L4 и выше запускают харнесс (см. [The Loadout Stack](The-
 
 ## Установка харнессов
 
-Харнесс в `PATH` — той версии, которую вы поставили последней. Для беглого взгляда это нормально, для CI — нет. ctxray закрепляет точные сборки в `ctxray.lock`, ставит их в свой кеш и запускает оттуда.
+Харнесс в `PATH` — той версии, которую вы поставили последней, и CI её не повторит. ctxray закрепляет точные сборки в `ctxray.lock`, ставит их в свой кеш и запускает оттуда.
 
 ### ctxray.lock
 
-Lockfile лежит рядом с конфигом или в текущей папке, если конфига нет. Запуск из подпапки находит конфиг, а с ним и тот же lockfile. Это JSON, харнессы отсортированы по id. Пишет его только `ctxray harness`, а вы его коммитите.
+Lockfile лежит рядом с конфигом или в текущей папке, если конфига нет. Запуск из подпапки находит конфиг, а с ним и тот же lockfile. Пишет его только `ctxray harness`, а вы его коммитите.
 
 ```jsonc
 {
@@ -278,7 +278,7 @@ ctxray harness list                            # lock, конфиг и эта м
 
 ### `source: "system"`
 
-Некоторые команды ставят харнессы своими средствами. Укажите `source: "system"`, и ctxray запустит харнесс, который найдёт в `PATH`:
+Если вы ставите харнессы своими средствами, укажите `source: "system"`, и ctxray запустит харнесс, который найдёт в `PATH`:
 
 ```ts
 export default defineConfig({
@@ -286,7 +286,7 @@ export default defineConfig({
 });
 ```
 
-`ctxray harness add claude-code` тогда записывает версию из `PATH` (её узнают с временным home). Системный харнесс ctxray не обновляет: обновите его в `PATH` и снова запустите `harness add`. Харнесс, который не закреплён и не `system`, тоже берётся из `PATH`.
+`ctxray harness add claude-code` тогда записывает версию из `PATH`. Системный харнесс ctxray не обновляет: обновите его в `PATH` и снова запустите `harness add`. Харнесс, который не закреплён и не `system`, тоже берётся из `PATH`.
 
 ### `--frozen` в CI
 
@@ -309,7 +309,7 @@ Lockfile, который расходится с конфигом, — проб�
 - `CTXRAY_CACHE_DIR` заменяет папку по умолчанию. Относительный путь отсчитывается от папки, в которой запущен ctxray, как и относительные записи `CTXRAY_CACHE_DIRS`.
 - `CTXRAY_CACHE_DIRS` перечисляет несколько папок через `:` (`;` на Windows). ctxray ищет во всех по порядку, а новые установки идут в первую, куда можно писать. Остальные — слои только для чтения, например кеш на NFS или вшитый в образ раннера, и их ctxray никогда не чистит.
 
-Внутри каждая сборка лежит в `harnesses/<harness>/<version>+<platform>+<sha8>/`. Два процесса, которые ставят одновременно, ждут друг друга, а сборка появляется только после проверки integrity.
+Внутри каждая сборка лежит в `harnesses/<harness>/<version>+<platform>+<sha8>/`. Параллельные установки ждут друг друга, а сборка появляется только после проверки integrity.
 
 ```sh
 ctxray cache dir                    # папка для записи, для шага кеширования в CI

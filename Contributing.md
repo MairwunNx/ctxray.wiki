@@ -46,7 +46,7 @@ Run `bun run check` and `bun test` before every commit.
 
 ## Rules
 
-These rules hold for every change. Review sends back a change that breaks one.
+Review sends back a change that breaks one of these rules.
 
 - **Stack.** Bun, TypeScript in strict mode, and Elysia, nothing else.
 - **Architecture.** Feature-Action Architecture, strictly. Read `Feature-Action-Architecture/AI.md` and `Feature-Action-Architecture/examples/ts-bun.md`. Imports go only downward, through each slice's `index.ts` and its `#` alias ([Architecture](Architecture#imports-and-aliases)).
@@ -124,7 +124,7 @@ A real release creates the GitHub release with signed checksums and build attest
 
 npm takes the packages without a token, through trusted publishing: each of the nine packages lists `release.yml` and `next.yml` of `MairwunNx/ctxray` as its trusted publishers on npmjs.com. A new platform package can't list them before it exists, so the maintainer publishes its first version by hand with a token and adds the two publishers after that.
 
-Between releases, once the `NEXT_CHANNEL` variable is on, every push to `master` ships to the `next` channel: npm's `next` dist-tag and the image `:edge`. The version is the patch after the newest release tag with the run number, like `0.1.1-next.42`, so it sorts above the release it follows:
+Between releases, once the `NEXT_CHANNEL` variable is on, every push to `master` ships to the `next` channel: npm's `next` dist-tag and the image `:edge`. The version is the patch after the newest release tag with the run number, like `0.1.1-next.42`:
 
 ```sh
 npm install -g @mairwunnx/ctxray@next

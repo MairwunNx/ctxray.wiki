@@ -1,6 +1,6 @@
 [Русская версия](Reporters-and-Reports-RU)
 
-`ctxray test` shows its results in the terminal and can write them to files for people, for CI, and for other programs. This page names each reporter, the files it writes, and how ctxray keeps secrets out of all of them.
+`ctxray test` shows its results in the terminal and can write them to files for people, for CI, and for other programs.
 
 ## Reporters
 
@@ -27,7 +27,7 @@ export default defineConfig({
 });
 ```
 
-With none of the three, a local run uses `console` alone and writes no files. In CI (see [CI Integration](CI-Integration)) the default is `console`, `json`, `junit`, `markdown`, `html`, so a pipeline gets every file it can show. A config that sets `reporters` wins in CI too. An unknown name stops the run with exit code 2.
+With none of the three, a local run uses `console` alone and writes no files. In CI (see [CI Integration](CI-Integration)) the default is `console`, `json`, `junit`, `markdown`, `html`. A config that sets `reporters` wins in CI too. An unknown name stops the run with exit code 2.
 
 The short summary at the end, with the layer counts and the files written, always prints, whichever reporters you chose.
 
@@ -53,7 +53,7 @@ Each run overwrites the files, and `allure` empties `allure-results/` first. `ct
 
 ## The HTML report
 
-`index.html` is one self-contained file: styles, script, data, and messages are inside it. Open it from disk, attach it to a pipeline as an artifact, or mail it. It needs no server and no network.
+`index.html` is one self-contained file that opens from disk, with no server and no network.
 
 The report opens on its Summary: what failed, each with its cause in one line, then a line per harness and the skipped checks. A click on a failure opens its details. The other screens are Tests (the matrix of tests and harnesses, problems first), Loadout (what one harness got into its context and why, with the rules and skills no test looked at marked), Compare (what each harness gets, side by side, and the change against `--base`), and, when the run has rates, Activation (the statistics of L6 and L7). Every count in the report is of checks: a check is one test on one harness.
 
@@ -69,7 +69,7 @@ ctxray test --reporter html --report-lang en,ru
 
 The flag beats `CTXRAY_REPORT_LANG`, which beats `report.langs` in the config. By default the report carries only the CLI language ([Localization](Localization)). With `all`, the CLI language comes first. An unknown language stops the run with exit code 2.
 
-The first language matters most. The report opens in it, and it's the language of the texts ctxray writes into `report.json`, `junit.xml`, `allure-results/`, and `summary.md`. With more than one language, the report shows a language switcher.
+The report opens in the first language, and it's the language of the texts ctxray writes into `report.json`, `junit.xml`, `allure-results/`, and `summary.md`. With more than one language, the report shows a language switcher.
 
 ## show-report
 
@@ -79,7 +79,7 @@ The first language matters most. The report opens in it, and it's the language o
 ctxray show-report --open
 ```
 
-Leave it open while you run `ctxray test --reporter html` (or `json`) in another terminal. Each time a run writes a new `report.json`, every open page reloads. The page is built from `report.json` on each request, so even a run that wrote only `json` shows up. Stop the server with Ctrl+C. Without a `report.json`, it says so and exits with code 2. The options are on [Commands](Commands#show-report).
+Leave it open while you run `ctxray test --reporter html` (or `json`) in another terminal. Each time a run writes a new `report.json`, every open page reloads. A run that wrote only `json` shows up too. Stop the server with Ctrl+C. Without a `report.json`, it says so and exits with code 2. The options are on [Commands](Commands#show-report).
 
 ## The JSON report
 
@@ -129,7 +129,7 @@ L4 and up launch the harness and record every request it sends to the model ([Ca
 $TMPDIR/ctxray-traces-<id>/<harness>-<n>.jsonl
 ```
 
-ctxray deletes the folder when the run ends, unless a test at L4 or above failed. Then the trace stays, and the failure shows its path under “Trace”, so you can read exactly what the harness sent. The logs of MCP servers that ran behind ctxray get the same redaction.
+ctxray deletes the folder when the run ends, unless a test at L4 or above failed. Then the trace stays, and the failure shows its path under “Trace”, so you can read exactly what the harness sent.
 
 ## Redaction
 
@@ -140,7 +140,7 @@ Authorization: ⟦redacted:secret-field⟧
 token = ⟦redacted:github-token⟧
 ```
 
-In L4 and up, the values of your variables that MCP entries name go first, whatever they look like, as `⟦redacted:env⟧`. [Harnesses](Harnesses#how-a-capture-runs) says which variables those are. A value shorter than 8 characters stays: hiding `1` or `dev` everywhere would cut words apart.
+In L4 and up, the values of your variables that MCP entries name go first, whatever they look like, as `⟦redacted:env⟧`. [Harnesses](Harnesses#how-a-capture-runs) says which variables those are. A value shorter than 8 characters stays.
 
 Then ctxray runs three sets of patterns, in this order.
 
@@ -163,12 +163,12 @@ Then ctxray runs three sets of patterns, in this order.
 | `bearer` | `Bearer <token>` |
 | `url-credentials` | the `user:password` in `https://user:password@host` |
 | `email` | email addresses |
-| `phone` | phone numbers with a `+` country code, and the Russian `8 (XXX) XXX-XX-XX` form, so version numbers don't match |
+| `phone` | phone numbers with a `+` country code, and the Russian `8 (XXX) XXX-XX-XX` form |
 | `card` | card numbers of 13 to 19 digits that pass the Luhn check |
 
 In JSON, the whole value of a field named `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `password`, `passwd`, `client_secret`, or anything ending in `api_key` / `api-key` becomes `⟦redacted:secret-field⟧`, whatever it looks like.
 
-**gitleaks rules.** ctxray ships the 217 rules of [gitleaks](https://github.com/gitleaks/gitleaks) v8.30.1 (MIT), with their keywords, entropy thresholds, and allowlists. Only the secret part of a match is replaced, and the marker carries the gitleaks rule id.
+**gitleaks rules.** ctxray ships the 217 rules of [gitleaks](https://github.com/gitleaks/gitleaks) v8.30.1 with their allowlists. Only the secret part of a match is replaced, and the marker carries the gitleaks rule id.
 
 **Your patterns.** Add regular expressions in `redact.patterns`. Their marker is `⟦redacted:custom⟧`:
 

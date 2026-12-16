@@ -1,6 +1,6 @@
 [Русская версия](Enterprise-RU)
 
-ctxray runs inside a corporate network as it runs on a laptop: behind a proxy, with your own CA certificates, through an LLM gateway, from an internal npm registry, or with no network at all. This page shows how to set each of them up and what ctxray promises about your data.
+ctxray runs inside a corporate network as it runs on a laptop: behind a proxy, with your own CA certificates, through an LLM gateway, from an internal npm registry, or with no network at all.
 
 ## Start with `ctxray doctor`
 
@@ -31,7 +31,7 @@ $ ctxray doctor
  1 warning
 ```
 
-An error exits with code 4, a warning only says what may go wrong. The proxy's password never shows, because the output lands in CI logs.
+An error exits with code 4, a warning only says what may go wrong. The output hides the proxy's password.
 
 | Section | What it checks |
 |---|---|
@@ -71,7 +71,7 @@ The harness never holds a real key. ctxray gives it a dummy key, and its proxy s
 
 ## Proxies
 
-ctxray reads the usual variables, lower case first, as Bun does: `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY`. The config overrides them, because it's written for ctxray and they're written for everything:
+ctxray reads the usual variables, lower case first, as Bun does: `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY`. The config overrides them:
 
 ```ts
 export default defineConfig({
@@ -137,7 +137,7 @@ ctxray touches the registry only when a pinned harness is missing from the cache
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-dark.svg"><img alt="Harness builds cross the air gap as an archive from ctxray harness pack, or inside a runner image built from harnesses.Dockerfile. ctxray itself comes from your mirror. Models are reached through your own gateway. With offline: true, L1 to L5 run, L6 and L7 run on replay or mock, and commands that need the network stop with exit code 4." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/closed-network-light.svg"></picture>
 
-L1–L5 need no network at all, so they run offline as they do online. L6 and L7 still run with `--backend replay` on recorded answers, or with `mock`. A corporate gateway inside your closed network needs no `offline`: point `upstream` at it, as [LLM gateways and keys](#llm-gateways-and-keys) shows.
+L1–L5 need no network. L6 and L7 still run with `--backend replay` on recorded answers, or with `mock`. A corporate gateway inside your closed network needs no `offline`: point `upstream` at it, as [LLM gateways and keys](#llm-gateways-and-keys) shows.
 
 Three ways bring the harnesses into a closed network:
 
@@ -221,23 +221,14 @@ ctxray resolves the package from the project's `node_modules`, so install it as 
 
 ctxray sends nothing about you anywhere. There's no telemetry, no update check, and no crash report. It talks only to the registry you configured, when a harness needs installing, and to the model upstream, in the runs that ask a real model.
 
-Secrets and personal data are hidden before anything reaches the disk. ctxray replaces API keys, tokens, private keys, emails, phone numbers, and card numbers with markers like `⟦redacted:anthropic-key⟧`, using its own patterns and gitleaks' rules, plus the patterns your config adds under `redact.patterns`. That covers the console output, every report, traces, cassettes, and MCP logs. [Reporters and Reports](Reporters-and-Reports#redaction) lists the patterns.
+Secrets and personal data are hidden before anything reaches the disk. ctxray replaces API keys, tokens, private keys, emails, phone numbers, and card numbers with markers like `⟦redacted:anthropic-key⟧`, plus the patterns your config adds under `redact.patterns`. That covers the console output, every report, traces, cassettes, and MCP logs. [Reporters and Reports](Reporters-and-Reports#redaction) lists the patterns.
 
 - Traces of the harness's requests live in the system's temporary folder, and ctxray deletes them at the end of the run unless a test from L4 up failed.
 - In a real run, the harness's request goes to your upstream as the harness wrote it: that's the model call itself.
 
 ## Budgets
 
-A run against a real model stops sending once it reaches its budget. Tests that start after that are skipped with the reason “budget spent”.
-
-| Where | What |
-|---|---|
-| `budget.usd` in the config | US dollars a run may spend |
-| `budget.tokens` in the config | tokens a run may use |
-| `CTXRAY_BUDGET_USD` | dollars, over the config |
-| `--budget <usd>` | dollars, for one run of `ctxray test` |
-
-ctxray prices the models it runs by default. For a model your gateway serves under another name, add its price under `prices` in the config ([Configuration](Configuration#budget-and-prices)). The report names any model it couldn't price.
+A run against a real model stops sending once it spends `budget.usd` dollars or `budget.tokens` tokens. `CTXRAY_BUDGET_USD` and `--budget <usd>` set the dollars for one run. For a model your gateway serves under another name, add its price under `prices` ([Configuration](Configuration#budget-and-prices)).
 
 ## Isolation
 

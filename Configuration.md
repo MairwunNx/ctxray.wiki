@@ -1,10 +1,10 @@
 [Русская версия](Configuration-RU)
 
-ctxray works without a config: it then checks the five default harnesses with the mock model and built-in limits. A config tells it which harnesses you use, which model backend and gateway to reach, and which rules your organisation holds the context to. This page lists every key with its type, default, and the flag or environment variable that overrides it.
+ctxray works without a config: it then checks the five default harnesses with the mock model and built-in limits. A config tells it which harnesses you use, which model backend and gateway to reach, and which rules your organisation holds the context to.
 
 ## The config file
 
-ctxray looks for one of these files in the folder it runs in, then in each parent folder up to the repository root, the folder that holds `.git`. So a command run from `tests/` or `app/` finds the project's config too:
+ctxray looks for one of these files in the folder it runs in, then in each parent folder up to the repository root, the folder that holds `.git`:
 
 | File | Format |
 |---|---|
@@ -25,7 +25,7 @@ export default defineConfig({
 });
 ```
 
-`defineConfig` only gives the file its types. ctxray serves `@mairwunnx/ctxray` to the config itself, as it does for [tests](Writing-Tests), so the file works without `node_modules`. A TypeScript config is code, so it can read environment variables or compute values. ctxray checks the result when it loads the file and names every key it rejects, with its path: `ctxray.config.ts → policies[0].maxTokens`.
+`defineConfig` only gives the file its types. The config works without `node_modules`, as [tests](Writing-Tests) do. A TypeScript config is code, so it can read environment variables or compute values. ctxray checks the result when it loads the file and names every key it rejects, with its path: `ctxray.config.ts → policies[0].maxTokens`.
 
 A JSON config gets completion from the JSON Schema that each release publishes:
 
@@ -131,8 +131,7 @@ ctxray test --backend pr
 
 ### upstream, offline, network
 
-`upstream` is the URL of your LLM gateway. Runs with the real backend, exact token counts, and `ctxray gen-prompts` go through it. Without it, ctxray talks to each provider's own API. `offline: true` forbids every network request: no harness installs, no `--backend real`, no exact counts, no `ctxray gen-prompts`, no `ctxray calibrate`. A command that needs the network stops with exit code 4 and says why, and counts fall back to local estimates. `--backend replay` and `mock` still work. A gateway inside your closed network needs no `offline`: name it in `upstream`.
-
+`upstream` is the URL of your LLM gateway. Runs with the real backend, exact token counts, and `ctxray gen-prompts` go through it. Without it, ctxray talks to each provider's own API. `offline: true` forbids every network request: no harness installs, no `--backend real`, no exact counts, no `ctxray gen-prompts`, no `ctxray calibrate`. A command that needs the network stops with exit code 4 and says why, and counts fall back to local estimates. `--backend replay` and `mock` still work.
 `network` describes your corporate network:
 
 | Setting | Type | Means |
@@ -143,7 +142,7 @@ ctxray test --backend pr
 | `systemCa` | `boolean` | Trust the system certificate store too. `NODE_USE_SYSTEM_CA=1` does the same |
 | `registry` | `string` (URL) | The npm registry harnesses install from. Overrides `.npmrc` and `NPM_CONFIG_REGISTRY` |
 
-Here the config wins over the environment: it's written for ctxray, and the variables are written for every program on the machine. [Enterprise](Enterprise) covers gateways, proxies, certificates, and closed networks.
+Here the config wins over the environment. [Enterprise](Enterprise) covers gateways, proxies, certificates, and closed networks.
 
 ### budget and prices
 
@@ -163,7 +162,7 @@ export default defineConfig({
 
 ### concurrency
 
-An L6 or L7 test launches its harness once per prompt and sample. By default ctxray runs these sessions one after another, so a small CI runner holds the run. `concurrency` lets several go side by side: the run gets faster and needs more memory, one session's worth per extra one ([System requirements](Getting-Started#system-requirements)).
+An L6 or L7 test launches its harness once per prompt and sample. By default ctxray runs these sessions one after another. `concurrency` lets several go side by side: the run gets faster and needs more memory, one session's worth per extra one ([System requirements](Getting-Started#system-requirements)).
 
 A harness's own `concurrency` caps it lower, for one that eats memory or trips its provider's rate limit:
 
@@ -178,7 +177,7 @@ export default defineConfig({
 
 ### cache
 
-On a large repository ctxray keeps two things in memory to go faster. `cache.tokens` is how many megabytes of text keep their token counts, 32 by default: a glob in `resolve()` then counts each rule once, not once per file. `cache.globs` is how many glob answers a run keeps before it starts afresh, 200,000 by default.
+Two caches speed up a large repository. `cache.tokens` is how many megabytes of text keep their token counts, 32 by default. `cache.globs` is how many glob answers a run keeps before it starts afresh, 200,000 by default.
 
 ```ts
 export default defineConfig({
@@ -186,13 +185,13 @@ export default defineConfig({
 });
 ```
 
-`cache.tokens: 0` keeps no counts, and `cache.globs: 0` keeps every answer. On a large monorepo, `globs: 0` runs a glob over every file faster and takes a few hundred megabytes more at the peak. `CTXRAY_CACHE_TOKENS` and `CTXRAY_CACHE_GLOBS` set them for one run.
+`cache.tokens: 0` keeps no counts. On a large monorepo, `globs: 0` takes a few hundred megabytes more at the peak. `CTXRAY_CACHE_TOKENS` and `CTXRAY_CACHE_GLOBS` set them for one run.
 
 ### activate
 
 The defaults of L6 Activate for every test in the project. `min` is the share of runs a skill or rule must load in for `loads()` on L6 runs, 0.8 by default. `max` is the share it may load in at most for `.not.loads()`, 0.2 by default. `runs` is how many runs a test without `samples` gives each group of prompts.
 
-Without `runs`, ctxray takes the fewest runs that can prove both thresholds: 16 for the defaults, 35 once `min` is 0.9. Fewer would leave even a model that never misses inconclusive. A threshold a test passes to `loads(x, { … })`, and the test's own `samples`, still win. [Writing Tests](Writing-Tests#the-confidence-interval) explains the interval behind these numbers.
+Without `runs`, ctxray takes the fewest runs that can prove both thresholds: 16 for the defaults, 35 once `min` is 0.9. A threshold a test passes to `loads(x, { … })`, and the test's own `samples`, still win. [Writing Tests](Writing-Tests#the-confidence-interval) explains the interval behind these numbers.
 
 ```ts
 export default defineConfig({
@@ -230,7 +229,7 @@ export default defineConfig({
 
 ### autofix
 
-`autofix` sets up [`ctxray fix --ai`](Autofix): the harness that fixes and its model, the gateway and the name of the key's variable, the checks to fix, the budget, the paths it may change, your prompt, and the skills and MCP servers it gets. Paths in it resolve against the config that names them, so an organisation's package ships its prompt and skills with it. [Autofix](Autofix#configuration) lists every key.
+`autofix` sets up [`ctxray fix --ai`](Autofix): the harness that fixes and its model, the gateway and the name of the key's variable, the checks to fix, the budget, the paths it may change, your prompt, and the skills and MCP servers it gets. Paths in it resolve against the config that names them, so an organisation's package can ship its prompt and skills. [Autofix](Autofix#configuration) lists every key.
 
 ### lang
 
@@ -264,7 +263,7 @@ A policy must check something after the merge. One without `maxTokens`, `denyMcp
 
 ## Precedence
 
-A flag beats a `CTXRAY_*` variable, which beats the config, which beats the default. CI sets variables per job, and the config file serves every job. Two kinds of setting work differently. `offline`, `exactTokens`, and `ignoreHarnessDifferences` turn on when either the variable or the config says so. And `network` beats the machine-wide proxy and certificate variables, as [above](#upstream-offline-network).
+A flag beats a `CTXRAY_*` variable, which beats the config, which beats the default. Two kinds of setting work differently. `offline`, `exactTokens`, and `ignoreHarnessDifferences` turn on when either the variable or the config says so. And `network` beats the machine-wide proxy and certificate variables, as [above](#upstream-offline-network).
 
 | Setting | Flag | Variable | Config | Default |
 |---|---|---|---|---|

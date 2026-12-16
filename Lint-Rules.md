@@ -2,9 +2,9 @@
 
 # Lint Rules
 
-Every L1 finding ends with the id of its check. ctxray links each id to its section on this page: under the findings in the terminal, in `inspect --json` as `url`, and in the HTML, Markdown, JUnit, and Allure reports. Each section says what the check finds and how to fix it.
+Every L1 finding ends with the id of its check. The terminal, the reports, and `inspect --json` (as `url`) link each id to its section on this page.
 
-Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and [`ctxray fix`](Commands#fix) applies it without a model. Checks marked “Fixed by `ctxray fix --ai`” need someone who knows what the text means: [`ctxray fix --ai`](Autofix) hands them to an AI harness and keeps a change only when ctxray finds nothing new after it.
+Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and [`ctxray fix`](Commands#fix) applies it without a model. Checks marked “Fixed by `ctxray fix --ai`” need someone who knows what the text means, and [`ctxray fix --ai`](Autofix) hands them to an AI harness.
 
 [Policies](Policies#change-a-level) shows how to change a check's level, turn it off for some files, or silence it in one file.
 
@@ -26,7 +26,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Finds:** Frontmatter that isn't valid YAML, which Claude Code and Codex still read line by line and stricter tools don't.
 
-**Fix:** Make the frontmatter valid YAML: quote the values the message points at. The harness keeps reading it the same way, and other tools stop choking on it.
+**Fix:** Make the frontmatter valid YAML: quote the values the message points at.
 
 ## rule-field
 
@@ -110,9 +110,9 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Fixed by [`ctxray fix --ai`](Autofix):** fixes the syntax and keeps every key and value.
 
-**Finds:** A JSON config its harness won't load. ctxray reads the file the way the harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments only, and Claude Code plain JSON. An empty `.mcp.json`, `.cursor/mcp.json`, or `opencode.json` means no servers, as it does to the harness, Gemini CLI stops with code 52 on a `.gemini/settings.json` with a trailing comma, an empty one, or a broken one, and the message says it won't start.
+**Finds:** A JSON config its harness won't load. ctxray reads the file the way the harness does: Cursor CLI and OpenCode take comments and trailing commas, Gemini CLI comments only, and Claude Code plain JSON. An empty `.mcp.json`, `.cursor/mcp.json`, or `opencode.json` means no servers, as it does to the harness. Gemini CLI won't start and exits with code 52 on a `.gemini/settings.json` that is empty, broken, or has a trailing comma.
 
-**Fix:** Fix the syntax at the position the message names, or write the file the way its harness reads it. Until then the harness can't read the file.
+**Fix:** Fix the syntax at the position the message names, or write the file the way its harness reads it.
 
 ## bad-toml
 
@@ -128,7 +128,7 @@ Checks marked “Fixed by `ctxray fix`” have a fix with one right answer, and 
 
 **Default:** error
 
-**Finds:** An MCP server with neither `command` nor `url`. In `.cursor/mcp.json` such a server costs more than itself: Cursor CLI then loads no server from the file (see [mcp-config](#mcp-config)).
+**Finds:** An MCP server with neither `command` nor `url`. In `.cursor/mcp.json` such a server makes Cursor CLI load no server from the file (see [mcp-config](#mcp-config)).
 
 OpenCode asks for more: `"type": "local"` with `command` as a list of strings, or `"type": "remote"` with a `url`. On any other entry, like one without `type`, with `"type": "stdio"`, or with `command` as one string, OpenCode won't start at all and exits with code 1.
 
@@ -180,7 +180,7 @@ OpenCode asks for more: `"type": "local"` with `command` as a list of strings, o
 
 **Default:** warning
 
-**Finds:** A skill name only some harnesses accept: use lowercase letters, digits, and hyphens, up to 64.
+**Finds:** A skill name only some harnesses accept.
 
 **Fix:** Rename the skill to lowercase letters, digits, and hyphens, up to 64 characters, and its folder with it.
 
@@ -214,7 +214,7 @@ OpenCode asks for more: `"type": "local"` with `command` as a list of strings, o
 - **Both show under one name.** Codex lists every copy. So does Cursor CLI for two folders that give one `name`. The model can't tell them apart.
 - **Chance picks one.** OpenCode reads every SKILL.md at once and keeps the one read last.
 
-The two texts also drift apart on the next edit. A symlink from one root to the other, or a copy with the same text, counts as one skill.
+A symlink from one root to the other, or a copy with the same text, counts as one skill.
 
 **Fix:** Keep one copy and link the other root to it: `ln -s ../../.agents/skills/deploy .claude/skills/deploy`. Or rename one of the skills when they really do different things.
 
@@ -300,7 +300,7 @@ The two texts also drift apart on the next edit. A symlink from one root to the 
 
 **Default:** error
 
-**Finds:** A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value. A password in a URL to this machine or to a compose service, like `postgres://postgres:postgres@localhost:5432/db`, shows how to run the tests and stays quiet. Traces and reports still hide it.
+**Finds:** A key, a token, a password, or a private key in a file the model reads. The finding names its kind and line, never the value. A password in a URL to this machine or to a compose service, like `postgres://postgres:postgres@localhost:5432/db`, isn't a finding, though traces and reports still hide it.
 
 **Fix:** Remove the secret from the file and revoke it: it may already sit in the git history. Let the agent read it from an environment variable instead.
 
@@ -310,7 +310,7 @@ The two texts also drift apart on the next edit. A symlink from one root to the 
 
 **Fixed by `ctxray fix`:** deletes exactly the characters the finding names. A joiner inside an emoji or between Persian letters stays.
 
-**Finds:** Characters you don't see and the model reads as text, in any file the harness reads. Bidi controls like U+202E and U+2066 reorder how a line shows on screen, so a reviewer reads something other than what the model gets: the Trojan Source attack. Tag characters U+E0000 to U+E007F spell out hidden ASCII, and the finding decodes it. Zero-width characters like U+200B, U+200D, and U+2060 hide inside words. Codex, Gemini CLI, OpenCode, and Cursor CLI send all of them to the model as they are, and so does Claude Code in CLAUDE.md and rules. A joiner inside an emoji or between Persian, Arabic, or Indic letters, a flag like England's, and a byte order mark that opens the file don't count.
+**Finds:** Characters you don't see and the model reads as text, in any file the harness reads. Bidi controls like U+202E and U+2066 reorder how a line shows on screen, so a reviewer reads something other than what the model gets (the Trojan Source attack). Tag characters U+E0000 to U+E007F spell out hidden ASCII, and the finding decodes it. Zero-width characters like U+200B, U+200D, and U+2060 hide inside words. Codex, Gemini CLI, OpenCode, and Cursor CLI send all of them to the model as they are, and so does Claude Code in CLAUDE.md and rules. A joiner inside an emoji or between Persian, Arabic, or Indic letters, a flag like England's, and a byte order mark that opens the file don't count.
 
 **Fix:** Delete the characters. To see them, search with ripgrep: `rg -n '[\x{200B}-\x{200D}\x{2060}\x{202A}-\x{202E}\x{2066}-\x{2069}]' FILE`, or open the file in an editor that highlights invisible Unicode, like VS Code. When a file came from someone else, read what the tag characters spell before you trust the rest.
 
@@ -320,7 +320,7 @@ The two texts also drift apart on the next edit. A symlink from one root to the 
 
 **Fixed by `ctxray fix`:** renames the field to the one the finding suggests, unless the file already has a field of that name.
 
-**Finds:** A frontmatter field no harness reads that looks like one they do, with the field it likely meant: `desciption`, `allowed_tools` for `allowed-tools`, `glob` for `globs`, `path` for `paths`, `alwaysapply` for `alwaysApply`. Harnesses compare field names exactly and skip what they don't know without a word, so a typo quietly turns the setting off. ctxray checks skills, commands, Cursor rules, and Gemini CLI commands against the fields the builds of Claude Code, Codex, Gemini CLI, OpenCode, and Cursor CLI read, plus the Agent Skills spec. A field of your own like `tags` that resembles nothing they read stays quiet.
+**Finds:** A frontmatter field no harness reads that looks like one they do, with the field it likely meant: `desciption`, `allowed_tools` for `allowed-tools`, `glob` for `globs`, `path` for `paths`, `alwaysapply` for `alwaysApply`. Harnesses skip unknown fields without a word, so a typo turns the setting off. ctxray checks skills, commands, Cursor rules, and Gemini CLI commands. A field of your own like `tags` that resembles nothing they read stays quiet.
 
 **Fix:** Rename the field to the one the finding suggests. Claude Code's rules read only `paths`, and `rule-field` covers them.
 
@@ -345,7 +345,7 @@ The text of your .cursorrules
 
 **Default:** error when the built-in always wins, warning otherwise
 
-**Finds:** A project command or skill named like a built-in slash command of the harness. Each harness settles the clash its own way, read from its build:
+**Finds:** A project command or skill named like a built-in slash command of the harness. Each harness settles the clash its own way:
 
 | Harness | What happens |
 |---|---|
@@ -363,9 +363,9 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Default:** error when the script is missing, warning when it isn't executable
 
-**Fixed by `ctxray fix`:** sets the execute bit. A missing script stays for you: only you know where it went.
+**Fixed by `ctxray fix`:** sets the execute bit. A missing script stays for you.
 
-**Finds:** A hook that runs a script of the project which doesn't exist, or which it starts directly without the execute bit. Claude Code reads hooks from `.claude/settings.json` and `.claude/settings.local.json`, Cursor CLI from `.cursor/hooks.json` and the same Claude files, Gemini CLI from `.gemini/settings.json`, Codex from `.codex/config.toml` and `.codex/hooks.json`. OpenCode hooks in through JS plugins, with no command to check. ctxray follows `./x.sh`, `scripts/x.sh`, `$CLAUDE_PROJECT_DIR/…` (and the `GEMINI_` and `CURSOR_` ones), and the script after `node`, `python3`, `bash`, and other interpreters. A command from PATH like `npx prettier` differs between machines and stays out. Windows has no execute bit, so there only a missing file counts.
+**Finds:** A hook that runs a script of the project which doesn't exist, or which it starts directly without the execute bit. Claude Code reads hooks from `.claude/settings.json` and `.claude/settings.local.json`, Cursor CLI from `.cursor/hooks.json` and the same Claude files, Gemini CLI from `.gemini/settings.json`, Codex from `.codex/config.toml` and `.codex/hooks.json`. OpenCode hooks in through JS plugins, with no command to check. ctxray follows `./x.sh`, `scripts/x.sh`, `$CLAUDE_PROJECT_DIR/…` (and the `GEMINI_` and `CURSOR_` ones), and the script after `node`, `python3`, `bash`, and other interpreters. Commands from PATH like `npx prettier` aren't checked. Windows has no execute bit, so there only a missing file counts.
 
 **Fix:** Commit the script or fix its path. For a script the hook runs directly, set the bit and commit it: `chmod +x scripts/fmt.sh && git add scripts/fmt.sh`.
 
@@ -375,7 +375,7 @@ A command in a subfolder has a name of its own, like Claude Code's `/opsx:update
 
 **Fixed by `ctxray fix`:** sets the execute bit. A missing file stays for you.
 
-**Finds:** A local MCP server whose program or script in the project doesn't exist, or a program it starts directly without the execute bit: `./bin/mcp`, or `node mcp/server.js` with no `mcp/server.js`. The harness then fails to start the server, and its tools never reach the model. ctxray reads `.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor CLI, `[mcp_servers]` in `.codex/config.toml` for Codex, `mcpServers` in `.gemini/settings.json` for Gemini CLI, and `mcp` in `opencode.json` for OpenCode. Every one of them starts the server without a shell, in the folder it runs in or the server's `cwd`, so a relative path counts from there. `npx`, `uvx`, and other commands from PATH stay out.
+**Finds:** A local MCP server whose program or script in the project doesn't exist, or a program it starts directly without the execute bit: `./bin/mcp`, or `node mcp/server.js` with no `mcp/server.js`. The harness then fails to start the server, and its tools never reach the model. Every harness starts the server without a shell, in the folder it runs in or the server's `cwd`, so a relative path counts from there. `npx`, `uvx`, and other commands from PATH aren't checked.
 
 **Fix:** Fix the path, add `cwd` when the script lives in a subfolder, or commit the missing file. For a program started directly, `chmod +x` it and commit.
 
@@ -419,7 +419,7 @@ OpenCode checks the rest of an entry too, and one broken field keeps it from sta
 
 **Fixed by [`ctxray fix --ai`](Autofix):** writes what the skill does and when to use it, from the body of SKILL.md.
 
-**Finds:** A skill the model sees in the listing whose description has fewer than four words or 20 characters, like “Cut a release.”. The model picks a skill by its description alone, so a short one gives it too little to know when the skill fits.
+**Finds:** A skill the model sees in the listing whose description has fewer than four words or 20 characters, like “Cut a release.”. The model picks a skill by its description alone.
 
 **Fix:** Say what the skill does and when to use it: “Use when the user asks to cut a release: bumps the version, updates CHANGELOG.md, and tags the commit.”
 
@@ -437,7 +437,7 @@ OpenCode checks the rest of an entry too, and one broken field keeps it from sta
 
 **Default:** info
 
-**Finds:** An HTML comment in an instruction file that the model reads, like `<!-- TODO: drop after the Gradle 9 move -->`. GitHub and editors hide it, so it reads like a note for people, but harnesses don't render Markdown:
+**Finds:** An HTML comment in an instruction file that the model reads, like `<!-- TODO: drop after the Gradle 9 move -->`. GitHub and editors hide it, but harnesses don't render Markdown:
 
 | Harness | What the model gets |
 |---|---|
@@ -446,8 +446,7 @@ OpenCode checks the rest of an entry too, and one broken field keeps it from sta
 
 A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` comments stay out of this check. They still reach the model in the harnesses that keep comments.
 
-**Fix:** Nothing to fix when the note may reach the model. Otherwise move it to a file no harness reads, such as `docs/agents-notes.md`, or, for Claude Code alone, put it on lines of its own. Set the check to `off` in `lint.rules` when you don't want to hear about it.
-
+**Fix:** Nothing to fix when the note may reach the model. Otherwise move it to a file no harness reads, such as `docs/agents-notes.md`, or, for Claude Code alone, put it on lines of its own.
 ## personal-data
 
 **Default:** warning
@@ -500,11 +499,11 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 
 **Default:** warning
 
+**Fixed by `ctxray fix`:** gives a harness that misses a file a symlink to it under the name the harness reads, like `GEMINI.md` → `CLAUDE.md` (→ `AGENTS.md` when both files are there), and gives it the skills it misses through a link from a skills folder it reads, like `.agents/skills` → `../.claude/skills`. In a repository the link goes straight into git's index. When a file with text of its own already holds that name, you decide which text stays, and the finding stays too. Rules in one harness's own format, like `.claude/rules`, stay as they are.
+
 **Finds:** A file some harnesses of the run read and others don't, with nothing they read saying the same.
 
 **Fix:** Give every harness of the run the same instructions, for example AGENTS.md for all and a CLAUDE.md that imports it with `@AGENTS.md`. When the difference is on purpose, set `ignoreHarnessDifferences: true`.
-
-**Fixed by `ctxray fix`:** gives a harness that misses a file a symlink to it under the name the harness reads, like `GEMINI.md` → `CLAUDE.md` (→ `AGENTS.md` when both files are there), and gives it the skills it misses through a link from a skills folder it reads, like `.agents/skills` → `../.claude/skills`. In a repository the link goes straight into git's index. When a file with text of its own already holds that name, you decide which text stays, and the finding stays too. Rules in one harness's own format, like `.claude/rules`, stay as they are.
 
 A plugin gives Claude Code skills ctxray doesn't see: it installs into `~/.claude`, outside the project. When Claude Code gets the `deploy-*` skills from a plugin and the other harnesses from `.agents/skills`, quiet the difference for those skills only:
 

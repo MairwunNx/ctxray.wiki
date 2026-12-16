@@ -47,7 +47,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 <img alt="Вкладка «Файлы»: CLAUDE.md, 104 токена, под ним docs/payments.md и docs/style.md, оба импортированы из CLAUDE.md." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-loadout-files-ru.png">
 
-Все числа здесь считает сам Claude Code, так же как `/context`, поэтому для этой сессии и модели они точные. Собственные подсчёты ctxray в других местах помечены ≈. Строке и панели нужен Claude Code 2.1.286 или новее. Более старая версия их пропускает, а остальной плагин работает. Они говорят по-английски и по-русски и выбирают язык так же, как CLI: `CTXRAY_LANG`, затем `LC_ALL`, `LC_MESSAGES` и `LANG`.
+Все числа здесь считает сам Claude Code, так же как `/context`, поэтому для этой сессии и модели они точные. Строке и панели нужен Claude Code 2.1.286 или новее. Более старая версия их пропускает, а остальной плагин работает. Они говорят по-английски и по-русски и выбирают язык так же, как CLI: `CTXRAY_LANG`, затем `LC_ALL`, `LC_MESSAGES` и `LANG`.
 
 ### `/ctxray`
 
@@ -55,11 +55,9 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 <img alt="/ctxray в Claude Code: около 34 тысяч токенов в контексте, из них 27 тысяч — встроенные инструменты, CLAUDE.md с двумя импортами меньше 400, 13 встроенных скиллов в одной строке." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/claude-plugin-ctxray-ru.png">
 
-Собственные скиллы и MCP-сервер плагина перечислены отдельно и в итоги не входят, так что ctxray не считает сам себя. Локальные подсчёты помечены ≈, как везде в ctxray.
+Собственные скиллы и MCP-сервер плагина перечислены отдельно и в итоги не входят. Скиллы, встроенные в Claude Code, занимают одну строку с суммой.
 
-`/ctxray` читает запросы, которые Claude Code записывает в транскрипт сессии. Для этого нужен Claude Code 2.1.311 или новее: более старая версия может их не записывать, и тогда `/ctxray` так и скажет. До первого запроса сессии восстанавливать ещё нечего: `/ctxray` попросит сначала задать вопрос.
-
-Скиллы, встроенные в Claude Code, занимают одну строку: изменить их нельзя, важна только сумма.
+`/ctxray` нужен Claude Code 2.1.311 или новее: более старая версия может не записывать запросы в транскрипт, и тогда `/ctxray` так и скажет. До первого запроса сессии `/ctxray` попросит сначала задать вопрос.
 
 ### `/ctxray-test`
 
@@ -110,19 +108,19 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 ## Скиллы в других харнессах
 
-Два скилла плагина работают в любом харнессе, который читает Agent Skills: `write-tests` и `ctxray-test`. GitHub CLI 2.90.0 или новее ставит их командой `gh skill`. Она пока в preview и ещё может измениться:
+Два скилла плагина работают в любом харнессе, который читает Agent Skills: `write-tests` и `ctxray-test`. GitHub CLI 2.90.0 или новее ставит их командой `gh skill`:
 
 ```sh
 gh skill install MairwunNx/ctxray packages/claude-plugin/skills/write-tests --agent codex
 gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --agent codex
 ```
 
-`--agent` принимает `codex`, `gemini-cli`, `opencode` или `cursor`. В проекте все четыре читают `.agents/skills`, так что одной установки хватит всем. Закоммитьте папку, и команда и CI получат те же скиллы: до тех пор L1 помечает их как [`not-shared`](Lint-Rules-RU#not-shared). gh берёт последний релиз ctxray и записывает источник в каждый `SKILL.md` как `metadata.github-*`. `gh skill update --all` обновляет скиллы до нового релиза.
+`--agent` принимает `codex`, `gemini-cli`, `opencode` или `cursor`. В проекте все четыре читают `.agents/skills`, так что одной установки хватит всем. Закоммитьте папку, и команда и CI получат те же скиллы: до тех пор L1 помечает их как [`not-shared`](Lint-Rules-RU#not-shared). `gh skill update --all` обновляет скиллы до нового релиза.
 
 Вне Claude Code `ctxray-test` — скилл, а не слэш-команда: вызовите его так, как ваш харнесс вызывает скилл по имени, и добавьте флаги для `ctxray test` в то же сообщение.
 
-Скилл `ctxray`, на котором работает `/ctxray`, остаётся только в плагине. Ему нужны ID сессии и папка плагина, а их даёт только Claude Code — `CLAUDE_SESSION_ID` и `CLAUDE_PLUGIN_ROOT`.
+Скилл `ctxray`, на котором работает `/ctxray`, работает только в Claude Code.
 
-MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)). Codex умеет ставить и этот плагин из маркетплейса, но там его MCP-сервер пока смотрит на Claude Code, поэтому подключайте ctxray через `ctxray mcp add codex`.
+MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)). Codex умеет ставить и этот плагин из маркетплейса, но там его MCP-сервер смотрит на Claude Code, поэтому подключайте ctxray через `ctxray mcp add codex`.
 
 Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).

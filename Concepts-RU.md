@@ -1,7 +1,5 @@
 [English version](Concepts)
 
-Все команды и тесты опираются на понятия с этой страницы: Loadout, активацию, харнесс, токены и ≈, бэкенды модели.
-
 ## Loadout
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-ru-dark.svg"><img alt="Файлы проекта проходят через харнесс, он добавляет свой системный промпт и инструменты, и получается контекст модели: системный промпт, встроенные инструменты, правила, скиллы, MCP-серверы и инструменты, команды." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/loadout-ru-light.svg"></picture>
@@ -27,7 +25,7 @@ Loadout зависит от того, где агент стартует и с �
 
 ## Активация
 
-У каждого правила и скилла один из четырёх видов активации. Этот словарь общий для всех харнессов: на него ложатся `alwaysApply`, `globs` и `description` из Cursor, `paths` из Claude Code, вложенные `CLAUDE.md` и всё остальное.
+У каждого правила и скилла один из четырёх видов активации, общих для всех харнессов. На них ложатся `alwaysApply`, `globs` и `description` из Cursor, `paths` из Claude Code и вложенные `CLAUDE.md`.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-ru-dark.svg"><img alt="always загружается в каждой сессии своей зоны, path — когда агент работает с подходящими файлами, intent — когда модель выбирает по описанию, manual — только когда вы его назовёте. always и path решает харнесс, intent — модель, manual — вы." src="https://raw.githubusercontent.com/MairwunNx/ctxray/master/docs/images/activation-ru-light.svg"></picture>
 
@@ -63,7 +61,7 @@ Loadout зависит от того, где агент стартует и с �
 
 ### Почему один репозиторий даёт харнессам разные инструкции
 
-Каждый харнесс читает свои файлы. Claude Code читает `CLAUDE.md` и `.claude/rules`. Codex — `AGENTS.md`. Gemini CLI — `GEMINI.md` или имена из своих настроек. Правило из `.claude/rules/payments.md` никогда не дойдёт до Codex, и коллега, который работает в Codex, его не увидит.
+Каждый харнесс читает свои файлы. Claude Code читает `CLAUDE.md` и `.claude/rules`. Codex — `AGENTS.md`. Gemini CLI — `GEMINI.md` или имена из своих настроек. Правило из `.claude/rules/payments.md` никогда не дойдёт до Codex.
 
 ctxray ловит это на L1 предупреждением `harness-differences`. Для каждого файла, который один харнесс читает, а другой нет, ctxray проверяет, получает ли второй тот же текст другим путём: через копию, симлинк, импорт или те же слова в файле, который он читает. Если нет, вы увидите:
 
@@ -77,17 +75,17 @@ ctxray ловит это на L1 предупреждением `harness-differe
 
 ## Токены
 
-Каждый Loadout говорит, сколько токенов стоит каждый кусок и как они посчитаны. Счёт на вашей машине — это оценка. ctxray всегда помечает её ≈ и никогда не выдаёт за точное число: ни в терминале, ни в HTML-отчёте, ни в сводке Markdown.
+Каждый Loadout говорит, сколько токенов стоит каждый кусок и как они посчитаны. Счёт на вашей машине — это оценка, и каждый отчёт помечает её ≈.
 
 Токенайзер зависит от харнесса и семейства модели за ним:
 
 | Харнесс | Как считает ctxray | Метод в выводе |
 |---|---|---|
-| Claude Code | o200k, умноженный на коэффициенты, измеренные по счёту самого Claude для каждого вида текста: проза, код, JSON, нелатинский текст, метаданные | `local:o200k_base+calibrated:claude-sonnet-5-5` |
+| Claude Code | o200k, умноженный на коэффициенты, измеренные по счёту самого Claude для каждого вида текста | `local:o200k_base+calibrated:claude-sonnet-5-5` |
 | Gemini CLI | словарь Gemma, который ctxray носит с собой. Если он не загрузился — o200k | `local:gemma4` |
 | Codex, OpenCode, Cursor | o200k, токенайзер нынешних моделей OpenAI | `local:o200k_base` |
 
-Коэффициенты Claude лежат примерно между 1,54 и 1,68: на тот же текст Claude насчитывает больше токенов, чем o200k. `ctxray calibrate` заново измеряет их с вашим ключом, см. [Commands](Commands-RU).
+`ctxray calibrate` заново измеряет коэффициенты Claude с вашим ключом, см. [Commands](Commands-RU).
 
 Чтобы получить точные числа, пусть считает провайдер. Поставьте `exactTokens: true` в конфиге или `CTXRAY_EXACT_TOKENS=1`, и каждый захваченный Loadout посчитает собственный эндпоинт провайдера, через ваш upstream и ваш ключ:
 
@@ -97,9 +95,9 @@ ctxray ловит это на L1 предупреждением `harness-differe
 | OpenAI | `/v1/responses/input_tokens` | `provider:openai.input_tokens` |
 | Gemini | `/v1beta/models/<model>:countTokens` | `provider:gemini.countTokens` |
 
-Точные числа теряют ≈ и получают `framing` — токены, которые не принадлежат ни одному компоненту, например переписку и преамбулу вызова инструментов. ctxray кеширует их в `tokens.db` в папке своего кеша, так что один и тот же текст не считается дважды. У Chat Completions эндпоинта для подсчёта нет, поэтому у Cursor CLI и провайдера OpenCode по умолчанию остаются оценки. В режиме offline ctxray точный счёт не запрашивает. Про upstream и ключи рассказывают [Configuration](Configuration-RU) и [Enterprise](Enterprise-RU).
+Точные числа теряют ≈ и получают `framing` — токены, которые не принадлежат ни одному компоненту, например переписку и преамбулу вызова инструментов. ctxray кеширует результаты в `tokens.db` в папке своего кеша. У Chat Completions эндпоинта для подсчёта нет, поэтому у Cursor CLI и провайдера OpenCode по умолчанию остаются оценки. В режиме offline ctxray точный счёт не запрашивает. Про upstream и ключи рассказывают [Configuration](Configuration-RU) и [Enterprise](Enterprise-RU).
 
-У отложенного MCP-сервера два точных числа. Запрос называет только имена его инструментов, а схемы загружаются, когда модель о них попросит: `byMcpServer` хранит, сколько сервер стоит тогда, как и локальный счёт, а `byMcpServerListed` — сколько он стоит в самом запросе. В строку `mcp` и в total входит только второе. У Codex ctxray считает схемы, которые сам Codex отдаёт на пробу L4.
+У отложенного MCP-сервера два точных числа. Запрос называет только имена его инструментов, а схемы загружаются, когда модель о них попросит: `byMcpServer` хранит, сколько сервер стоит тогда, как и локальный счёт, а `byMcpServerListed` — сколько он стоит в самом запросе. В строку `mcp` и в total входит только второе.
 
 По файлам нельзя узнать, сколько стоят системный промпт, встроенные инструменты и схемы MCP-инструментов. `inspect` показывает их как «после запуска»: ctxray посчитает их, когда запустит харнесс, начиная с L4.
 

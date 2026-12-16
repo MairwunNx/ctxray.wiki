@@ -46,7 +46,7 @@ CTXRAY_CACHE_DIR="$dir/cache" bun "$repo/packages/ctxray/src/app/main.ts" test -
 
 ## Правила
 
-Эти правила действуют для каждого изменения. Изменение, которое нарушает одно из них, ревью вернёт.
+Изменение, которое нарушает одно из этих правил, ревью вернёт.
 
 - **Стек.** Bun, TypeScript в строгом режиме и Elysia, больше ничего.
 - **Архитектура.** Строго Feature-Action Architecture. Прочитайте `Feature-Action-Architecture/AI.md` и `Feature-Action-Architecture/examples/ts-bun.md`. Импорты идут только вниз, через `index.ts` каждого слайса и его алиас с `#` ([Architecture](Architecture-RU#импорты-и-алиасы)).
@@ -124,7 +124,7 @@ bun scripts/record-payloads.ts codex      # один
 
 npm принимает пакеты без токена, через trusted publishing: у каждого из девяти пакетов на npmjs.com доверенные издатели — `release.yml` и `next.yml` из `MairwunNx/ctxray`. Новый платформенный пакет не может назвать их, пока его нет в npm, поэтому первую версию мейнтейнер публикует вручную токеном и только потом добавляет двух издателей.
 
-Между релизами, когда переменная `NEXT_CHANNEL` включена, каждый push в `master` выходит в канал `next`: dist-tag `next` в npm и образ `:edge`. Версия — патч после самого нового тега релиза с номером запуска, например `0.1.1-next.42`, так что она сортируется выше релиза, за которым идёт:
+Между релизами, когда переменная `NEXT_CHANNEL` включена, каждый push в `master` выходит в канал `next`: dist-tag `next` в npm и образ `:edge`. Версия — патч после самого нового тега релиза с номером запуска, например `0.1.1-next.42`:
 
 ```sh
 npm install -g @mairwunnx/ctxray@next
