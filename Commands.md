@@ -354,7 +354,7 @@ ctxray adds its own entry and keeps everything else in the file. When the config
 | Option | Meaning |
 |---|---|
 | `--project` | With `add`: write the project's config instead of yours |
-| `--harness <ids>` | Harnesses a tool call looks at when it names none, like `claude-code` |
+| `--harness <ids>` | Harnesses a tool call looks at when it names none, like `claude-code`. Without it, the harness of the client that connected, when ctxray knows it: Claude Code, Codex, Gemini CLI, OpenCode, or Cursor CLI |
 
 Exit codes for `add`: 0 when ctxray is connected or already was, 2 for an unknown agent, 4 when the agent isn't on `PATH`, its `mcp add` fails, or the file has comments.
 

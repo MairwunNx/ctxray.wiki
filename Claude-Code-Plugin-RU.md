@@ -13,6 +13,17 @@ claude plugin install ctxray@ctxray
 
 Версия плагина совпадает с версией CLI. `claude plugin marketplace update ctxray` и `claude plugin update ctxray@ctxray` обновляют его до последнего релиза.
 
+### В Codex
+
+Codex читает тот же маркетплейс, поэтому те же два шага ставят плагин и туда:
+
+```sh
+codex plugin marketplace add MairwunNx/ctxray
+codex plugin add ctxray@ctxray
+```
+
+В Codex плагин даёт скиллы `write-tests` и `ctxray-test` и MCP-сервер, который смотрит на Codex. `/ctxray` и строка loadout читают сессию Claude Code, поэтому в Codex их нет. `ctxray-test` Codex запускает, только когда вы зовёте его по имени, как Claude Code запускает `/ctxray-test`, только когда вы его набираете. `codex plugin marketplace upgrade ctxray` загружает последний релиз маркетплейса. После установки или обновления начните новую сессию.
+
 ### Без доступа к сети
 
 В каждом релизе плагин лежит отдельным файлом `ctxray-claude-plugin.zip`, и ещё одна копия есть в каждом архиве релиза. Claude Code загружает zip как есть:
@@ -82,7 +93,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 ## MCP-сервер
 
-Плагин запускает `ctxray mcp --harness claude-code` — MCP-сервер на stdin и stdout. Claude видит три инструмента:
+Плагин запускает `ctxray mcp` — MCP-сервер на stdin и stdout. Claude видит три инструмента:
 
 | Инструмент | Входные данные | Запускает |
 |---|---|---|
@@ -90,11 +101,11 @@ claude --plugin-dir ctxray-claude-plugin.zip
 | `run` | `layer` (например, `L1,L2,L3`), `filter`, `harness` | `ctxray test` |
 | `diff` | `base` (обязательно, например `main` или `HEAD~1`), `harness` | `ctxray diff` |
 
-Все входные данные, кроме `base`, необязательны. Вызов без `harness` смотрит на Claude Code — это собственный `--harness` сервера.
+Все входные данные, кроме `base`, необязательны. Вызов без `harness` смотрит на харнесс, в котором работает сервер: в Claude Code — на Claude Code, в Codex — на Codex. Сервер различает их по имени, которое клиент называет при подключении, и знает Claude Code, Codex, Gemini CLI, OpenCode и Cursor CLI.
 
 Каждый вызов запускает ctxray в папке проекта, где работает Claude Code, без цвета, и возвращает напечатанное, обрезанное до 40 000 символов. Упавший тест или сломанный конфиг помечают вызов как ошибку, так что Claude понимает, что проверка не прошла. Описания инструментов подсказывают Claude вызывать `diff` после правки правила, скилла или конфига MCP: так он видит, вырос ли контекст и насколько.
 
-`ctxray mcp` работает с любым агентом, который говорит на MCP, а не только с Claude Code. Укажите харнессы, на которые он смотрит по умолчанию:
+`ctxray mcp` работает с любым агентом, который говорит на MCP. С незнакомым клиентом вызов без `harness` смотрит на все харнессы вашего конфига. `--harness` задаёт харнессы, на которые вызов смотрит по умолчанию, какой бы ни был клиент:
 
 ```jsonc
 {
@@ -121,6 +132,6 @@ gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --ag
 
 Скилл `ctxray`, на котором работает `/ctxray`, работает только в Claude Code.
 
-MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)). Codex умеет ставить и этот плагин из маркетплейса, но там его MCP-сервер смотрит на Claude Code, поэтому подключайте ctxray через `ctxray mcp add codex`.
+В Codex весь плагин ставится из маркетплейса, как показано в разделе [В Codex](#в-codex). MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex без плагина, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)).
 
 Что на этой странице не меняется между релизами — в разделе [Версии](Commands-RU#версии).

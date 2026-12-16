@@ -13,6 +13,17 @@ claude plugin install ctxray@ctxray
 
 The plugin carries the same version as the CLI. `claude plugin marketplace update ctxray` and `claude plugin update ctxray@ctxray` bring it to the latest release.
 
+### In Codex
+
+Codex reads the same marketplace, so the same two steps install the plugin there:
+
+```sh
+codex plugin marketplace add MairwunNx/ctxray
+codex plugin add ctxray@ctxray
+```
+
+In Codex the plugin brings the `write-tests` and `ctxray-test` skills and the MCP server, which looks at Codex. `/ctxray` and the loadout row read a Claude Code session, so Codex doesn't get them. Codex runs `ctxray-test` only when you call it by name, as Claude Code runs `/ctxray-test` only when you type it. `codex plugin marketplace upgrade ctxray` fetches the latest release of the marketplace. Start a new session after you install or upgrade.
+
 ### Without network access
 
 Each release carries the plugin as `ctxray-claude-plugin.zip`, and every release archive holds a copy too. Claude Code loads the zip as it is:
@@ -82,7 +93,7 @@ When you ask Claude to test your `CLAUDE.md`, rules, skills, or MCP setup, the `
 
 ## The MCP server
 
-The plugin starts `ctxray mcp --harness claude-code`, an MCP server on stdin and stdout. Claude sees three tools:
+The plugin starts `ctxray mcp`, an MCP server on stdin and stdout. Claude sees three tools:
 
 | Tool | Inputs | Runs |
 |---|---|---|
@@ -90,11 +101,11 @@ The plugin starts `ctxray mcp --harness claude-code`, an MCP server on stdin and
 | `run` | `layer` (like `L1,L2,L3`), `filter`, `harness` | `ctxray test` |
 | `diff` | `base` (required, like `main` or `HEAD~1`), `harness` | `ctxray diff` |
 
-All inputs except `base` are optional. A call without `harness` looks at Claude Code, the server's own `--harness`.
+All inputs except `base` are optional. A call without `harness` looks at the harness the server runs in: Claude Code in Claude Code, Codex in Codex. The server tells them apart by the name the client gives when it connects, and it knows Claude Code, Codex, Gemini CLI, OpenCode, and Cursor CLI.
 
 Each call runs ctxray in the project folder Claude Code works in, without color, and hands back what it printed, cut at 40,000 characters. A failed test or a broken config marks the call as an error, so Claude knows the check didn't pass. The tool descriptions steer Claude to use `diff` after it edits a rule, a skill, or an MCP config: it sees whether the change grew the context, and by how much.
 
-`ctxray mcp` works with any agent that speaks MCP, not only with Claude Code. Name the harnesses it should look at by default:
+`ctxray mcp` works with any agent that speaks MCP. For a client it doesn't know, a call without `harness` looks at every harness of your config. `--harness` names the harnesses a call looks at by default, whatever the client:
 
 ```jsonc
 {
@@ -121,6 +132,6 @@ Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the 
 
 The `ctxray` skill behind `/ctxray` works only in Claude Code.
 
-The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)). Codex can install this plugin from the marketplace too, but there its MCP server still looks at Claude Code, so connect ctxray with `ctxray mcp add codex` instead.
+In Codex the whole plugin installs from the marketplace, as [In Codex](#in-codex) shows. The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex without the plugin, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)).
 
 What on this page stays stable across releases: [Versioning](Commands#versioning).
