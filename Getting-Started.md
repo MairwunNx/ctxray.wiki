@@ -99,8 +99,7 @@ From 1.0.0 on, these change only with a new major version: the commands `brew in
 
 ### Docker
 
-One image on `ghcr.io/mairwunnx/ctxray`, for `linux/amd64` and `linux/arm64`, runs every command and every layer. It holds ctxray, git, Node, and ripgrep. Its tags are `latest` and `<version>`. The older `runtime` and `<version>-runtime` tags point at the same image.
-
+One image on `ghcr.io/mairwunnx/ctxray`, for `linux/amd64` and `linux/arm64`, runs every command and every layer. It holds ctxray, git, Node, and ripgrep. Its tags are `latest` and `<version>`.
 Mount your project at `/work`, the image's working folder:
 
 ```sh

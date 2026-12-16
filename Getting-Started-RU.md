@@ -99,8 +99,7 @@ apk add libstdc++ libgcc
 
 ### Docker
 
-Один образ на `ghcr.io/mairwunnx/ctxray`, для `linux/amd64` и `linux/arm64`, запускает любую команду и любой слой. В нём ctxray, git, Node и ripgrep. Его теги — `latest` и `<version>`. Старые теги `runtime` и `<version>-runtime` ведут на тот же образ.
-
+Один образ на `ghcr.io/mairwunnx/ctxray`, для `linux/amd64` и `linux/arm64`, запускает любую команду и любой слой. В нём ctxray, git, Node и ripgrep. Его теги — `latest` и `<version>`.
 Смонтируйте проект в `/work`, рабочую папку образа:
 
 ```sh
