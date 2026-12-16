@@ -210,9 +210,9 @@ OpenCode asks for more: `"type": "local"` with `command` as a list of strings, o
 
 **Finds:** Two skills with different text that one harness takes for one, and says what that harness does with them:
 
-- **One hides the other.** Claude Code lists the skill nearer the folder the agent starts in. Gemini CLI takes `.agents/skills` over `.gemini/skills`, and in one folder the first by path. Cursor CLI keeps one skill per folder under `skills/`, from `.cursor`, then `.claude`, `.codex`, `.grok`, and `.agents`, whatever their `name` says.
+- **One hides the other.** Claude Code lists the skill nearer the folder the agent starts in. Gemini CLI takes `.agents/skills` over `.gemini/skills`, and in one folder the first by path.
 - **Both show under one name.** Codex lists every copy. So does Cursor CLI for two folders that give one `name`. The model can't tell them apart.
-- **Chance picks one.** OpenCode reads every SKILL.md at once and keeps the one read last.
+- **Chance picks one.** OpenCode reads every SKILL.md at once and keeps the one read last. Cursor CLI keeps one skill per folder under `skills/`, whatever their `name` says, and lists the copy it meets first on disk, so the pick changes between file systems.
 
 A symlink from one root to the other, or a copy with the same text, counts as one skill.
 
