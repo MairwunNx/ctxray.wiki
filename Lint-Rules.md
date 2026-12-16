@@ -472,9 +472,9 @@ A comment in a code block is code, and ctxray's own `<!-- ctxray-ignore -->` com
 
 **Fixed by [`ctxray fix --ai`](Autofix):** links the file from the one that should send the agent to it.
 
-**Finds:** An agent file no harness reads and no read file links to, so it reaches no model. Skills in `.github/skills` get a finding of their own: GitHub Copilot reads that folder, but no harness ctxray runs looks in it.
+**Finds:** An agent file no harness reads and no read file links to, so it reaches no model.
 
-**Fixed by `ctxray fix`:** links the skills of `.github/skills` into the folders the harnesses of the run read, like `.agents/skills` → `../.github/skills` and `.claude/skills` → `../.github/skills`, the way [harness-differences](#harness-differences) gives a harness the skills it misses. Copilot still reads them where they are.
+**Fixed by `ctxray fix`:** links the skills of `.github/skills`, the folder GitHub Copilot reads, into the folders the harnesses of the run read: `.agents/skills` → `../.github/skills`, `.claude/skills` → `../.github/skills`. A skill a folder deeper, like `.github/skills/team/triage`, gets a link of its own, `.claude/skills/triage`. Copilot still reads the skills where they are.
 
 **Fix:** Move the file where a harness reads it, link it from a file a harness reads, or delete it. When it isn't meant for agents at all, list it in `lint.ignore`.
 
