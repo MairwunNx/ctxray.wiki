@@ -65,7 +65,7 @@ On Windows, in PowerShell:
 irm https://github.com/MairwunNx/ctxray/releases/latest/download/install.ps1 | iex
 ```
 
-Both scripts pick the build for your system, download it with `SHA256SUMS`, and refuse to install when the checksum doesn't match. `install.sh` puts `ctxray` into `~/.local/bin` and tells you when that folder isn't on your `PATH`. `install.ps1` puts `ctxray.exe` into `%LOCALAPPDATA%\Programs\ctxray` and adds it to your user `PATH`, so open a new terminal afterwards.
+Both scripts pick the build for your system, download it with `SHA256SUMS`, and refuse to install when the checksum doesn't match. `install.sh` puts `ctxray` into `~/.local/bin`. When that folder isn't on your `PATH`, as in macOS's zsh, the script prints the line that adds it for your shell. Running a script again replaces the installed version with the one it downloads. `install.ps1` puts `ctxray.exe` into `%LOCALAPPDATA%\Programs\ctxray` and adds it to your user `PATH`, so open a new terminal afterwards.
 
 These variables change what the scripts do:
 
