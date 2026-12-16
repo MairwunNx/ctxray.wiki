@@ -11,7 +11,7 @@ claude plugin marketplace add MairwunNx/ctxray
 claude plugin install ctxray@ctxray
 ```
 
-The marketplace is this repository. Its `.claude-plugin/marketplace.json` lists one plugin, `ctxray`, from `packages/claude-plugin`. The plugin carries the same version as the CLI.
+The marketplace is this repository. Its `.claude-plugin/marketplace.json` lists one plugin, `ctxray`, from `packages/claude-plugin`. The plugin carries the same version as the CLI. Each release commits that version to this repository, so `claude plugin marketplace update ctxray` and `claude plugin update ctxray@ctxray` bring the plugin to the latest release.
 
 ### Without network access
 
@@ -57,7 +57,7 @@ Claude Code counts every number here itself, the same way `/context` does, so th
 
 The plugin's own skills and MCP server are listed apart and left out of the totals, so ctxray doesn't count itself in what it measures. Local counts carry ≈, as everywhere in ctxray.
 
-`/ctxray` reads the requests Claude Code writes into the session's transcript. ctxray checks this on Claude Code 2.1.311 and 2.1.325. An older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
+`/ctxray` reads the requests Claude Code writes into the session's transcript. ctxray checks this on Claude Code 2.1.311 to 2.1.348. An older version may not write them, and `/ctxray` then says so. Before the session's first request there's nothing to rebuild yet: `/ctxray` asks you to ask something first.
 
 The skills that ship with Claude Code share one line: you can't change them, only their total matters.
 
@@ -107,3 +107,24 @@ Each call runs ctxray in the project folder Claude Code works in, without colour
 ```
 
 [Commands](Commands) lists every option of `ctxray mcp`.
+
+## Skills in other harnesses
+
+Two of the plugin's skills work in any harness that reads Agent Skills: `write-tests` and `ctxray-test`. GitHub CLI 2.90.0 or newer installs them with `gh skill`, a preview command that may still change:
+
+```sh
+gh skill install MairwunNx/ctxray packages/claude-plugin/skills/write-tests --agent codex
+gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --agent codex
+```
+
+`--agent` takes `codex`, `gemini-cli`, `opencode`, or `cursor`. In a project all four read `.agents/skills`, so one install serves them all. Commit the folder, and your team and CI get the same skills: until then, L1 reports them as [`not-shared`](Lint-Rules#not-shared). gh takes the latest ctxray release and writes where it came from into each `SKILL.md` as `metadata.github-*`, which ctxray's checks accept. `gh skill update --all` brings the skills to a newer release.
+
+Outside Claude Code, `ctxray-test` is a skill, not a slash command: call it the way your harness calls a skill by name and add the flags for `ctxray test` in the same message.
+
+The `ctxray` skill behind `/ctxray` stays with the plugin. It needs the session's ID and the plugin's folder, and only Claude Code gives them, as `CLAUDE_SESSION_ID` and `CLAUDE_PLUGIN_ROOT`.
+
+The MCP server works everywhere: `ctxray mcp add codex` connects it to Codex, and the same goes for `gemini-cli`, `opencode`, and `cursor-cli` ([Commands](Commands#mcp)). Codex can install this plugin from the marketplace too, but there its MCP server still looks at Claude Code, so connect ctxray with `ctxray mcp add codex` instead.
+
+## Stable from 1.0.0
+
+From 1.0.0 on, these change only with a new major version: the marketplace `ctxray` in `MairwunNx/ctxray` and the plugin `ctxray@ctxray`, the commands `/ctxray`, `/ctxray-test` with the flags it passes on to `ctxray test`, and `/ctxray-loadout`, the skill `write-tests`, the MCP server `ctxray` with its tools `inspect`, `run`, and `diff` and their inputs, the release asset `ctxray-claude-plugin.zip`, and the plugin's version, which is the CLI's. A minor version may add a command, a tool, or an input. `ctxray __session` belongs to the plugin and may change in any release, and so may the report `/ctxray` prints.

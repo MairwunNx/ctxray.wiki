@@ -11,7 +11,7 @@ claude plugin marketplace add MairwunNx/ctxray
 claude plugin install ctxray@ctxray
 ```
 
-Маркетплейс — это сам репозиторий ctxray. Его `.claude-plugin/marketplace.json` описывает один плагин, `ctxray`, из `packages/claude-plugin`. Версия плагина совпадает с версией CLI.
+Маркетплейс — это сам репозиторий ctxray. Его `.claude-plugin/marketplace.json` описывает один плагин, `ctxray`, из `packages/claude-plugin`. Версия плагина совпадает с версией CLI. Каждый релиз записывает эту версию в репозиторий, поэтому `claude plugin marketplace update ctxray` и `claude plugin update ctxray@ctxray` обновляют плагин до последнего релиза.
 
 ### Без доступа к сети
 
@@ -57,7 +57,7 @@ claude --plugin-dir ctxray-claude-plugin.zip
 
 Собственные скиллы и MCP-сервер плагина перечислены отдельно и в итоги не входят, так что ctxray не считает сам себя. Локальные подсчёты помечены ≈, как везде в ctxray.
 
-`/ctxray` читает запросы, которые Claude Code записывает в транскрипт сессии. ctxray проверяет это на Claude Code 2.1.311 и 2.1.325. Более старая версия может их не записывать, и тогда `/ctxray` так и скажет. До первого запроса сессии восстанавливать ещё нечего: `/ctxray` попросит сначала задать вопрос.
+`/ctxray` читает запросы, которые Claude Code записывает в транскрипт сессии. ctxray проверяет это на Claude Code с 2.1.311 по 2.1.348. Более старая версия может их не записывать, и тогда `/ctxray` так и скажет. До первого запроса сессии восстанавливать ещё нечего: `/ctxray` попросит сначала задать вопрос.
 
 Скиллы, встроенные в Claude Code, занимают одну строку: изменить их нельзя, важна только сумма.
 
@@ -107,3 +107,24 @@ claude --plugin-dir ctxray-claude-plugin.zip
 ```
 
 Все параметры `ctxray mcp` перечислены на странице [Commands](Commands-RU).
+
+## Скиллы в других харнессах
+
+Два скилла плагина работают в любом харнессе, который читает Agent Skills: `write-tests` и `ctxray-test`. GitHub CLI 2.90.0 или новее ставит их командой `gh skill`. Она пока в preview и ещё может измениться:
+
+```sh
+gh skill install MairwunNx/ctxray packages/claude-plugin/skills/write-tests --agent codex
+gh skill install MairwunNx/ctxray packages/claude-plugin/skills/ctxray-test --agent codex
+```
+
+`--agent` принимает `codex`, `gemini-cli`, `opencode` или `cursor`. В проекте все четыре читают `.agents/skills`, так что одной установки хватит всем. Закоммитьте папку, и команда и CI получат те же скиллы: до тех пор L1 помечает их как [`not-shared`](Lint-Rules-RU#not-shared). gh берёт последний релиз ctxray и записывает источник в каждый `SKILL.md` как `metadata.github-*`, проверки ctxray это принимают. `gh skill update --all` обновляет скиллы до нового релиза.
+
+Вне Claude Code `ctxray-test` — скилл, а не слэш-команда: вызовите его так, как ваш харнесс вызывает скилл по имени, и добавьте флаги для `ctxray test` в то же сообщение.
+
+Скилл `ctxray`, на котором работает `/ctxray`, остаётся только в плагине. Ему нужны ID сессии и папка плагина, а их даёт только Claude Code — `CLAUDE_SESSION_ID` и `CLAUDE_PLUGIN_ROOT`.
+
+MCP-сервер работает везде: `ctxray mcp add codex` подключает его к Codex, так же — к `gemini-cli`, `opencode` и `cursor-cli` ([Commands](Commands-RU#mcp)). Codex умеет ставить и этот плагин из маркетплейса, но там его MCP-сервер пока смотрит на Claude Code, поэтому подключайте ctxray через `ctxray mcp add codex`.
+
+## Стабильно с 1.0.0
+
+С 1.0.0 это меняется только с новой мажорной версией: маркетплейс `ctxray` в `MairwunNx/ctxray` и плагин `ctxray@ctxray`, команды `/ctxray`, `/ctxray-test` с флагами, которые она передаёт в `ctxray test`, и `/ctxray-loadout`, скилл `write-tests`, MCP-сервер `ctxray` с инструментами `inspect`, `run` и `diff` и их входными данными, файл релиза `ctxray-claude-plugin.zip` и версия плагина, равная версии CLI. Минорная версия может добавить команду, инструмент или входной параметр. `ctxray __session` принадлежит плагину и может измениться в любом релизе, как и отчёт, который печатает `/ctxray`.
